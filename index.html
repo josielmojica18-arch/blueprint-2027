@@ -1755,7 +1755,9 @@ let STANDALONE=false,gReturn='';
 const redirectUri=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 const tokenOk=()=>!!gauth.token&&Date.now()<gauth.exp;
 (function(){const h=location.hash||'';if(!/access_token=|error=/.test(h))return;const q=new URLSearchParams(h.slice(1));let st='';try{st=sessionStorage.getItem('bpOAuth')||''}catch(e){}
-  if(q.get('access_token')&&q.get('state')&&q.get('state')===st){gauth.token=q.get('access_token');gauth.exp=Date.now()+((Number(q.get('expires_in'))||3600)-120)*1000;gauth.ever=true;saveGauth();gReturn='ok'}
+  if(q.get('access_token')&&q.get('state')&&q.get('state')===st){const sc=q.get('scope')||GSCOPES;
+    if(!/auth\/drive(\s|$)/.test(sc)){gauth.token='';gauth.ever=false;saveGauth();gReturn='noscope'}
+    else{gauth.token=q.get('access_token');gauth.exp=Date.now()+((Number(q.get('expires_in'))||3600)-120)*1000;gauth.ever=true;saveGauth();gReturn='ok'}}
   else if(q.get('error'))gReturn=q.get('error');
   try{sessionStorage.removeItem('bpOAuth')}catch(e){}
   history.replaceState(null,'',location.pathname+location.search)})();
@@ -1772,7 +1774,12 @@ async function gFetch(url,opt={}){
   if(!tokenOk())throw {code:'needs_reauth'};
   let r;try{r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+gauth.token}})}catch(e){throw {code:'server_unavailable',message:'No connection to Google.'}}
   if(r.status===401){gauth.token='';saveGauth();throw {code:'needs_reauth'}}
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw {code:r.status===403?'forbidden':r.status>=500?'server_unavailable':'tool_error',message:m||('Google answered '+r.status)}}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
+    if(r.status===403){const api=/calendar/.test(url)?'Google Calendar API':'Google Drive API';
+      if(/insufficient|scope/i.test(m)){gauth.token='';gauth.ever=false;saveGauth();throw {code:'needs_reauth',message:'Google did not give Blueprint permission for '+(api==='Google Drive API'?'Drive':'Calendar')+'. Tap to sign in again and tick every box on Google’s permission screen.'}}
+      if(/not been used|disabled|accessNotConfigured|SERVICE_DISABLED/i.test(m))throw {code:'forbidden',message:'The '+api+' is turned off in your Google Cloud project. Turn it on (APIs & Services → Library → '+api+' → Enable), wait a minute, then tap to try again.'};
+      throw {code:'forbidden',message:'Google refused access: '+(m||'403')}}
+    throw {code:r.status>=500?'server_unavailable':'tool_error',message:m||('Google answered '+r.status)}}
   return r;
 }
 const DAPI='https://www.googleapis.com/drive/v3/files';
@@ -1802,7 +1809,7 @@ function openGoogleSetup(){
   mcpChecked=true;
   if(STANDALONE){
     if(gReturn==='ok'){toast('Signed in to Google');if(!sync.enabled){sync.enabled=true;saveSync()}}
-    else if(gReturn&&gReturn!=='ok'){setSync('error',gReturn==='access_denied'?'Google sign-in was cancelled. Tap to try again.':'Google needs you to sign in again. Tap to sign in.','needs_reauth')}
+    else if(gReturn&&gReturn!=='ok'){setSync('error',gReturn==='noscope'?'Google did not give Blueprint access to Drive. Tap to sign in again and tick every box on Google’s permission screen.':gReturn==='access_denied'?'Google sign-in was cancelled. Tap to try again.':'Google needs you to sign in again. Tap to sign in.','needs_reauth')}
     let last=0;try{last=+sessionStorage.getItem('bpBounce')||0}catch(e){}
     if(gauth.clientId&&gauth.ever&&!tokenOk()&&!gReturn&&(sync.enabled||gcal.enabled)&&Date.now()-last>5*60*1000){try{sessionStorage.setItem('bpBounce',String(Date.now()))}catch(e){}gSignIn(true);return}
     if(!gauth.clientId||!tokenOk()){if(!gReturn||gReturn==='ok')setSync(gauth.clientId?'error':'off',gauth.clientId?'Signed out of Google. Tap to sign in again.':'',gauth.clientId?'needs_reauth':'');refreshChrome();return}
@@ -1899,7 +1906,7 @@ async function syncNow(reason){
 }
 function syncError(e){
   const c=e&&e.code||'upstream_error';
-  if(STANDALONE&&(c==='needs_reauth'||c==='needs_setup'||c==='forbidden')){setSync('error',c==='needs_setup'?'Finish the one-time Google setup. Tap to start.':c==='forbidden'?'Google refused access. Check that the Drive and Calendar APIs are turned on in your Google Cloud project, then sign in again.':'Signed out of Google. Tap to sign in again.',c);return}
+  if(STANDALONE&&(c==='needs_reauth'||c==='needs_setup'||c==='forbidden')){setSync('error',c==='needs_setup'?'Finish the one-time Google setup. Tap to start.':c==='forbidden'?(e.message||'Google refused access. Check that the Drive and Calendar APIs are turned on in your Google Cloud project.'):(e&&e.message||'Signed out of Google. Tap to sign in again.'),c);return}
   const m={needs_reauth:'Google Drive needs reconnecting: claude.ai Settings → Connectors.',
     server_not_connected:'Google Drive isn’t connected. Check claude.ai Settings → Connectors.',
     selection_required:'Choose which Google Drive account to use when Claude asks.',
@@ -1916,7 +1923,7 @@ function schedulePush(){clearTimeout(pushTimer);pushTimer=setTimeout(()=>syncNow
 function openSync(){
   if(STANDALONE){
     if(!gauth.clientId){openGoogleSetup();return}
-    if(!tokenOk()){openModal({title:'Sign in to Google',text:'Blueprint needs you to sign in to Google to sync with your other devices and show your calendar. You will come straight back here.',okText:'Sign in with Google',
+    if(!tokenOk()){openModal({title:'Sign in to Google',text:(/tick every box/.test(syncUI.msg)?syncUI.msg+' ':'')+'Blueprint needs you to sign in to Google to sync with your other devices and show your calendar. You will come straight back here.',okText:'Sign in with Google',
       extra:[{label:'Google setup',left:true,fn:()=>{setTimeout(openGoogleSetup,50)}}],onOk:()=>{gSignIn(false)}});return}
   }
   if(!mcpApi){openModal({title:'Google Drive sync',text:mcpChecked?'Drive sync works when Blueprint is opened inside Claude: the Claude desktop app on Windows or Mac, the Claude app on iPhone and iPad, or claude.ai in a browser. This copy runs outside Claude, so its data stays on this device. Use Export and Import JSON Backup to move data.':'Still checking whether Google Drive is available here. Try again in a few seconds.',okText:'OK',noCancel:true,onOk:()=>{}});return}
@@ -1946,7 +1953,7 @@ function gNorm(e){
   if(!sd||isNaN(sd)||!ed||isNaN(ed)||ed<=sd)return null;
   return {id:String(e.id||uid()),title:String(e.summary||'(No title)'),s:sd.getTime(),e:ed.getTime(),allDay,free:e.transparency==='transparent',link:/^https:\/\//.test(String(e.htmlLink||''))?String(e.htmlLink):''};
 }
-function gErrMsg(e){const c=e&&e.code;if(STANDALONE&&c==='forbidden')return 'Google refused calendar access. Turn on the Calendar API in your Google Cloud project, then sign in again.';if(c==='server_not_connected')return 'Google Calendar is not connected to Claude for this account. Connect it in Claude’s Settings → Connectors.';
+function gErrMsg(e){const c=e&&e.code;if(STANDALONE&&(c==='forbidden'||(c==='needs_reauth'&&e.message)))return e.message||'Google refused calendar access.';if(c==='server_not_connected')return 'Google Calendar is not connected to Claude for this account. Connect it in Claude’s Settings → Connectors.';
   if(c==='not_granted'||c==='approval_required'||c==='needs_reauth')return 'Blueprint needs your OK to read Google Calendar. Tap Refresh and allow it when Claude asks.';
   return 'Could not reach Google Calendar right now. Showing the last copy.'}
 let gcalTimer=null;
