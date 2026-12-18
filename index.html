@@ -95,7 +95,7 @@ h1,h2,h3,h4{margin:0;line-height:1.2}
 .card-h h3 .ico{color:var(--cyanT)}
 .empty{padding:14px;text-align:center;color:var(--faint);font-size:13.5px;border:1px dashed var(--line2);border-radius:14px}
 /* header */
-header.top{position:sticky;top:10px;z-index:40;padding:8px 10px 8px 12px;display:flex;align-items:center;gap:14px;
+header.top{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:40;padding:8px 10px 8px 12px;display:flex;align-items:center;gap:14px;
   margin:10px auto 0;width:calc(100% - 32px);border-radius:24px;
   background:color-mix(in srgb,var(--bg) 58%,transparent);backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
   border:1px solid var(--line2);box-shadow:var(--rim),0 10px 30px rgba(0,0,0,.28)}
@@ -163,7 +163,7 @@ header.compact .tab{flex:none;width:48px;justify-content:center;padding:8px 0;mi
 header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill span{display:none}header.compact .sync-pill{width:40px;padding:0;justify-content:center}header.compact .btn.pri{padding:0;width:40px;justify-content:center}header.compact{gap:10px}
 @media(max-width:1080px){.two-col{grid-template-columns:minmax(0,1fr)}.side{position:static}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){header.compact .tabs{display:flex;width:100%}header.compact .tab{flex:1 1 0;width:auto}
-.grid2,.grid3{grid-template-columns:minmax(0,1fr)}header.top{flex-wrap:wrap;width:calc(100% - 20px);top:8px;margin-top:8px;border-radius:22px}.tabs-wrap{order:3;flex-basis:100%}.addgoal-label{display:none}main{padding:14px 10px 60px}}
+.grid2,.grid3{grid-template-columns:minmax(0,1fr)}header.top{flex-wrap:wrap;width:calc(100% - 20px);top:calc(8px + env(safe-area-inset-top));margin-top:8px;border-radius:22px}.tabs-wrap{order:3;flex-basis:100%}.addgoal-label{display:none}main{padding:14px 10px 60px}}
 /* focus banner */
 .focus{padding:20px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;position:relative;overflow:hidden}
 .focus-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -353,7 +353,8 @@ button.blk:hover{background:rgba(34,211,238,.08)}
 .ov-drawer{margin-bottom:0;align-items:center}.ov-drawer b{font-size:13px;margin-right:4px}
 html.full-planner header.top,html.full-planner .bnav,html.full-planner #plan-pills,html.full-planner .banner,html.full-planner #toasts-hide{display:none!important}
 html.full-planner main{padding:0}
-html.full-planner #hourly-card{position:fixed;inset:0;z-index:30;border-radius:0;margin:0;display:flex;flex-direction:column;padding:12px 16px 10px;border:0;overflow:hidden}
+html::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:60;pointer-events:none}
+html.full-planner #hourly-card{position:fixed;inset:0;z-index:30;border-radius:0;margin:0;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));border:0;overflow:hidden}
 html.full-planner #hourly-card .cal-scroll{flex:1;min-height:0;overflow:auto}
 html.full-planner #hourly-card .cal-head{position:sticky;top:0;z-index:6;background:var(--glassSolid)}
 .drawer{padding:14px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;animation:menuIn .25s ease}
@@ -1109,7 +1110,7 @@ function weekNavHTML(ws,off){const e=addDays(ws,6),same=ws.getMonth()===e.getMon
   const lbl=`${fmtDate(dkey(ws))} – ${same?e.getDate():fmtDate(dkey(e))}`;
   return `<span class="wknav" role="group" aria-label="Choose week"><button class="prev" data-act="weekNav" data-v="-1" aria-label="Previous week" title="Previous week">${ic('arrowR')}</button><span class="lbl" aria-live="polite">${off===0?'This week':off===1?'Next week':off===-1?'Last week':lbl}</span><button data-act="weekNav" data-v="1" aria-label="Next week" title="Next week">${ic('arrowR')}</button>${off?`<button class="today-btn" data-act="weekNav" data-v="0" title="Back to this week">Today</button>`:''}</span>`}
 function rHourly(){
-  CAL.H=ui.full?Math.max(40,Math.floor((innerHeight-(innerWidth>720?150:190))/(CAL.E-CAL.S))):44;
+  CAL.H=ui.full?Math.max(40,Math.floor((innerHeight-(innerWidth>720?150:190)-(navigator.standalone?50:0))/(CAL.E-CAL.S))):44;
   const off=ui.weekOff||0,ti=off===0?todayIdx():-1,now=new Date(),nm=now.getHours()*60+now.getMinutes(),ws=viewWeek();
   const hrs=[];for(let h=CAL.S;h<=CAL.E;h++)hrs.push(`<div style="top:${(h-CAL.S)*CAL.H}px">${h===24?12:h%12||12}${h<12||h===24?'a':'p'}</div><i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);
   const lines=[];for(let h=CAL.S;h<=CAL.E;h++){lines.push(`<i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);if(h<CAL.E)lines.push(`<i class="hl half" style="top:${(h-CAL.S)*CAL.H+CAL.H/2}px"></i>`)}
