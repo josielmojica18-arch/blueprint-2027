@@ -59,6 +59,9 @@ input[type=text],input[type=number],input[type=date],input[type=time],select,tex
   background:var(--field);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:16px;min-height:40px;width:100%}
 textarea{resize:vertical;min-height:90px;line-height:1.5}
 input[type=range]{width:100%;accent-color:var(--cyan);height:24px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+.modal .fgrid>*{min-width:0}
 .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;background:var(--chip);border:1px solid var(--line);
   font-weight:600;font-size:13.5px;min-height:40px;transition:background .2s,transform .15s;white-space:nowrap}
 .btn:hover{background:var(--line2)}
@@ -281,7 +284,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .cal-head small{display:block;font-weight:600;color:var(--faint);font-size:11px}
 .hours{position:relative}
 .hours div{position:absolute;right:8px;font-size:11px;color:var(--faint);transform:translateY(-7px)}
-.cal-col{position:relative;border-left:1px solid var(--line);
+.cal-col{position:relative;cursor:cell;border-left:1px solid var(--line);
 }
 .cal-col:last-child{border-right:1px solid var(--line)}
 .hl{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line);pointer-events:none;z-index:0}
@@ -655,7 +658,7 @@ function normalize(raw){
   s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto'].includes(g.type)?g.type:'slider',src:g.src==='cc'?'cc':'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12)}));
   s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done}));
   s.inbox=fixArr(s.inbox,t=>({id:t.id||uid(),text:String(t.text||'')}));
-  s.events=fixArr(s.events,e=>({id:e.id||uid(),day:clamp(Number(e.day)||0,0,6),start:Number(e.start)||540,end:Number(e.end)||600,title:String(e.title||'Block'),color:COLORS[e.color]?e.color:'cyan',date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:''}));
+  s.events=fixArr(s.events,e=>({id:e.id||uid(),day:clamp(Number(e.day)||0,0,6),start:Number(e.start)||540,end:Number(e.end)||600,title:String(e.title||'Block'),color:COLORS[e.color]?e.color:'cyan',date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:'',rep:['daily','weekdays'].includes(e.rep)?e.rep:''}));
   s.families=fixArr(s.families,f=>({id:f.id||uid(),name:String(f.name||'Family'),months:[0,1,2].map(i=>clamp(Number(f.months?.[i])||0,0,11)),done:[0,1,2].map(i=>!!f.done?.[i]),dates:[0,1,2].map(i=>f.done?.[i]&&typeof f.dates?.[i]==='string'?f.dates[i]:''),note:String(f.note||''),noteOpen:!!f.noteOpen}));
   s.talks=fixArr(s.talks,t=>({id:t.id||uid(),title:String(t.title||'Talk'),date:t.date||'',loc:String(t.loc||''),type:t.type==='Circuit'?'Circuit':'Public',delivered:!!t.delivered,prepared:!!t.prepared}));
   s.habits=fixArr(s.habits,h=>({id:h.id||uid(),name:String(h.name||'Habit'),days:Array.from({length:7},(_,i)=>[0,1,2].includes(h.days?.[i])?h.days[i]:0)}));
@@ -1108,6 +1111,7 @@ function rGoals(){
 
 /* ================= PLANNER ================= */
 const CAL={S:5,E:23,H:44};
+function evOnDay(e,di){return e.rep==='daily'?true:e.rep==='weekdays'?di<5:e.day===di}
 function viewWeek(){return addDays(weekStart(),7*(ui.weekOff||0))}
 function weekNavHTML(ws,off){const e=addDays(ws,6),same=ws.getMonth()===e.getMonth();
   const lbl=`${fmtDate(dkey(ws))} – ${same?e.getDate():fmtDate(dkey(e))}`;
@@ -1620,28 +1624,31 @@ function editItem(kind,el){
   else if(kind==='note'){const n=state.notes[d.id],i=+d.i,x=n&&n.items[i];if(!x)return;
     openModal({title:'Edit item',fields:[txt('Item',x.text)],extra:delBtn(()=>{n.items.splice(i,1)}),onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
 }
-function eventModal(e){
-  const isNew=!e;e=e||{day:todayIdx(),start:540,end:600,title:'',color:'cyan',date:''};
+function eventModal(e,pre){
+  const isNew=!e;e=e||{day:todayIdx(),start:540,end:600,title:'',color:'cyan',date:'',rep:'',...(pre||{})};
   const ws=weekStart(),rng=w=>{const a=addDays(ws,w*7);return `${fmtDate(dkey(a))} – ${fmtDate(dkey(addDays(a,6)))}`};
   const eo=e.date?Math.round((weekStart(parseD(e.date))-ws)/(7*864e5)):null,vo=ui.weekOff||0;
   const offs=[...new Set([0,1,...(vo>=0?[vo]:[]),...(eo!=null?[eo]:[])])].sort((a,b)=>a-b);
   const wname=w=>w===0?'this week':w===1?'next week':w===-1?'last week':'the week of';
-  const rv=e.date?'w'+eo:'weekly';
+  const rv=e.rep||(e.date?'w'+eo:'weekly');
   openModal({title:isNew?'New time block':'Edit time block',fields:[
     {key:'title',label:'Title',value:e.title,required:true},
-    {key:'rep',label:'Does it repeat?',type:'select',value:isNew?(vo>1?'w'+vo:''):rv,options:[...(isNew?[['','Choose…']]:[]),['weekly','Yes, every week'],...offs.map(w=>['w'+w,`No, just once ${wname(w)} ${w===0||w===1||w===-1?`(${rng(w)})`:rng(w)}`])]},
-    {key:'day',label:'Day',type:'select',value:e.day,options:DAYF.map((d,i)=>[i,d]),full:false},
+    {key:'rep',label:'Does it repeat?',type:'select',value:isNew?(vo>1?'w'+vo:''):rv,options:[...(isNew?[['','Choose…']]:[]),['daily','Yes, every day'],['weekdays','Yes, every weekday (Mon – Fri)'],['weekly','Yes, every week on the day below'],...offs.map(w=>['w'+w,`No, just once ${wname(w)} ${w===0||w===1||w===-1?`(${rng(w)})`:rng(w)}`])]},
+    {key:'day',label:'Day (for weekly or one-time)',type:'select',value:e.day,options:DAYF.map((d,i)=>[i,d]),full:false},
     {key:'color',label:'Color',type:'select',value:e.color,options:Object.keys(COLORS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]),full:false},
     {key:'start',label:'Start',type:'time',value:toHM(e.start),full:false},{key:'end',label:'End',type:'time',value:toHM(e.end),full:false}],
     okText:isNew?'Add block':'Save',
     extra:isNew?[]:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{state.events=state.events.filter(x=>x.id!==e.id);save();render();toast('Block deleted')}}],
     onOk:v=>{const s=toMin(v.start),en=toMin(v.end);if(!v.title.trim()){toast('Give the block a title',true);return false}if(en<=s){toast('End time must be after start',true);return false}
       if(!v.rep){toast('Choose whether the block repeats',true);return false}
-      const data={title:v.title.trim(),day:+v.day,color:v.color,start:s,end:en,date:v.rep==='weekly'?'':dkey(addDays(ws,7*(+v.rep.slice(1))+(+v.day)))};
-      const id=isNew?uid():e.id;if(isNew)state.events.push({id,...data});else Object.assign(byId(state.events,e.id),data);save();render();toast(`${isNew?'Block added':'Block updated'}${data.date?` · ${DAYS[data.day]} ${fmtDate(data.date)} only`:' · every week'}`);warnConflicts('bp',id)}});
+      const every=v.rep==='weekly'||v.rep==='daily'||v.rep==='weekdays';const data={title:v.title.trim(),day:+v.day,color:v.color,start:s,end:en,rep:v.rep==='daily'||v.rep==='weekdays'?v.rep:'',date:every?'':dkey(addDays(ws,7*(+v.rep.slice(1))+(+v.day)))};
+      const id=isNew?uid():e.id;if(isNew)state.events.push({id,...data});else Object.assign(byId(state.events,e.id),data);save();render();toast(`${isNew?'Block added':'Block updated'}${data.date?` · ${DAYS[data.day]} ${fmtDate(data.date)} only`:data.rep==='daily'?' · every day':data.rep==='weekdays'?' · every weekday':' · every '+DAYF[data.day]}`);warnConflicts('bp',id)}});
 }
 document.addEventListener('click',e=>{
   if(modalCfg)return;
+  const col=e.target.closest&&e.target.closest('.cal-col');
+  if(col&&!e.target.closest('.ev,[data-act]')){const r=col.getBoundingClientRect();let st=CAL.S*60+Math.floor((e.clientY-r.top)*60/CAL.H/30)*30;st=clamp(st,CAL.S*60,CAL.E*60-60);
+    eventModal(null,{day:+col.dataset.day,start:st,end:st+60});return}
   const el=e.target.closest('[data-act]');
   if(!el){if(ui.menu&&!e.target.closest('.menu')){ui.menu=false;render()}return}
   const fn=A[el.dataset.act];if(!fn)return;
@@ -1720,7 +1727,7 @@ document.addEventListener('pointermove',e=>{
 });
 function endDrag(){
   if(!drag)return;const d=drag;drag=null;
-  if(d.moved&&d.target){const ev=byId(state.events,d.id);if(ev){ev.day=d.target.day;if(ev.date)ev.date=dkey(addDays(viewWeek(),ev.day));ev.start=d.target.start;ev.end=d.target.start+d.dur;save();render();warnConflicts('bp',ev.id);toast(`Moved to ${DAYS[ev.day]} ${fmt12(ev.start)} – ${fmt12(ev.end)}`)}}
+  if(d.moved&&d.target){const ev=byId(state.events,d.id);if(ev){ev.day=d.target.day;if(ev.date)ev.date=dkey(addDays(viewWeek(),ev.day));ev.start=d.target.start;ev.end=d.target.start+d.dur;save();render();warnConflicts('bp',ev.id);toast(`Moved to ${ev.rep==='daily'?'every day':ev.rep==='weekdays'?'weekdays':DAYS[ev.day]} ${fmt12(ev.start)} – ${fmt12(ev.end)}`)}}
   else{d.ghost&&d.ghost.remove();d.el.classList.remove('dragging');const ev=byId(state.events,d.id);if(ev&&!d.moved)eventModal(ev)}
 }
 document.addEventListener('pointerup',endDrag);
@@ -1977,7 +1984,7 @@ async function gcalFetch(why){
 }
 function dayItems(d){
   const base=new Date(d.getFullYear(),d.getMonth(),d.getDate()),k=dkey(base),di=(base.getDay()+6)%7,out=[];
-  state.events.filter(e=>e.day===di&&(!e.date||e.date===k)).forEach(e=>out.push({kind:'bp',id:e.id,title:e.title,start:e.start,end:e.end,color:e.color,once:!!e.date}));
+  state.events.filter(e=>evOnDay(e,di)&&(!e.date||e.date===k)).forEach(e=>out.push({kind:'bp',id:e.id,title:e.title,start:e.start,end:e.end,color:e.color,once:!!e.date}));
   state.todos.filter(t=>!t.done&&t.due===k&&t.time).forEach(t=>{const s=toMin(t.time);out.push({kind:'todo',id:t.id,title:t.text,start:s,end:s+(Number(t.dur)||30)})});
   if(gcal.enabled){const d0=base.getTime(),d1=addDays(base,1).getTime();
     gcal.events.forEach(g=>{if(g.allDay||g.e<=d0||g.s>=d1)return;out.push({kind:'gc',id:g.id,title:g.title,start:Math.round((Math.max(g.s,d0)-d0)/60000),end:Math.round((Math.min(g.e,d1)-d0)/60000),free:g.free,link:g.link})})}
@@ -2018,7 +2025,7 @@ function rConflicts(){
    <div class="stack" style="gap:7px">${cs.slice(0,5).map(row).join('')}</div>${cs.length>5?`<button class="ilink" data-act="go" data-tab="planner" data-view="hourly" style="margin-top:8px">${cs.length-5} more · open the planner${ic('arrowR','sm')}</button>`:''}${allowedLine()}</section>`;
 }
 function warnConflicts(kind,id){
-  let date=null;if(kind==='bp'){const e=byId(state.events,id);if(!e)return;if(e.date)date=parseD(e.date);else{const t=new Date(),ws=weekStart(t);date=addDays(ws,e.day);const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(date<today)date=addDays(date,7)}}
+  let date=null;if(kind==='bp'){const e=byId(state.events,id);if(!e)return;if(e.date)date=parseD(e.date);else if(e.rep){const t=new Date();date=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(e.rep==='weekdays'){const d=todayIdx();if(d>4)date=addDays(date,7-d)}}else{const t=new Date(),ws=weekStart(t);date=addDays(ws,e.day);const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(date<today)date=addDays(date,7)}}
   else{const t=byId(state.todos,id);if(!t||!t.due||!t.time)return;date=parseD(t.due)}
   if(!date)return;const cs=conflictsOn(date).filter(c=>(c.a.kind===kind&&c.a.id===id)||(c.b.kind===kind&&c.b.id===id));if(!cs.length)return;
   const o=c=>c.a.kind===kind&&c.a.id===id?c.b:c.a,f=cs[0];
