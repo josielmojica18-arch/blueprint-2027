@@ -138,7 +138,7 @@ html.light .menu{background:#FFFFFF}
 .brand-dot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;border:2.5px solid var(--bg);display:none}
 .brand-dot.s-idle{background:var(--em)}.brand-dot.s-busy{background:var(--cyan);animation:pulse 1s ease-in-out infinite alternate}.brand-dot.s-error{background:var(--red)}
 .c-only{display:none!important}
-header.compact .c-only{display:flex!important}header.compact .brand-dot:not(.s-off){display:block}
+header.compact .c-only{display:flex!important}.brand-dot.s-busy,.brand-dot.s-error{display:block}
 header.compact .top-actions .sync-pill,header.compact .top-actions [data-act=theme]{display:none}
 .menu .m-note{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute)}.menu .m-note.s-error{color:var(--red)}.menu .m-note.s-idle{color:var(--emT)}
 .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--chip);border:1px solid var(--line)}
@@ -822,7 +822,7 @@ function rHeader(){
     ${ui.editTabs&&t.kind!=='builtin'?`<span class="x" data-act="removeTab" data-id="${esc(t.id)}" role="button" aria-label="Remove tab">${ic('x','sm')}</span>`:''}</button>`).join('');
   return `<header class="top">
    <div class="brand">
-     <button class="brand-btn" data-act="menu" aria-label="Open menu" aria-expanded="${ui.menu}">${ic('layers')}${dotHTML()}</button>
+     <button class="brand-btn" data-act="menu" aria-label="Open menu${syncState()==='error'?' (sync needs attention)':''}" aria-expanded="${ui.menu}">${ic('layers')}${dotHTML()}</button>
      <div class="titles"><span class="t-main" contenteditable="true" spellcheck="false" data-ce="title">${esc(state.title)}</span><span class="t-sub" contenteditable="true" spellcheck="false" data-ce="subtitle">${esc(state.subtitle)}</span></div>
      ${ui.menu?`<div class="menu glass" role="menu">
        <button data-act="addTab">${ic('plus')}Add Custom Tab</button>
@@ -838,7 +838,6 @@ function rHeader(){
    </div>
    <div class="tabs-wrap"><nav class="tabs" id="tabs"><span class="nav-ribbon" id="ribbon"></span>${tabs}</nav></div>
    <div class="top-actions">
-     ${pillHTML()}
      <button class="icon-btn" data-act="theme" aria-label="Toggle theme">${ic(state.theme==='light'?'moon':'sun')}</button>
      <button class="btn pri" data-act="addGoal">${ic('plus')}<span class="addgoal-label">Add Goal</span></button>
    </div></header>`;
@@ -1400,8 +1399,15 @@ function masonry(force){
     items.forEach((x,i)=>((best>>i&1)?c2:c1).appendChild(x));
   });
 }
+let tabRO=null,tabROel=null;
+function snapRibbon(){const tabs=$('#tabs'),rb=$('#ribbon');if(!tabs||!rb)return;const a=tabs.querySelector('.tab.on');if(!a)return;
+  const x=a.offsetLeft,w=a.offsetWidth;if(lastRibbon&&lastRibbon.x===x&&lastRibbon.w===w)return;
+  rb.style.transition='none';rb.style.transform=`translateX(${x}px)`;rb.style.width=w+'px';void rb.offsetWidth;rb.style.transition='';lastRibbon={x,w}}
+function watchTabs(){const t=$('#tabs');if(!t||t===tabROel||!window.ResizeObserver)return;tabROel=t;if(tabRO)tabRO.disconnect();
+  tabRO=new ResizeObserver(()=>requestAnimationFrame(snapRibbon));tabRO.observe(t);t.querySelectorAll('.tab').forEach(x=>tabRO.observe(x))}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lastRibbon=null;try{fitTabs();snapRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()}catch(e){}});
 function positionRibbon(){
-  fitTabs();
+  fitTabs();watchTabs();
   const tabs=$('#tabs'),rb=$('#ribbon');if(!tabs||!rb)return;
   const a=tabs.querySelector('.tab.on');if(!a){rb.style.width='0';return}
   const x=a.offsetLeft,w=a.offsetWidth;
@@ -1749,10 +1755,10 @@ function pillHTML(){
   const label=st==='busy'?'Syncing…':st==='error'?'Sync issue':st==='idle'?'Synced':'Sync off';
   return `<button class="sync-pill s-${st}" id="sync-pill" data-act="syncOpen" aria-label="Google Drive sync: ${esc(label)}" title="${st==='idle'?'Last synced '+esc(ago(sync.lastSync)):esc(label)}">${ic('cloud')}<span>${esc(label)}</span></button>`;
 }
-function updateSyncPill(){const el=$('#sync-pill');if(el){el.outerHTML=pillHTML();requestAnimationFrame(()=>{lastRibbon=null;positionRibbon()})}const d=$('#brand-dot');if(d)d.outerHTML=dotHTML();const m=$('#menu-sync');if(m){m.className='m-note s-'+syncState();m.textContent=syncLabel(true)}}
+function updateSyncPill(){const el=$('#sync-pill');if(el)el.outerHTML=pillHTML();const d=$('#brand-dot');if(d)d.outerHTML=dotHTML();const m=$('#menu-sync');if(m){m.className='m-note s-'+syncState();m.textContent=syncLabel(true)}}
 function syncState(){return !mcpApi&&mcpChecked?'off':syncUI.status}
 function syncLabel(short){const st=syncState();return st==='busy'?'Syncing…':st==='error'?'Sync issue':st==='idle'?(short?'':'Synced ')+ago(sync.lastSync):'Off'}
-function dotHTML(){const st=syncState();return `<span class="brand-dot s-${st}" id="brand-dot" aria-hidden="true"></span>`}
+function dotHTML(){const st=syncState();return `<span class="brand-dot s-${st}" id="brand-dot" aria-hidden="true" title="${st==='error'?'Sync needs attention: open the menu':st==='busy'?'Syncing…':''}"></span>`}
 function setSync(status,msg='',code=''){syncUI.status=status;syncUI.msg=msg;syncUI.code=code;updateSyncPill()}
 
 /* ================= Standalone mode: talks to Google directly (outside Claude) ================= */
