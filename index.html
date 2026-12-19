@@ -338,6 +338,9 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .wcard.cur{outline:2px solid var(--cyan)}
 /* today masonry */
 .masonry{column-count:2;column-gap:16px}
+.fillcard{display:flex;flex-direction:column}
+.today-grid .li{min-height:50px}.today-grid .li .t3in{flex:1;min-width:0;padding:0;height:30px;min-height:0;font-size:14px;font-weight:600;color:var(--ink);box-shadow:none}
+@media(min-width:901px){header.top:not(.compact) .sync-pill{width:118px;justify-content:center}}.sync-pill span{overflow:hidden;text-overflow:ellipsis}
 .masonry>.glass{break-inside:avoid;margin-bottom:16px;display:flex}
 @media(max-width:820px){.masonry{column-count:1}}
 .timeline{max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
@@ -1188,19 +1191,19 @@ function rToday(){
      <div class="timeline">${evs.map(e=>{const c=ITEM_COLOR(e),isC=cf.has(e.kind+e.id);return `<div class="tl ${e.start<=nm&&e.end>nm?'now':e.end<=nm?'past':''}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${e.kind==='gc'?'gc':''} ${isC?'conflict':''}" ${act(e)} style="border-left-color:${c}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}">${esc(e.title)}${isC?'<em class="cf">Conflict</em>':''}<div class="faint" style="font-size:12px;font-weight:500"><span class="src" style="color:${c}">${SRC_LABEL[e.kind]}${e.once?' · once':''}</span>until ${fmt12(e.end)} · ${fmtH((e.end-e.start)/60)}${e.free?' · free':''}</div></button></div>`}).join('')||`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
      ${gcal.enabled&&gcal.fetched?`<div class="faint" style="font-size:12px;margin-top:8px">Includes Google Calendar · updated ${esc(ago(gcal.fetched))}</div>`:''}</section>`,
    top3:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('star')}Top 3 priorities</h3><span class="badge b-lime">${state.today.top3.filter(x=>x.d).length}/3</span></div>
-     ${state.today.top3.map((x,i)=>`<div class="li ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<input type="text" value="${esc(x.t)}" data-bind="today.top3.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" id="t3-${i}" style="background:transparent;border:0;${x.d?'text-decoration:line-through;opacity:.6':''}"></div>`).join('')}
+     ${state.today.top3.map((x,i)=>`<div class="li ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<input type="text" value="${esc(x.t)}" data-bind="today.top3.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" id="t3-${i}" class="t3in" style="background:transparent;border:0;${x.d?'text-decoration:line-through;opacity:.6':''}"></div>`).join('')}
      <div class="faint" style="font-size:12px">Tomorrow, finished priorities clear and unfinished ones carry over.</div></section>`,
    habits:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('habits')}Habits checklist</h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix">Week matrix${ic('arrowR','sm')}</button></div>
      ${state.habits.map(h=>`<div class="li"><button class="hdot v${h.days[ti]}${P('h'+h.id+ti)}" data-act="habit" data-id="${h.id}" data-d="${ti}" aria-label="Cycle ${esc(h.name)}">${h.days[ti]===1?ic('check'):''}</button><span class="txt">${esc(h.name)}</span><span class="mute" style="font-size:12px">${h.days[ti]===1?'Done':h.days[ti]===2?'Low-energy':''}</span></div>`).join('')||'<div class="empty">No habits yet.</div>'}</section>`,
    todo:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('checklist')}To-do list</h3><span class="badge b-cyan">${state.todos.filter(t=>!t.done).length} open</span></div>
      <div class="stack" style="gap:7px">${sortedTodos().map(todoItem).join('')||'<div class="empty">Nothing to do.</div>'}</div>${rTodoForm('td')}</section>`,
-   dump:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
-     <textarea data-bind="brainDump" placeholder="Everything on your mind before bed…" style="min-height:160px" aria-label="Brain dump" id="bd-today">${esc(state.brainDump)}</textarea></section>`
+   dump:`<section class="glass card fillcard" style="width:100%"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
+     <textarea data-bind="brainDump" placeholder="Everything on your mind before bed…" style="min-height:160px;flex:1" aria-label="Brain dump" id="bd-today">${esc(state.brainDump)}</textarea></section>`
   };
   return `<div><div class="row between wrap" style="margin-bottom:14px"><div><h2 style="font-size:22px">${DAYF[ti]}</h2><div class="mute" style="font-size:13px">Your day at a glance</div></div>
     <button class="btn ${state.today.drawer?'on':''}" data-act="toggle" data-path="today.drawer">${ic('sliders','sm')}Customize layout</button></div>
    ${state.today.drawer?`<div class="glass drawer">${Object.keys(names).map(k=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="today.widgets.${k}" aria-pressed="${!!w[k]}">${names[k]}</button>`).join('')}</div>`:''}
-   <div class="masonry">${Object.keys(names).filter(k=>w[k]).map(k=>blocks[k]).join('')||'<div class="empty">All widgets hidden. Open Customize layout.</div>'}</div></div>`;
+   <div class="grid2 mason today-grid" style="align-items:start">${Object.keys(names).filter(k=>w[k]).map(k=>blocks[k]).join('')||'<div class="empty">All widgets hidden. Open Customize layout.</div>'}</div></div>`;
 }
 
 /* ================= HABITS ================= */
@@ -1736,10 +1739,10 @@ const STOP_CODES=['needs_setup','forbidden','needs_reauth','server_not_connected
 function ago(t){if(!t)return 'never';const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';const d=new Date(t);return `${fmt12(d.getHours()*60+d.getMinutes())}${dkey(d)===dkey(new Date())?'':' '+fmtDate(dkey(d))}`}
 function pillHTML(){
   const st=!mcpApi&&mcpChecked?'off':syncUI.status;
-  const label=st==='busy'?'Syncing…':st==='error'?'Sync issue':st==='idle'?`Synced ${ago(sync.lastSync)}`:'Sync off';
-  return `<button class="sync-pill s-${st}" id="sync-pill" data-act="syncOpen" aria-label="Google Drive sync: ${esc(label)}">${ic('cloud')}<span>${esc(label)}</span></button>`;
+  const label=st==='busy'?'Syncing…':st==='error'?'Sync issue':st==='idle'?'Synced':'Sync off';
+  return `<button class="sync-pill s-${st}" id="sync-pill" data-act="syncOpen" aria-label="Google Drive sync: ${esc(label)}" title="${st==='idle'?'Last synced '+esc(ago(sync.lastSync)):esc(label)}">${ic('cloud')}<span>${esc(label)}</span></button>`;
 }
-function updateSyncPill(){const el=$('#sync-pill');if(el)el.outerHTML=pillHTML();const d=$('#brand-dot');if(d)d.outerHTML=dotHTML();const m=$('#menu-sync');if(m){m.className='m-note s-'+syncState();m.textContent=syncLabel(true)}}
+function updateSyncPill(){const el=$('#sync-pill');if(el){el.outerHTML=pillHTML();requestAnimationFrame(()=>{lastRibbon=null;positionRibbon()})}const d=$('#brand-dot');if(d)d.outerHTML=dotHTML();const m=$('#menu-sync');if(m){m.className='m-note s-'+syncState();m.textContent=syncLabel(true)}}
 function syncState(){return !mcpApi&&mcpChecked?'off':syncUI.status}
 function syncLabel(short){const st=syncState();return st==='busy'?'Syncing…':st==='error'?'Sync issue':st==='idle'?(short?'':'Synced ')+ago(sync.lastSync):'Off'}
 function dotHTML(){const st=syncState();return `<span class="brand-dot s-${st}" id="brand-dot" aria-hidden="true"></span>`}
