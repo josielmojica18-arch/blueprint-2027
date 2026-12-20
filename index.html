@@ -40,7 +40,8 @@ html.light{
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100vh;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--sab) env(safe-area-inset-left)}
+:root{--sab:env(safe-area-inset-bottom)}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
   background:radial-gradient(40% 35% at 12% 8%,rgba(34,211,238,.20),transparent 70%),
   radial-gradient(35% 30% at 88% 14%,rgba(192,132,252,.16),transparent 70%),
@@ -343,7 +344,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 
 /* ===== Left rail (iPad landscape, desktop) ===== */
 @media(min-width:1100px){
- header.top{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));bottom:12px;width:84px;margin:0;display:flex!important;flex-direction:column;align-items:stretch;gap:10px;padding:12px 6px;border-radius:24px}
+ header.top{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));bottom:calc(12px + var(--sab));width:84px;margin:0;display:flex!important;flex-direction:column;align-items:stretch;gap:10px;padding:12px 6px;border-radius:24px}
  header.top .brand{justify-content:center}
  header.top .titles{display:none}
  header.top .tabs-wrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:block}
@@ -1337,7 +1338,7 @@ function isFit(){return innerWidth>=1100&&innerWidth>innerHeight&&innerHeight>=7
 function pgFitOn(){return isFit()&&!ui.full&&['today','habits','progress','planner','reflect'].includes(state.activeTab)&&!(state.activeTab==='planner'&&state.plannerView!=='hourly')}
 /* fit-to-screen for the other tabs: shrink [data-fit] regions (they scroll inside) until each column ends above the fold */
 function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.toggle('pgfit',on);if(!on)return;
-  const m=document.querySelector('main');if(!m)return;const target=innerHeight-parseFloat(getComputedStyle(m).paddingBottom);
+  const m=document.querySelector('main');if(!m)return;const target=innerHeight-parseFloat(getComputedStyle(m).paddingBottom)-parseFloat(getComputedStyle(document.body).paddingBottom);
   const els=[...m.querySelectorAll('[data-fit]')].sort((a,b)=>(+a.dataset.fo||0)-(+b.dataset.fo||0));els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});
   de.classList.add('pgmeasure');
   const bottom=e=>{const col=e.closest('.mcol')||m.firstElementChild;let b=0;[...col.children].forEach(c=>{b=Math.max(b,c.getBoundingClientRect().bottom)});return b+scrollY};
