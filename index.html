@@ -414,7 +414,18 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .wh-r{width:46%;max-height:100%;flex:none}
 .wh-s{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:safe center;gap:0;overflow:auto;scrollbar-width:none}.ovb.fit .wh-tip{display:none}
 .wh-row{display:grid;grid-template-columns:56px minmax(0,1fr) 18px;align-items:center;gap:6px;line-height:1.2;font-size:11px;font-weight:600;color:var(--mute)}
-.wh-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh-row input{width:100%;min-height:16px;height:16px;margin:0;padding:0}.wh-row b{text-align:right;font-size:12.5px}
+.wh-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh-row input{width:100%;min-height:20px;height:20px;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.wh-row input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--c) var(--v),var(--chip) var(--v));box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.wh-row input::-moz-range-track{height:6px;border-radius:9px;background:var(--chip)}.wh-row input::-moz-range-progress{height:6px;border-radius:9px;background:var(--c)}
+.wh-row input::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;margin-top:-6.5px;border-radius:50%;border:1px solid rgba(255,255,255,.75);
+ background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.45) 34%,rgba(255,255,255,.08) 70%),color-mix(in srgb,var(--c) 55%,transparent);
+ box-shadow:0 3px 8px rgba(0,0,0,.45),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.9);transition:transform .15s}
+.wh-row input::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:1px solid rgba(255,255,255,.75);
+ background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.45) 34%,rgba(255,255,255,.08) 70%),color-mix(in srgb,var(--c) 55%,transparent);
+ box-shadow:0 3px 8px rgba(0,0,0,.45),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.22)}
+.wh-row input:active::-webkit-slider-thumb{transform:scale(1.18)}
+html.light .wh-row input::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px rgba(20,50,60,.15)}
+html.light .wh-row input::-webkit-slider-thumb{box-shadow:0 3px 8px rgba(20,50,60,.28),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.12),inset 0 1px 1px #fff}.wh-row b{text-align:right;font-size:12.5px}
 .wh-tip{font-size:11.5px;margin-top:4px}
 /* to-do */
 .td-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
@@ -1222,7 +1233,7 @@ function tWheel(){
      ${w.map((x,i)=>{const p=pt(i,x.cur);return `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="var(--bg)" stroke="#22D3EE" stroke-width="2"><title>${esc(x.name)}: ${x.cur} / ${x.tgt}</title></circle>`}).join('')}
      ${w.map((x,i)=>{const p=pt(i,12.6);return `<text x="${p[0]}" y="${p[1]+3}" text-anchor="${Math.abs(p[0]-cx)<8?'middle':p[0]>cx?'start':'end'}" style="font-size:9.5px;font-weight:700">${esc(x.name)}</text>`}).join('')}
     </svg>
-    <div class="wh-s">${w.map((x,i)=>`<label class="wh-row"><span>${esc(x.name)}</span><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" ${ed?'style="accent-color:#C084FC"':''} aria-label="${esc(x.name)} ${ed?'target':'now'}"><b id="wv${i}" style="color:${ed?'var(--purple)':'var(--cyanT)'}">${x[key]}</b></label>`).join('')}
+    <div class="wh-s">${w.map((x,i)=>`<label class="wh-row"><span>${esc(x.name)}</span><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" style="--v:${x[key]*10}%;--c:${ed?'#C084FC':'#22D3EE'}" aria-label="${esc(x.name)} ${ed?'target':'now'}"><b id="wv${i}" style="color:${ed?'var(--purple)':'var(--cyanT)'}">${x[key]}</b></label>`).join('')}
      <div class="faint wh-tip">${ed?'Setting targets. Tap Done when finished.':`Lowest now: <b style="color:var(--ink)">${esc(low.name)}</b>. Start there.`}</div></div></div></section>`;
 }
 function tTodos(){
@@ -1915,6 +1926,7 @@ document.addEventListener('submit',e=>{
   else if(k==='noteItem')state.notes[f.dataset.id].items.push({id:uid(),text,done:false});
   const fid=f.elements.text.id;save();render();const nf=document.getElementById(fid);nf&&nf.focus();
 });
+document.addEventListener('input',e=>{const wt=e.target;if(wt&&wt.matches&&wt.matches('.wh-row input'))wt.style.setProperty('--v',wt.value*10+'%')});
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.ce){state[el.dataset.ce]=el.textContent.trim()||(el.dataset.ce==='title'?'Blueprint 2027':'Command Studio');save();return}
