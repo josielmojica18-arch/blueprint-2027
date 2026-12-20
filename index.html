@@ -306,7 +306,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .wknav .today-btn{width:auto;padding:0 10px;font-size:12px;font-weight:700;color:var(--cyanT);border-radius:999px}
 @media(max-width:720px){.hide-sm{display:none}}
 .ev.once::after{content:'1×';position:absolute;top:3px;right:5px;font-size:9.5px;font-weight:800;opacity:.75}
-.ev.gc{cursor:pointer;border-style:dashed!important;touch-action:auto}
+.ev.gc{cursor:pointer;touch-action:auto}
 .ev.gc,.ev.td{display:block;padding-right:18px}.ev.td{cursor:pointer;touch-action:auto;border-color:#A3E63599;background:repeating-linear-gradient(135deg,rgba(163,230,53,.16) 0 4px,rgba(163,230,53,.06) 4px 8px)}.ev.td .gmark{position:absolute;top:5px;right:5px;display:block;line-height:0;opacity:.7}.ev.td .gmark svg{width:10px;height:10px}.ev.short .et,.ev.short small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.short .cf{display:none}.ev.gc .gmark{position:absolute;top:5px;right:5px;display:block;line-height:0;opacity:.7}.ev.gc .gmark svg{width:10px;height:10px}
 .ev.conflict{box-shadow:inset 3px 0 0 var(--red),0 0 0 1.5px rgba(248,113,113,.7)}
 .cf{display:inline-block;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
@@ -529,7 +529,7 @@ html.light .wh-ed{background:#fff}.whe-r.sel{background:var(--chip)}.whe-r.hd{fo
 .tl.now .blk{box-shadow:0 0 0 1px var(--cyan)}
 button.blk{display:block;width:100%;text-align:left;color:inherit;font-family:inherit;cursor:pointer;border-top:0;border-right:0;border-bottom:0;transition:background .2s}
 button.blk:hover{background:rgba(34,211,238,.08)}
-.blk.gc{border-left-style:dashed}.blk.conflict{box-shadow:inset 0 0 0 1px rgba(248,113,113,.55)}
+.blk.conflict{box-shadow:inset 0 0 0 1px rgba(248,113,113,.55)}
 .tl.past{opacity:.5}
 .src{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-right:6px}
 .ov-drawer{margin-bottom:0;align-items:center}.ov-drawer b{font-size:13px;margin-right:4px}
@@ -1461,7 +1461,7 @@ function rHourly(){
     <div class="hours" style="height:${body}px">${hrs.join('')}</div>${cols}</div></div>
    ${(()=>{const nx=dkey(addDays(ws,7)),nz=dkey(addDays(ws,13)),lbl=off===0?'Coming next week':'The week after',up=state.events.filter(e=>e.date&&e.date>=nx&&e.date<=nz).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
      return up.length?`<div class="faint" style="font-size:12.5px;margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="color:var(--mute)">${lbl}:</b>${up.map(e=>`<button class="badge link" data-act="editEvent" data-id="${e.id}" title="Edit">${esc(e.title)} · ${DAYS[e.day]} ${fmtDate(e.date)} ${fmt12(e.start)}</button>`).join('')}</div>`:''})()}
-   <div class="legend">${Object.entries(COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}${gcal.enabled&&gcal.fetched?`<span><i style="background:transparent;border:1.5px dashed var(--mute)"></i>Google Calendar (dashed)</span>`:''}<span><i style="background:repeating-linear-gradient(135deg,#A3E635 0 2px,transparent 2px 4px)"></i>To-do (striped)</span><span><i style="background:var(--red)"></i>Conflict</span><span>1× one-time</span><span class="faint">Changes update the Overview workload chart.</span></div></section>`;
+   <div class="legend">${Object.entries(COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}${gcal.enabled&&gcal.fetched?`<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap">${ic('calendar','sm')}Google Calendar</span>`:''}<span><i style="background:repeating-linear-gradient(135deg,#A3E635 0 2px,transparent 2px 4px)"></i>To-do (striped)</span><span><i style="background:var(--red)"></i>Conflict</span><span>1× one-time</span><span class="faint">Changes update the Overview workload chart.</span></div></section>`;
 }
 function rMonthly(){
   return `<div class="month-grid">${MONF.map((m,i)=>{const v=monthVisits(i);const talks=state.talks.filter(t=>{const d=parseD(t.date);return d&&d.getFullYear()===2027&&d.getMonth()===i}).sort((a,b)=>a.date.localeCompare(b.date));
