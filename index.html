@@ -370,7 +370,14 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 /* today bento */
 .tbento{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
 .tbento>.tb{min-width:0;min-height:0;padding:16px}
-.tbento.full{grid-template-areas:"plan todo todo top3" "plan todo todo habits" "plan dump dump habits"}
+.tbento.full{grid-template-areas:"date todo todo top3" "plan todo todo habits" "plan dump dump habits"}
+.tbento.full .tb-date{grid-area:date}
+.tb-date{display:flex;flex-direction:column;justify-content:center;gap:2px!important}
+.td-dow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyanT)}
+.td-num{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.td-mon{font-size:15px;font-weight:700;color:var(--mute)}
+.td-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--faint);margin-top:10px}
+.td-prog{display:grid;gap:5px;margin-top:10px;font-size:11.5px;font-weight:600;color:var(--mute)}.td-prog .meter{width:100%;height:6px}
 .tbento.full .tb-plan{grid-area:plan}.tbento.full .tb-todo{grid-area:todo}.tbento.full .tb-top3{grid-area:top3}.tbento.full .tb-habits{grid-area:habits}.tbento.full .tb-dump{grid-area:dump}
 .tbento.loose{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tbento .tl{grid-template-columns:58px minmax(0,1fr);gap:8px}
@@ -381,8 +388,8 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .tbento.fit .tb [data-fit]{align-content:start}.tbento.fit .timeline>*{flex:none}
 .tbento.fit #bd-today{min-height:50px!important;max-height:none!important}
 .pgfit .tb-top{margin-bottom:10px!important}
-@media(max-width:1099px){.tbento.full{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"plan top3" "plan habits" "todo todo" "dump dump"}}
-@media(max-width:720px){.tbento.full,.tbento.loose{grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "top3" "todo" "habits" "dump"}}
+@media(max-width:1099px){.tbento.full{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"date top3" "plan habits" "todo todo" "dump dump"}}
+@media(max-width:720px){.tbento.full,.tbento.loose{grid-template-columns:minmax(0,1fr);grid-template-areas:"date" "plan" "top3" "todo" "habits" "dump"}}
 .ovb{display:flex;flex-direction:column;gap:12px;min-height:0}
 .bento{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(240px,auto);
  grid-template-areas:"hero hero wheel time" "goals goals head time" "goals goals todo todo"}
@@ -999,6 +1006,7 @@ function rHeader(){
      <button class="brand-btn" data-act="menu" aria-label="Open menu${syncState()==='error'?' (sync needs attention)':''}" aria-expanded="${ui.menu}">${ic('layers')}${dotHTML()}</button>
      <div class="titles"><span class="t-main" contenteditable="true" spellcheck="false" data-ce="title">${esc(state.title)}</span><span class="t-sub" contenteditable="true" spellcheck="false" data-ce="subtitle">${esc(state.subtitle)}</span></div>
      ${ui.menu?`<div class="menu glass" role="menu">
+       ${state.activeTab==='today'?`<button data-act="tdCustom">${ic('sliders')}${state.today.drawer?'Close Today layout':'Customize Today layout'}</button><hr>`:state.activeTab==='overview'?`<button data-act="ovCustomM">${ic('sliders')}${ui.ovCustom?'Close Overview layout':'Customize Overview'}</button><hr>`:''}
        <button data-act="addTab">${ic('plus')}Add Custom Tab</button>
        <button data-act="editTabs">${ic('edit')}${ui.editTabs?'Done Editing Tabs':'Edit Tabs'}</button>
        ${ui.install==='available'?`<hr><button data-act="installApp">${ic('download')}Install as desktop app</button>`:ui.install==='installed'&&desk&&desk.install&&desk.install.open?`<hr><button data-act="installApp">${ic('arrowR')}Open desktop app</button>`:''}
@@ -1511,10 +1519,13 @@ function rToday(){
    dump:`<section class="glass card fillcard tb tb-dump"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
      <textarea data-bind="brainDump" placeholder="Everything on your mind before bed…" style="min-height:160px;flex:1" aria-label="Brain dump" id="bd-today" data-fit="70" data-fo="1">${esc(state.brainDump)}</textarea></section>`
   };
-  return `<div><div class="row between wrap tb-top" style="margin-bottom:14px"><div><h2 style="font-size:22px">${DAYF[ti]}</h2><div class="mute" style="font-size:13px">Your day at a glance</div></div>
-    <button class="btn ${state.today.drawer?'on':''}" data-act="toggle" data-path="today.drawer">${ic('sliders','sm')}Customize layout</button></div>
-   ${state.today.drawer?`<div class="glass drawer">${Object.keys(names).map(k=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="today.widgets.${k}" aria-pressed="${!!w[k]}">${names[k]}</button>`).join('')}</div>`:''}
-   ${(()=>{const vis=Object.keys(names).filter(k=>w[k]);return vis.length?`<div class="tbento today-grid ${vis.length===5?'full':'loose'} ${pgFitOn()?'fit':''}">${vis.map(k=>blocks[k]).join('')}</div>`:'<div class="empty">All widgets hidden. Open Customize layout.</div>'})()}</div>`;
+  const dn=new Date(),y0=new Date(dn.getFullYear(),0,1),doy=Math.floor((dn-y0)/864e5)+1,yl=(dn.getFullYear()%4===0?366:365),wk=Math.ceil((doy+((y0.getDay()+6)%7))/7);
+  const wi=wakeInfo(),nmin=dn.getHours()*60+dn.getMinutes(),dp=clamp(Math.round((nmin-wi.wake)/Math.max(1,wi.bed-wi.wake)*100),0,100);
+  blocks.date=`<section class="glass card tb tb-date"><div class="td-dow">${DAYF[ti]}</div><div class="td-num">${dn.getDate()}</div><div class="td-mon">${MONF[dn.getMonth()]} ${dn.getFullYear()}</div>
+     <div class="td-meta"><span>Week ${wk}</span><span>Day ${doy} of ${yl}</span></div>
+     <div class="td-prog" title="${dp}% of your awake day has passed"><div class="meter"><i style="width:${dp}%;background:var(--cyan)"></i></div><span>${dp<=0?'Day not started':dp>=100?'Day done':dp+'% of your day'}</span></div></section>`;
+  return `<div>${state.today.drawer?`<div class="glass drawer">${Object.keys(names).map(k=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="today.widgets.${k}" aria-pressed="${!!w[k]}">${names[k]}</button>`).join('')}<button class="btn sm pri" data-act="toggle" data-path="today.drawer">Done</button></div>`:''}
+   ${(()=>{const vis=Object.keys(names).filter(k=>w[k]);return `<div class="tbento today-grid ${vis.length===5?'full':'loose'} ${pgFitOn()?'fit':''}">${blocks.date}${vis.map(k=>blocks[k]).join('')}</div>${vis.length?'':'<div class="empty">All cards hidden. Tap the logo, then Customize Today layout.</div>'}`})()}</div>`;
 }
 
 /* ================= HABITS ================= */
@@ -1839,6 +1850,8 @@ const A={
     onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}const tr=trackOf(v.track),steps=parseSteps(v.steps);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});recordHistory();save();render();toast('Goal added')}});return 'skip'},
   toggle(el){const p=el.dataset.path;setPath(p,!getPath(p))},
   ovCustom(){ui.ovCustom=!ui.ovCustom},
+  ovCustomM(){ui.ovCustom=!ui.ovCustom;ui.menu=false},
+  tdCustom(){state.today.drawer=!state.today.drawer;ui.menu=false},
   plannerFull(){if(ui.full){exitFull();return}ui.full=true;const el=document.documentElement;
     try{const r=el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;if(r&&r.then)r.then(()=>{ui.fsOn=true;render()}).catch(()=>{});else if(document.webkitFullscreenElement)ui.fsOn=true}catch(e){}},
   set(el){setPath(el.dataset.path,el.dataset.v)},
