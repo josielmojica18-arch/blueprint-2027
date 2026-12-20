@@ -437,9 +437,22 @@ html.light .wh-ed{background:#fff}.whe-r.sel{background:var(--chip)}.whe-r.hd{fo
 .pd{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}.pd-high{background:var(--red)}.pd-med{background:var(--amber)}.pd-low{background:var(--cyan)}
 /* free today */
 .ml{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800}
-.tm-big{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:0}
+.tm-big{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0;width:100%}
 .tm-big b{font-size:34px;line-height:1;font-weight:800}.tm-big small{font-size:11.5px;color:var(--mute);font-weight:600;margin-top:5px}
 .tm-bars{display:flex;align-items:flex-end;padding:0;flex:1;min-height:0}.tm-bars svg{height:100%;max-height:220px;min-height:0;width:100%}.tm-bars text{fill:var(--mute)}
+.ds{flex:1;min-height:140px;display:block;padding:0;width:100%;text-align:left}
+.ds-t{position:relative;height:100%;margin-left:30px;border-left:1px solid var(--line2)}
+.ds-t>i{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-style:normal}
+.ds-t>i em{position:absolute;right:calc(100% + 5px);top:-6px;font-size:9.5px;font-style:normal;font-weight:700;color:var(--faint);white-space:nowrap}
+.ds-b{position:absolute;left:5px;right:0;border-radius:6px;background:color-mix(in srgb,var(--c) 26%,transparent);border-left:3px solid var(--c);padding:1px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;min-height:3px}
+.ds-b span{font-size:10.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ds-b small{font-size:9.5px;font-weight:600;color:var(--mute);white-space:nowrap;flex:none}
+.ds-b.thin span,.ds-b.thin small{display:none}
+.ds-b.td{border-left-style:dashed}
+.ds-b.past{opacity:.4}
+.ds-now{position:absolute;left:-4px;right:0;height:2px;background:var(--red);border-radius:2px;z-index:2}.ds-now::before{content:"";position:absolute;left:-1px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.ds-pastbg{position:absolute;left:0;right:0;top:0;background:var(--chip);pointer-events:none}
+.ds-empty{position:absolute;inset:0;display:grid;place-items:center;font-size:12px}
 .tq-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
 .tq{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:var(--chip);border:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap;min-width:0}
 .tq span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -456,7 +469,7 @@ html.light .wh-ed{background:#fff}.whe-r.sel{background:var(--chip)}.whe-r.hd{fo
  .bt{min-height:0}.gm-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;overflow:visible}
  .hero-sc{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-top{gap:14px}
  .hero-ring svg{width:84px;height:84px}.bt-hero .clock{font-size:24px}.hero-focus .st{flex:none;white-space:nowrap}.hero-focus b{font-size:15px}
- .wh-c{width:min(100%,340px);height:auto}.bt-wheel{min-height:330px}.bt-head textarea{min-height:90px}.tm-bars svg{max-height:70px}
+ .wh-c{width:min(100%,340px);height:auto}.bt-wheel{min-height:330px}.bt-head textarea{min-height:90px}.ds{min-height:240px}
  .ovb .conf-card{flex-wrap:wrap}
 }
 /* today masonry */
@@ -1248,15 +1261,27 @@ function tTodos(){
    <div class="td-list">${open.map(t=>`<div class="td">${ck(false,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="td-t"><span class="ed" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
      <small><i class="pd pd-${t.pri}"></i>${t.due?fmtDate(t.due):'No date'}${t.time?' · '+fmt12(toMin(t.time)):''}${t.due&&t.due<today?' · <b style="color:var(--red)">Overdue</b>':''}</small></div></div>`).join('')||'<div class="empty">All clear. Tap + to add your next action.</div>'}</div></section>`;
 }
+function dayStrip(){
+  const wi=wakeInfo(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),td=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const a=wi.wake,b=wi.bed,span=Math.max(60,b-a),pct=m=>clamp((m-a)/span*100,0,100);
+  /* conflicts: keep the longer block */
+  const all=dayItems(td).filter(x=>!x.free&&x.end>a&&x.start<b).sort((x,y)=>(y.end-y.start)-(x.end-x.start)),keep=[];
+  all.forEach(x=>{if(!keep.some(k=>x.start<k.end&&x.end>k.start))keep.push(x)});
+  keep.sort((x,y)=>x.start-y.start);
+  const col=x=>x.kind==='gc'?GC_COLOR:x.kind==='todo'?'#22D3EE':(COLORS[x.color]||'#22D3EE');
+  const blocks=keep.map(x=>{const t=pct(x.start),h=Math.max(1.2,pct(x.end)-t),c=col(x),past=x.end<=nm;
+    return `<div class="ds-b ${x.kind==='todo'?'td':''} ${past?'past':''} ${h<5.5?'thin':''}" style="top:${t}%;height:${h}%;--c:${c}" title="${esc(x.title)} · ${fmt12(x.start)} – ${fmt12(x.end)}"><span>${esc(x.title)}</span><small>${fmt12(x.start)}</small></div>`}).join('');
+  const ticks=[];for(let m=Math.ceil(a/180)*180;m<b;m+=180)ticks.push(`<i style="top:${pct(m)}%"><em>${fmt12(m%1440).replace(':00','').replace(' ','').toLowerCase()}</em></i>`);
+  const now=nm>=a&&nm<=b?`<div class="ds-now" style="top:${pct(nm)}%"></div><div class="ds-pastbg" style="height:${pct(nm)}%"></div>`:'';
+  return `<button class="ds link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="Today's schedule, ${keep.length} blocks. Open the planner"><div class="ds-t">${ticks.join('')}${now}${blocks||'<div class="ds-empty faint">Nothing scheduled</div>'}</div></button>`;
+}
 function tTime(){
-  const wi=wakeInfo(),ml=mentalLoad(),mc=ml.score>70?'var(--redT)':ml.score>40?'var(--amberT)':'var(--limeT)',wl=workload(),ti=todayIdx();
-  const W=210,H=innerWidth>720?150:54,bw=18,gp=(W-7*bw)/6,tall=H>60;
-  const bars=wl.map((d,i)=>{const v=Math.min(12,d.sch+d.todo),h=Math.max(3,v/12*(H-14));return `<rect x="${i*(bw+gp)}" y="${H-12-h}" width="${bw}" height="${h}" rx="4" fill="#22D3EE" opacity="${i===ti?1:.38}"><title>${DAYF[i]}: ${fmtH(d.sch+d.todo)} planned</title></rect>${tall?`<text x="${i*(bw+gp)+bw/2}" y="${H-16-h}" text-anchor="middle" style="font-size:8.5px;font-weight:700">${Math.round(d.sch+d.todo)||''}</text>`:''}<text x="${i*(bw+gp)+bw/2}" y="${H-1}" text-anchor="middle" style="font-size:9px;font-weight:${i===ti?800:600}">${DAYS[i][0]}</text>`}).join('');
+  const wi=wakeInfo(),ml=mentalLoad(),mc=ml.score>70?'var(--redT)':ml.score>40?'var(--amberT)':'var(--limeT)';
   const q=(k,icon,label)=>`<button class="tq ${state[k]?'on':''}" data-act="qt" data-v="${k}" aria-pressed="${!!state[k]}" title="${label}">${ic(icon,'sm')}<span>${label}</span></button>`;
   return `<section class="glass bt bt-time emerald" id="time-card">
    <div class="bt-h"><h3>${ic('clock')}Free today</h3><span class="ml" style="color:${mc}" title="Mental weight load: ${ml.score}%">${ic('brain','sm')}${ml.score}%</span></div>
    <button class="tm-big link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${fmtH(wi.free)} free. Open the planner"><b>${fmtH(wi.free)}</b><small>until ${fmt12(wi.bed%1440)} · ${fmtH(wi.planned)} planned${state.lowEnergy?' · Low-Energy':''}</small></button>
-   <button class="tm-bars link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="This week's workload. Open the planner"><svg viewBox="0 0 ${W} ${H}" width="100%" aria-hidden="true">${bars}</svg></button>
+   ${dayStrip()}
    <div class="tq-row">${q('lowEnergy','bolt','Low energy')}${q('alertMode','shield','Alert')}${q('sleep1030','moon','10:30')}</div></section>`;
 }
 function rOverview(){
