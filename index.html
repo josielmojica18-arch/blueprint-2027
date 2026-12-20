@@ -372,6 +372,14 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .tbento>.tb{min-width:0;min-height:0;padding:16px}
 .tbento.full{grid-template-areas:"date todo todo top3" "plan todo todo habits" "plan dump dump habits"}
 .tbento.full .tb-date{grid-area:date}
+.tbento.rb{grid-template-areas:"week weekly weekly energy" "reset weekly weekly past" "reset cycle cycle past"}
+.rb-week{grid-area:week;display:flex;flex-direction:column;justify-content:center;gap:2px!important}.rb-reset{grid-area:reset}.rb-energy{grid-area:energy}.rb-weekly{grid-area:weekly}.rb-cycle{grid-area:cycle}.rb-past{grid-area:past}
+.rb textarea{flex:1;min-height:110px;resize:none}
+.rb-scroll{min-height:0}.tbento.fit .rb-scroll{flex:1;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.rb-energy .energy{justify-content:space-between;gap:6px}.rb-energy .energy button{flex:1;width:auto;min-width:0;max-width:52px}
+.tbento.rb.fit{grid-template-rows:auto minmax(0,1.3fr) minmax(0,1fr)}
+.tbento.rb .td-num{font-size:56px}
+.rb-en{flex:1;min-height:36px;display:flex;align-items:flex-end;gap:5px;margin-top:4px}.rb-en i{flex:1;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--lime),var(--em))}
 .tb-date{display:flex;flex-direction:column;justify-content:center;gap:2px!important}
 .td-dow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyanT)}
 .td-num{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -388,8 +396,8 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .tbento.fit .tb [data-fit]{align-content:start}.tbento.fit .timeline>*{flex:none}
 .tbento.fit #bd-today{min-height:50px!important;max-height:none!important}
 .pgfit .tb-top{margin-bottom:10px!important}
-@media(max-width:1099px){.tbento.full{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"date top3" "plan habits" "todo todo" "dump dump"}}
-@media(max-width:720px){.tbento.full,.tbento.loose{grid-template-columns:minmax(0,1fr);grid-template-areas:"date" "plan" "top3" "todo" "habits" "dump"}}
+@media(max-width:1099px){.tbento.rb{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"week energy" "weekly weekly" "reset past" "cycle cycle"}.tbento.full{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"date top3" "plan habits" "todo todo" "dump dump"}}
+@media(max-width:720px){.tbento.rb{grid-template-columns:minmax(0,1fr);grid-template-areas:"week" "energy" "weekly" "cycle" "reset" "past"}.tbento.full,.tbento.loose{grid-template-columns:minmax(0,1fr);grid-template-areas:"date" "plan" "top3" "todo" "habits" "dump"}}
 .ovb{display:flex;flex-direction:column;gap:12px;min-height:0}
 .bento{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(240px,auto);
  grid-template-areas:"hero hero wheel time" "goals goals head time" "goals goals todo todo"}
@@ -1326,7 +1334,7 @@ function rOverview(){
 }
 /* iPad landscape and laptops: Overview fits one screen, long lists scroll inside their card */
 function isFit(){return innerWidth>=1100&&innerWidth>innerHeight&&innerHeight>=700&&innerHeight<=1100}
-function pgFitOn(){return isFit()&&!ui.full&&['today','habits','progress','planner'].includes(state.activeTab)&&!(state.activeTab==='planner'&&state.plannerView!=='hourly')}
+function pgFitOn(){return isFit()&&!ui.full&&['today','habits','progress','planner','reflect'].includes(state.activeTab)&&!(state.activeTab==='planner'&&state.plannerView!=='hourly')}
 /* fit-to-screen for the other tabs: shrink [data-fit] regions (they scroll inside) until each column ends above the fold */
 function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.toggle('pgfit',on);if(!on)return;
   const m=document.querySelector('main');if(!m)return;const target=innerHeight-parseFloat(getComputedStyle(m).paddingBottom);
@@ -1599,16 +1607,23 @@ function rProgress(){
 /* ================= REFLECT ================= */
 function rReflect(){
   const r=state.reflect,d=r.steps.filter(s=>s.done).length,past=[...state.weekHistory].reverse().slice(0,10);
-  return `<div class="grid2" style="align-items:start">
-   <section class="glass card"><div class="card-h"><h3>${ic('restore')}15-minute weekly reset</h3><div class="row"><span class="badge b-cyan">${d}/${r.steps.length}</span><button class="btn sm" data-act="resetReflect">${ic('restore','sm')}Reset</button></div></div>
+  const dn=new Date(),ws=weekStart(dn),y0=new Date(dn.getFullYear(),0,1),wk=Math.ceil((Math.floor((dn-y0)/864e5)+1+((y0.getDay()+6)%7))/7),left=7-((dn.getDay()+6)%7),cw=state.progress.week,EN=['','Drained','Low','Steady','Good','Charged'];
+  return `<div class="tbento rb ${pgFitOn()?'fit':''}">
+   <section class="glass card tb rb-week"><div class="td-dow">This week</div><div class="td-num">${wk}</div><div class="td-mon">${weekLabel(dkey(ws))}</div>
+     <div class="td-meta"><span>12-week cycle · Week ${cw} of 12</span></div>
+     <div class="td-prog"><div class="meter"><i style="width:${Math.round(cw/12*100)}%;background:linear-gradient(90deg,#22D3EE,#A3E635)"></i></div><span>Next reset ${left===1?'tomorrow':'in '+left+' days'} · Monday</span></div></section>
+   <section class="glass card tb rb-reset"><div class="card-h"><h3>${ic('restore')}Weekly reset</h3><div class="row" style="gap:6px"><span class="badge b-cyan">${d}/${r.steps.length}</span><button class="btn sm" data-act="resetReflect" title="Uncheck all steps" aria-label="Reset checklist">${ic('restore','sm')}</button></div></div>
     <div class="meter"><i style="width:${r.steps.length?d/r.steps.length*100:0}%;background:linear-gradient(90deg,#22D3EE,#A3E635)"></i></div>
-    ${stepperHTML(r.steps,'reflect.steps')}</section>
-   <div class="stack" style="gap:16px"><section class="glass card"><div class="card-h"><h3>${ic('bolt')}Energy this week</h3><span class="mute" style="font-size:12.5px">${['','Drained','Low','Steady','Good','Charged'][r.energy]||''}</span></div>
-     <div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':''}${P('en'+n)}" data-act="energy" data-v="${n}" aria-pressed="${r.energy===n}">${n}</button>`).join('')}</div></section>
-    <section class="glass card"><div class="card-h"><h3>${ic('book')}Weekly reflection</h3></div><textarea data-bind="reflect.weekly" placeholder="What went well? What will you change next week?" id="rf-weekly" aria-label="Weekly reflection">${esc(r.weekly)}</textarea></section>
-    <section class="glass card"><div class="card-h"><h3>${ic('target')}Cycle reflection</h3></div><textarea data-bind="reflect.cycle" placeholder="Looking at the 12-week cycle so far…" id="rf-cycle" aria-label="Cycle reflection">${esc(r.cycle)}</textarea></section>
-    <section class="glass card"><div class="card-h"><h3>${ic('restore')}Past weeks</h3><span class="badge">${past.length}</span></div>
-     ${past.length?`<div class="stack" style="gap:6px">${past.map(w=>`<details class="past"><summary><b>${weekLabel(w.week)}</b> <span class="mute">· energy ${w.energy||'–'}/5 · reset ${w.reset[0]}/${w.reset[1]}</span></summary><p style="white-space:pre-wrap;margin:8px 0 0;font-size:13.5px">${w.weekly.trim()?esc(w.weekly):'<span class="faint">No reflection written.</span>'}</p></details>`).join('')}</div>`:'<div class="empty">Each Monday your weekly reflection and energy are saved here, and the reset checklist starts fresh.</div>'}</section></div></div>`;
+    <div class="rb-scroll">${stepperHTML(r.steps,'reflect.steps')}</div></section>
+   <section class="glass card tb rb-energy"><div class="card-h"><h3>${ic('bolt')}Energy</h3><span class="mute" style="font-size:12.5px;font-weight:700">${EN[r.energy]||''}</span></div>
+     <div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':''}${P('en'+n)}" data-act="energy" data-v="${n}" aria-pressed="${r.energy===n}" aria-label="Energy ${n}: ${EN[n]}">${n}</button>`).join('')}</div>
+     <div class="faint" style="font-size:11.5px">1 drained · 5 charged</div>
+     ${(()=>{const h=[...state.weekHistory].sort((a,b)=>a.week.localeCompare(b.week)).slice(-7).map(w=>({v:+w.energy||0,l:weekLabel(w.week)}));h.push({v:r.energy||0,l:'This week'});
+       return `<div class="rb-en">${h.map((x,i)=>`<i title="${esc(x.l)}: ${x.v||'–'}/5" style="height:${Math.max(6,x.v/5*100)}%;opacity:${i===h.length-1?1:.45}"></i>`).join('')}</div><div class="faint" style="font-size:11px">${h.length>1?'Energy, last '+h.length+' weeks':'Your energy trend builds week by week'}</div>`})()}</section>
+   <section class="glass card tb rb-weekly"><div class="card-h"><h3>${ic('book')}Weekly reflection</h3><span class="mute" style="font-size:12px">Saved automatically</span></div><textarea data-bind="reflect.weekly" placeholder="What went well? What will you change next week?" id="rf-weekly" aria-label="Weekly reflection">${esc(r.weekly)}</textarea></section>
+   <section class="glass card tb rb-cycle"><div class="card-h"><h3>${ic('target')}Cycle reflection</h3><span class="mute" style="font-size:12px">Week ${cw} of 12</span></div><textarea data-bind="reflect.cycle" placeholder="Looking at the 12-week cycle so far…" id="rf-cycle" aria-label="Cycle reflection">${esc(r.cycle)}</textarea></section>
+   <section class="glass card tb rb-past"><div class="card-h"><h3>${ic('restore')}Past weeks</h3><span class="badge">${past.length}</span></div>
+     <div class="rb-scroll">${past.length?`<div class="stack" style="gap:6px">${past.map(w=>`<details class="past"><summary><b>${weekLabel(w.week)}</b> <span class="mute">· energy ${w.energy||'–'}/5 · reset ${w.reset[0]}/${w.reset[1]}</span></summary><p style="white-space:pre-wrap;margin:8px 0 0;font-size:13.5px">${w.weekly.trim()?esc(w.weekly):'<span class="faint">No reflection written.</span>'}</p></details>`).join('')}</div>`:'<div class="empty">Each Monday your reflection and energy are saved here, and the reset checklist starts fresh.</div>'}</div></section></div>`;
 }
 
 /* ================= CUSTOM TAB ================= */
