@@ -356,7 +356,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
  header.top .addgoal-label{display:none}
  header.top .top-actions .btn.pri{width:46px;height:46px;padding:0;justify-content:center;border-radius:14px}
  header.top .menu{left:82px;top:0}
- main{padding-left:calc(110px + env(safe-area-inset-left));padding-top:calc(12px + env(safe-area-inset-top))}
+ main{padding-left:calc(110px + env(safe-area-inset-left));padding-top:12px}
 }
 /* ===== Overview bento ===== */
 .ovfitting body{min-height:0}.ovfitting main{padding-bottom:12px}
@@ -1308,7 +1308,13 @@ function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.t
   const els=[...m.querySelectorAll('[data-fit]')].sort((a,b)=>(+a.dataset.fo||0)-(+b.dataset.fo||0));els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});
   de.classList.add('pgmeasure');
   const bottom=e=>{const col=e.closest('.mcol')||m.firstElementChild;let b=0;[...col.children].forEach(c=>{b=Math.max(b,c.getBoundingClientRect().bottom)});return b+scrollY};
-  for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max(+e.dataset.fit||90,h-over);if(nh<h-.5){e.style.maxHeight=nh+'px';e.style.overflowY='auto'}});
+  const pass=()=>{for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max(+e.dataset.fit||90,h-over);if(nh<h-.5){e.style.maxHeight=nh+'px';e.style.overflowY='auto'}})};
+  pass();
+  /* Progress: if an open area's tactics still scroll, give it the room by shortening the 12-week chart */
+  const tl=m.querySelector('.area-b [data-fit]'),ex=m.querySelector('#exec-card svg.chart');
+  if(tl&&ex){const clip=tl.scrollHeight-tl.clientHeight;if(clip>1){const vb=ex.viewBox.baseVal,r=ex.getBoundingClientRect(),nh=Math.max(64,Math.round(vb.height-(clip+4)*vb.width/r.width));
+    const tmp=document.createElement('div');tmp.innerHTML=scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),state.progress.week,nh);ex.replaceWith(tmp.firstElementChild);
+    els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});pass()}}
   de.classList.remove('pgmeasure')}
 function fitOv(){const o=document.querySelector('.ovb.fit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,innerHeight-top-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=document.documentElement.scrollHeight-innerHeight;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
 
@@ -1528,7 +1534,7 @@ function rHabits(){
 /* ================= PROGRESS ================= */
 let scId=0;
 function scoreChart(scores,uptoW,mode){
-  const vw=window.innerWidth||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=mode==='short'?(state.progress.areas.some(a=>a.open)?100:112):mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
+  const vw=window.innerWidth||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=typeof mode==='number'?mode:mode==='short'?(state.progress.areas.some(a=>a.open)?100:112):mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
   const xs=i=>L+i*(W-L-R)/11,ys=v=>T+(1-clamp(v,0,100)/100)*(H-T-B),gy=ys(85);
   const xy=scores.slice(0,n).map((v,i)=>[xs(i),ys(v)]),line=n>1?spline(xy):'',area=n>1?(n>2?spline(xy.slice(0,n-1)):`M${xy[0][0]},${xy[0][1]}`)+` L${xy[n-1][0]},${xy[n-1][1]} L${xy[n-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly execution scores">
