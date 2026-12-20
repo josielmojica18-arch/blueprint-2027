@@ -340,9 +340,59 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .wcard{padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;transition:transform .2s}
 .wcard.on{border-color:rgba(163,230,53,.5);box-shadow:var(--rim),0 0 0 1px rgba(163,230,53,.25),var(--shadow)}
 .wcard.cur{outline:2px solid var(--cyan)}
+
+/* Overview: one-screen layout (iPad landscape, laptops) */
+.ovfitting body{min-height:0}.ovfitting main{padding-bottom:14px}
+.ovfit{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;min-height:0}
+.of-main{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.of-top{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr);gap:12px;flex:none}.of-top.one{grid-template-columns:minmax(0,1fr)}
+.of-grid{display:grid;gap:12px;flex:1;min-height:0}
+.of-col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.of-grid>.card,.of-col>.card{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px;gap:10px;scrollbar-width:thin}
+.of-col>.card{flex:1 1 0}.of-col>.card:first-child{flex:0 0 auto}
+.ovfit .card-h{margin-bottom:0}.ovfit .card-h h3{font-size:15px}
+.ovfit .focus{padding:14px 16px;grid-template-columns:minmax(0,1fr);gap:6px;align-content:center}
+.ovfit .focus-time{order:-1;text-align:left;display:flex;align-items:baseline;gap:10px}.ovfit .focus-time .date{margin:0}
+.ovfit .clock{font-size:30px}.ovfit .focus-t{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovfit .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ovfit .kpi{padding:9px 12px;gap:10px}.ovfit .kpi>svg{width:42px;height:42px;flex:none}.ovfit .kpi b{font-size:19px}
+.ovfit .kpi>div{min-width:0}.ovfit .kpi>div>span{display:inline;margin-left:6px}.ovfit .kpi>div>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovfit .conf-card{flex:none;padding:10px 14px;gap:6px}.ovfit .conf-card .stack{gap:5px!important}.ovfit .conf-card .ilink{margin-top:2px!important}
+.ovfit .kpi .go{display:none}
+.ovfit .card-h{flex-wrap:nowrap;gap:8px}.ovfit .card-h h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ovfit .card-h h3 .mute{display:none}
+.ovfit .card-h .btn.sm{padding:0 9px;min-height:32px}.ovfit .card-h .pills .pill{padding:4px 9px}
+.ovfit .trend-card>.empty,.ovfit .trend-card>svg.chart{order:3}.ovfit .trend-card>hr{display:none}.ovfit .trend-card>.empty{font-size:12px;padding:10px}
+.ovfit #todo-card .txt-main{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovfit #todo-card .meta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.ovfit .of-grid>.card:last-child>.row{gap:10px!important;font-size:12px!important}.ovfit .of-grid>.card:last-child .big-num{font-size:22px!important}
+.ovfit .of-col>#todo-card{flex:1.5 1 0}.ovfit .of-col>#inbox-card{flex:1 1 0;min-height:140px}
+.ovfit #todo-card .meta>*{flex:none}.ovfit .trend-card .pills{flex:none}
+.ovfit .of-grid>.card:last-child .card-h .btn.sm{font-size:0;gap:0;padding:0 8px}
+.ovfit .of-grid>.card:last-child>.row{flex-wrap:wrap!important;row-gap:2px}
+.ovfit .of-grid>.card:last-child svg.chart{max-height:none}
+.ovfit .conf-row{padding:3px 4px 3px 10px}.ovfit .conf-row .btn{min-height:28px;padding:0 10px}.ovfit .conf-card .card-h h3{font-size:14px}.ovfit .conf-main .ct{font-size:13.5px}
+.ovfit #inbox-card .li .btn.sm{font-size:0;gap:0;padding:0 8px}.ovfit #inbox-card .li .btn.sm .ico{margin:0}
+.ovfit .side svg[aria-label="Time availability dial"]{width:132px}.ovfit .side .card-h+.stack+.faint{display:none}
+.ovfit .side svg[aria-label^="Weekly workload"]{max-height:118px}.ovfit .side .legend{display:none}.ovfit .side .qt button{white-space:nowrap;font-size:10px}
+.ovfit .of-grid>.card:last-child .card-h h3 .ico{display:none}.ovfit #inbox-card .card-h .badge{display:none}
+.ovfit .trend-card>.row:not(.between){display:none}
+.ovfit #todo-card .li{padding:6px 10px;gap:9px}.ovfit #todo-card .txt{min-width:0}
+.ovfit #todo-card .meta{margin-top:1px;gap:6px;font-size:11.5px}.ovfit #todo-card .meta>.row:nth-child(n+3){display:none}.ovfit #todo-card .meta .badge{font-size:10px;padding:1px 6px}
+.ovfit .kpi{padding:8px 12px}
+@media(min-height:950px){.ovfit .side svg[aria-label="Time availability dial"]{width:176px}.ovfit .side svg[aria-label^="Weekly workload"]{max-height:170px}.ovfit .side .legend{display:flex}}.ovfit .focus{padding:12px 16px}
+.ovfit .conf-row{padding:6px 10px}.ovfit .conf-main small{display:none}
+.ovfit .goal-row{grid-template-columns:minmax(0,1fr) 38px auto;row-gap:4px}.ovfit .goal-row>.glink{grid-column:1/-1}
+.ovfit .goal-row>:nth-child(2){justify-self:start}
+.ovfit .d7{width:24px;height:24px}.ovfit .goal-row .pct{justify-self:end}
+.ovfit #todo-card .li{padding:7px 10px}.ovfit #todo-card .qa-more{display:none}.ovfit #todo-card form:focus-within .qa-more{display:grid}
+.ovfit #inbox-card>p{display:none}.ovfit #inbox-card .li{padding:6px 10px}
+.ovfit .big-num{font-size:30px}
+.ovfit>.side{min-height:0}.ovfit>.side>.card{overflow:auto;padding:14px 16px;gap:10px;scrollbar-width:thin}
+.ovfit .side svg[aria-label="Time availability dial"]{width:150px}
+.ovfit .side .qt button{padding:7px 2px;gap:3px;font-size:10.5px}.ovfit .side .qt .ico{width:17px;height:17px}
+.ovfit .side select[data-bind="selDay"]{display:none}
 /* today masonry */
 .masonry{column-count:2;column-gap:16px}
-.wakegrid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.wk{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}.wk input{height:38px}
+.steps{display:flex;gap:4px;flex:1;min-width:0}.steps .stp{flex:1;min-width:8px;height:14px;border-radius:4px;border:1px solid var(--line);background:rgba(148,163,184,.14);padding:0;cursor:pointer;transition:background .2s,transform .15s}.steps .stp:hover{transform:scaleY(1.2)}.steps .stp.on{background:var(--lime);border-color:transparent}.steps .stp.nx{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}.goal-row .steps.sm{width:118px;flex:none}.steps.sm .stp{height:9px;border-radius:3px;min-width:5px}.gsteps{display:flex;flex-direction:column;gap:8px}.stp-next{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wakegrid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.wk{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}.wk input{height:38px}
 .days7{display:flex;gap:4px}.d7{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:9.5px;letter-spacing:-.02em;font-weight:800;border:1px solid var(--line2,var(--line));background:var(--chip);color:var(--mute);padding:0;cursor:pointer;transition:transform .15s,background .2s}
 .d7 .ico{width:13px;height:13px}.d7.on{background:#A3E635;color:#0B1220;border-color:transparent}.d7.today{box-shadow:0 0 0 2px var(--cyan)}.d7.miss{border-color:rgba(251,113,133,.65);color:var(--redT)}.d7.fut{opacity:.4;cursor:default}.d7:not(.fut):active{transform:scale(.9)}
 .fillcard{display:flex;flex-direction:column}
@@ -562,7 +612,7 @@ function defaults(){
     {id:uid(),name:'Complete 18 shepherding visits',area:'Spiritual',progress:40},
     {id:uid(),name:'Gym 4x per week',area:'Health',progress:0,type:'count',target:4,count:2},
     {id:uid(),name:'Pay off credit card',area:'Finance',progress:32},
-    {id:uid(),name:'Finish leadership course',area:'Growth',progress:47}
+    {id:uid(),name:'Finish leadership course',area:'Growth',progress:0,type:'steps',steps:Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<4}))}
   ];
   const ev=(day,s,e,title,color)=>({id:uid(),day,start:toMin(s),end:toMin(e),title,color});
   return {
@@ -660,9 +710,9 @@ function normalize(raw){
   s.tabs.forEach(t=>{if(t.kind!=='builtin'){t.kind=t.kind==='checklist'?'checklist':'note';if(!isObj(s.notes[t.id]))s.notes[t.id]={text:'',items:[]};if(!Array.isArray(s.notes[t.id].items))s.notes[t.id].items=[];if(typeof s.notes[t.id].text!=='string')s.notes[t.id].text='';}});
   if(!s.tabs.some(t=>t.id===s.activeTab)) s.activeTab=s.tabs[0]?.id||'overview';
   const fixArr=(arr,fn)=>Array.isArray(arr)?arr.filter(isObj).map(fn):[];
-  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto'].includes(g.type)?g.type:'slider',src:g.src==='cc'?'cc':'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
-  s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length});
-  s.woke=isObj(s.woke)&&/^\d{4}-\d\d-\d\d$/.test(s.woke.d||'')&&/^\d\d:\d\d$/.test(s.woke.t||'')?{d:s.woke.d,t:s.woke.t}:{d:'',t:''};
+  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'?'cc':'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
+  if(!s.migSteps){s.goals.forEach(g=>{if(g.type==='slider'&&/leadership course/i.test(g.name)&&!g.steps.length){const k=Math.round(g.progress/100*8);g.type='steps';g.steps=Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<k}))}});s.migSteps=true}
+  s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length;if(g.type==='steps'&&!g.steps.length)g.type='slider'});
   s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done}));
   s.inbox=fixArr(s.inbox,t=>({id:t.id||uid(),text:String(t.text||'')}));
   s.events=fixArr(s.events,e=>({id:e.id||uid(),day:clamp(Number(e.day)||0,0,6),start:Number(e.start)||540,end:Number(e.end)||600,title:String(e.title||'Block'),color:COLORS[e.color]?e.color:'cyan',date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:'',rep:['daily','weekdays'].includes(e.rep)?e.rep:''}));
@@ -705,6 +755,8 @@ function getPath(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],state
 
 /* ================= computed ================= */
 const isCount=g=>g.type==='count';
+const isSteps=g=>g.type==='steps'&&g.steps&&g.steps.length>0;
+const stepsPct=g=>Math.round(g.steps.filter(x=>x.done).length/g.steps.length*100);
 const weekPct=g=>clamp(Math.round(g.count/g.target*100),0,100);
 const paceDue=g=>Math.ceil(g.target*(todayIdx()+1)/7-1e-9);
 const pacePct=g=>clamp(Math.round(g.count/Math.max(1e-9,g.target*(todayIdx()+1)/7)*100),0,100);
@@ -726,8 +778,13 @@ function autoInfo(g){
   if(g.src==='cc'){const c=state.cc;return {pct:c.total>0?clamp(Math.round(c.paid/c.total*100),0,100):0,label:c.total>0?`${money(c.paid)} of ${money(c.total)}`:'set your balance',src:'credit card payoff',go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'}}
   const rs=roundStats();return {pct:rs.pct,label:`${rs.d}/${rs.n} this round`,src:`shepherding visits, round ${rs.r+1} (${rs.label})`,go:'data-tab="goals" data-filter="Spiritual" data-target="shep-card"'};
 }
-const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):g.progress;
-const trackOf=v=>v==='visits'||v==='cc'?{type:'auto',src:v}:{type:v==='count'?'count':'slider'};
+const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):isSteps(g)?stepsPct(g):g.progress;
+const trackOf=v=>v==='visits'||v==='cc'?{type:'auto',src:v}:{type:v==='count'?'count':v==='steps'?'steps':'slider'};
+const parseSteps=(txt,old=[])=>String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,40).map(t=>{const o=old.find(x=>x.t===t);return {t:t.slice(0,120),done:o?o.done:false}});
+function goalSteps(g,compact){const n=g.steps.length,d=g.steps.filter(x=>x.done).length,next=g.steps.find(x=>!x.done);
+  const seg=`<div class="steps ${compact?'sm':''}" role="group" aria-label="${esc(g.name)}: ${d} of ${n} steps done">${g.steps.map((x,i)=>`<button class="stp ${x.done?'on':''} ${x===next?'nx':''}" data-act="goalStep" data-id="${g.id}" data-i="${i}" aria-pressed="${x.done}" title="${esc(x.t)}${x.done?' · done':''}" aria-label="${esc(x.t)}${x.done?': done':''}"></button>`).join('')}</div>`;
+  if(compact)return seg;
+  return `${seg}<div class="row between" style="gap:8px">${next?`<span class="stp-next"><span class="faint">Next</span> ${esc(next.t)}</span><button class="btn sm pri" data-act="goalStep" data-id="${g.id}" data-i="${g.steps.indexOf(next)}">${ic('check','sm')}Done</button>`:`<span class="stp-next" style="color:var(--limeT)">${ic('check','sm')}All ${n} steps done</span>`}</div>`}
 function paceText(g){if(g.count>=g.target)return ['Weekly target hit','var(--limeT)'];const due=paceDue(g);return g.count>=due?['On pace','var(--cyanT)']:[`${due-g.count} behind pace`,'var(--med, #FBBF24)']}
 function goalCounter(g){if(g.target<=7&&g.days){const ti=todayIdx();return `<div class="days7" role="group" aria-label="${esc(g.name)}: days done this week">${DAYS.map((d,i)=>{const on=g.days[i],miss=!on&&i<ti&&g.target===7;return `<button class="d7 ${on?'on':''} ${i===ti?'today':''} ${miss?'miss':''} ${i>ti?'fut':''}" data-act="goalDay" data-id="${g.id}" data-i="${i}" ${i>ti?'disabled':''} aria-pressed="${on}" aria-label="${DAYF[i]}${on?': done':miss?': missed':''}" title="${DAYF[i]}${on?' · done':miss?' · missed':''}">${on?ic('check'):d.slice(0,2)}</button>`}).join('')}</div>`}
   return `<div class="counter"><button data-act="goalCount" data-id="${g.id}" data-v="-1" aria-label="Undo one for ${esc(g.name)}">−</button><b class="${P('gcnt'+g.id).trim()}">${g.count}/${g.target}</b><button data-act="goalCount" data-id="${g.id}" data-v="1" aria-label="Log one for ${esc(g.name)}">+</button></div>`}
@@ -905,10 +962,10 @@ function rTrend(){
   const line=enough?spline(xy):'',area=enough?line+` L${xy[xy.length-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
   const last=enough?pts[idx[idx.length-1]]:{v:goalAvg()},first=enough?pts[idx[0]]:last,ch=last.v-first.v;
   const goalsList=state.goals.map((g,i)=>`<div class="goal-row"><button class="glink" data-act="go" data-tab="goals" data-filter="${g.area}" data-target="gc-${g.id}" title="Open in My Goals"><b>${esc(g.name)}</b> <span class="faint" style="font-weight:500">· ${g.area}</span></button>
-     ${isAuto(g)?(a=>`<button class="ilink" style="justify-self:start;white-space:nowrap;padding:0" data-act="go" ${a.go} title="Updates automatically from ${a.src}">${ic('chain','sm')}${esc(a.label)}</button><span class="pct">${a.pct}%</span>`)(autoInfo(g)):isCount(g)?`${goalCounter(g)}<span class="pct" title="Pace this week: ${paceText(g)[0]}">${pacePct(g)}%</span>`:`${goalPctStep(g)}<span class="pct" title="You set this percentage yourself">${g.progress}%</span>`}
+     ${isAuto(g)?(a=>`<button class="ilink" style="justify-self:start;white-space:nowrap;padding:0" data-act="go" ${a.go} title="Updates automatically from ${a.src}">${ic('chain','sm')}${esc(a.label)}</button><span class="pct">${a.pct}%</span>`)(autoInfo(g)):isCount(g)?`${goalCounter(g)}<span class="pct" title="Pace this week: ${paceText(g)[0]}">${pacePct(g)}%</span>`:isSteps(g)?`${goalSteps(g,1)}<span class="pct" title="${g.steps.filter(x=>x.done).length} of ${g.steps.length} steps">${stepsPct(g)}%</span>`:`${goalPctStep(g)}<span class="pct" title="You set this percentage yourself">${g.progress}%</span>`}
      ${state.goalsEdit?`<button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button>`:'<span></span>'}</div>`).join('')||'<div class="empty">No goals yet. Use Add Goal at the top.</div>';
-  return `<section class="glass card">
-   <div class="card-h"><h3>${ic('trend')}Goal progress trend</h3>
+  return `<section class="glass card trend-card">
+   <div class="card-h"><h3>${ic('trend')}${state.activeTab==='overview'&&isFit()?'Goals':'Goal progress trend'}</h3>
     <div class="pills">${[['week','Week'],['12wk','12-Week'],['year','Year']].map(([k,l])=>`<button class="pill ${state.trendRange===k?'on':''}" data-act="trendRange" data-v="${k}">${l}</button>`).join('')}</div></div>
    <div class="row" style="gap:16px"><div class="big-num" style="color:var(--cyanT)">${last.v}%</div><div class="mute" style="font-size:13px">average across ${state.goals.length} goals<br>${enough?`<b style="color:${ch>=0?'var(--limeT)':'var(--red)'}">${ch>=0?'+':''}${ch} pts</b> over this range`:'No trend yet'}</div></div>
    ${enough?'':`<div class="empty">The app saves one point on each day you update a goal. The line appears once two days have points.</div>`}
@@ -976,7 +1033,7 @@ function rInbox(){
    <form class="qa" data-form="addInbox"><input type="text" name="text" placeholder="Capture a thought…" aria-label="Capture item" required id="inbox-text"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form>
    <div class="stack" style="gap:7px">${state.inbox.map(x=>`<div class="li"><span class="txt ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="Edit">${esc(x.text)}</span><button class="btn sm" data-act="planInbox" data-id="${x.id}">${ic('arrowR','sm')}Plan Today</button><button class="mini-x" data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></div>`).join('')||'<div class="empty">Inbox zero. Nice.</div>'}</div></section>`;
 }
-function wakeInfo(){const today=dkey(new Date()),set=state.woke.d===today,wake=toMin(set?state.woke.t:state.sleep.wake);let bed=toMin(state.sleep.bed);if(bed<=wake)bed+=1440;
+function wakeInfo(){const today=dkey(new Date()),set=false,wake=toMin(state.sleep.wake);let bed=toMin(state.sleep.bed);if(bed<=wake)bed+=1440;
   const n=new Date(),now=Math.max(wake,n.getHours()*60+n.getMinutes()),end=Math.max(now,bed),todayD=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   const clip=dayItems(todayD).filter(x=>!x.free&&x.end>now&&x.start<end).map(x=>({start:Math.max(x.start,now),end:Math.min(x.end,end)}));
   const loose=state.todos.filter(t=>!t.done&&t.due===today&&!t.time).reduce((a,t)=>a+t.dur/60,0);
@@ -1028,11 +1085,7 @@ function rSide(){
   return `<aside class="side"><section class="glass card emerald">
    <div class="card-h"><h3>${ic('clock')}Time availability</h3></div>
    ${rDial()}
-   ${(()=>{const wi=wakeInfo();return `<div class="wakegrid">
-     <label class="wk"><span>Woke up</span><input type="time" value="${toHM(wi.wake%1440)}" data-wake="1" aria-label="Time you woke up today"></label>
-     <label class="wk"><span>Bedtime</span><input type="time" value="${state.sleep.bed}" data-bind="sleep.bed" data-rerender="1" aria-label="Bedtime"></label>
-     ${wi.set?'':`<button class="btn sm pri" data-act="wakeNow" style="align-self:end">${ic('sun','sm')}I'm up now</button>`}</div>
-   <div class="faint" style="font-size:12px;margin-top:-6px">${wi.set?'':`Using your usual wake-up time until you set today's. `}Free time is the time left before bed minus what's still planned today.${state.lowEnergy?' Low-Energy counts 70% of it.':''}</div>`})()}
+   <div class="faint" style="font-size:12px;margin-top:-4px">Time left before bed, minus what's still planned today.${state.lowEnergy?' Low-Energy counts 70% of it.':''}</div>
    <div class="qt">${q('lowEnergy','bolt','Low-Energy')}${q('alertMode','shield','Alert Check')}${q('sleep1030','moon','10:30 Sleep')}${q('brainDumpOpen','pen','Brain Dump')}</div>
    ${state.brainDumpOpen?`<textarea data-bind="brainDump" placeholder="Empty your head here…" aria-label="Brain dump" id="bd-side">${esc(state.brainDump)}</textarea>`:''}
    <hr class="sep">${rWorkload()}<div class="grow-gap"></div><hr class="sep">
@@ -1048,8 +1101,15 @@ function rOverview(){
   const drawer=ui.ovCustom?`<div class="glass drawer ov-drawer"><b>Show on Overview:</b>${OV_NAMES.map(([k,n])=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="ovw.${k}" aria-pressed="${!!w[k]}">${n}</button>`).join('')}<span class="faint" style="font-size:12px">Schedule conflicts show automatically and disappear once cleared.</span><button class="btn sm pri" data-act="ovCustom" style="margin-left:auto">Done</button></div>`:'';
   const opener=!w.focus&&!ui.ovCustom?`<div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button class="ilink" data-act="ovCustom">${ic('sliders','sm')}Customize overview</button></div>`:'';
   const main=`<div class="mainstack">${drawer}${opener}${w.focus?rFocus():''}${rConflicts()}${w.kpis?rKpis():''}${grid?`<div class="grid2 mason">${grid}</div>`:''}${!grid&&!w.focus&&!w.kpis?'<div class="empty">Everything is hidden. Use Customize overview to bring cards back.</div>':''}</div>`;
+  if(w.side&&isFit()){const col=[w.todos?rTodos():'',w.inbox?rInbox():''].filter(Boolean);
+    const cols=[w.trend?[rTrend(),1.2]:'',col.length?[`<div class="of-col">${col.join('')}</div>`,1.05]:'',w.wheel?[rWheel(),.85]:''].filter(Boolean);
+    const top=[w.focus?rFocus():'',w.kpis?rKpis():''].filter(Boolean);
+    return `<div class="ovfit"><div class="of-main">${drawer}${opener}${top.length?`<div class="of-top ${top.length===1?'one':''}">${top.join('')}</div>`:''}${rConflicts()}${cols.length?`<div class="of-grid" style="grid-template-columns:${cols.map(c=>`minmax(0,${c[1]}fr)`).join(' ')}">${cols.map(c=>c[0]).join('')}</div>`:''}</div>${rSide()}</div>`}
   return w.side?`<div class="two-col">${main}${rSide()}</div>`:main;
 }
+/* iPad landscape and laptops: Overview fits one screen, long lists scroll inside their card */
+function isFit(){return innerWidth>=1100&&innerWidth>innerHeight&&innerHeight>=700&&innerHeight<=1100}
+function fitOv(){const o=document.querySelector('.ovfit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,innerHeight-top-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=document.documentElement.scrollHeight-innerHeight;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
 
 /* ================= GOALS ================= */
 function stepperHTML(list,path){
@@ -1123,8 +1183,8 @@ function rGoals(){
    <div class="row between wrap"><div class="pills">${['All',...AREAS].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a}</button>`).join('')}</div>
     <button class="btn" data-act="addGoal">${ic('plus','sm')}Add goal</button></div>
    <div class="goal-cards" id="goal-cards">${gl.map(g=>{const ai=state.progress.areas.findIndex(a=>a.name===g.area);return `<div class="glass gc" id="gc-${g.id}"><div class="row between"><span class="badge">${g.area}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button></div>
-     <b class="ed" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>${ai>=0?`<button class="row between link" style="padding:2px 4px;margin:-2px -4px" data-act="go" data-tab="progress" data-area="${ai}" data-target="area-${ai}" title="See ${g.area} weekly tactics">`:'<div class="row between">'}${isAuto(g)?`<span class="pct" style="color:var(--limeT)">${autoInfo(g).pct}%</span>${ring(autoInfo(g).pct,COLORS.lime,42,5)}`:isCount(g)?`<span class="pct" style="color:var(--limeT)">${g.count}<span class="faint" style="font-size:15px">/${g.target} this week</span></span>${ring(weekPct(g),COLORS.lime,42,5)}`:`<span class="pct" style="color:var(--limeT)">${g.progress}%</span>${ring(g.progress,COLORS.lime,42,5)}`}${ai>=0?'</button>':'</div>'}
-     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
+     <b class="ed" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>${ai>=0?`<button class="row between link" style="padding:2px 4px;margin:-2px -4px" data-act="go" data-tab="progress" data-area="${ai}" data-target="area-${ai}" title="See ${g.area} weekly tactics">`:'<div class="row between">'}${isAuto(g)?`<span class="pct" style="color:var(--limeT)">${autoInfo(g).pct}%</span>${ring(autoInfo(g).pct,COLORS.lime,42,5)}`:isCount(g)?`<span class="pct" style="color:var(--limeT)">${g.count}<span class="faint" style="font-size:15px">/${g.target} this week</span></span>${ring(weekPct(g),COLORS.lime,42,5)}`:isSteps(g)?`<span class="pct" style="color:var(--limeT)">${g.steps.filter(x=>x.done).length}<span class="faint" style="font-size:15px">/${g.steps.length} steps</span></span>${ring(stepsPct(g),COLORS.lime,42,5)}`:`<span class="pct" style="color:var(--limeT)">${g.progress}%</span>${ring(g.progress,COLORS.lime,42,5)}`}${ai>=0?'</button>':'</div>'}
+     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
    <div class="grid2 mason" style="align-items:start">${W.filter(w=>show(w[0])).map(w=>w[1]).join('')}</div></div>`;
 }
 
@@ -1354,7 +1414,7 @@ function render(){
     const banner=state.sample&&state.activeTab==='overview'?`<div class="glass banner" role="note">${ic('alert')}<span class="grow"><b>You’re looking at sample data.</b> <span class="mute">Start fresh to clear it, or keep it and edit as you go.</span></span><span class="row wrap" style="gap:8px"><button class="btn sm" data-act="keepSample">Keep items, clear fake trend</button><button class="btn sm pri" data-act="startFresh">Start fresh</button></span></div>`:'';
     app.innerHTML=rHeader()+`<main><div class="${render.lastTab!==state.activeTab?'view':''}">${banner}${body}</div></main>`+rBottomNav();
     render.lastTab=state.activeTab;
-    masonry(true);positionRibbon();positionPills();
+    masonry(true);fitOv();positionRibbon();positionPills();
     if(flashTarget){const id=flashTarget;flashTarget=null;requestAnimationFrame(()=>{const el=document.getElementById(id);if(!el){window.scrollTo({top:0});return}
       el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
       if(el.tagName==='TEXTAREA')el.focus({preventScroll:true})})}
@@ -1524,7 +1584,7 @@ $('#import-file').addEventListener('change',e=>{
 
 /* ================= actions ================= */
 const byId=(arr,id)=>arr.find(x=>x.id===id);
-const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['slider','Percent you set (− / + in 5% steps)'],['count','Weekly counter (+1 each time)'],['visits','Auto: shepherding visits'],['cc','Auto: credit card payoff']],full:false});
+const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['steps','Checklist of steps'],['count','Weekly counter (+1 each time)'],['slider','Percent you set (− / + in 5% steps)'],['visits','Auto: shepherding visits'],['cc','Auto: credit card payoff']],full:false});
 const A={
   menu(){ui.menu=!ui.menu},
   moreSheet(){ui.more=!ui.more},
@@ -1545,8 +1605,8 @@ const A={
   tab(el,e){if(e.target.closest('[data-act="removeTab"]'))return 'skip';state.activeTab=el.dataset.id;ui.menu=false;ui.more=false;window.scrollTo({top:0})},
   removeTab(el,e){e.stopPropagation();const t=byId(state.tabs,el.dataset.id);if(!t)return;confirmBox(`Remove “${t.name}”?`,'This tab and everything in it will be deleted.','Remove',()=>{state.tabs=state.tabs.filter(x=>x.id!==t.id);delete state.notes[t.id];if(state.activeTab===t.id)state.activeTab=state.tabs[0]?.id||'overview';save();render();toast('Tab removed')});return 'skip'},
   theme(){state.theme=state.theme==='light'?'dark':'light'},
-  addGoal(){openModal({title:'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:state.goalFilter!=='All'?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('slider'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false}],okText:'Add goal',
-    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...trackOf(v.track),target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});recordHistory();save();render();toast('Goal added')}});return 'skip'},
+  addGoal(){openModal({title:'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:state.goalFilter!=='All'?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('steps'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:'',h:90}],okText:'Add goal',
+    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}const tr=trackOf(v.track),steps=parseSteps(v.steps);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});recordHistory();save();render();toast('Goal added')}});return 'skip'},
   toggle(el){const p=el.dataset.path;setPath(p,!getPath(p))},
   ovCustom(){ui.ovCustom=!ui.ovCustom},
   plannerFull(){if(ui.full){exitFull();return}ui.full=true;const el=document.documentElement;
@@ -1559,8 +1619,8 @@ const A={
   delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
-  wakeNow(){const n=new Date();state.woke={d:dkey(n),t:toHM(n.getHours()*60+n.getMinutes())};toast(`Good morning. Woke up at ${fmt12(toMin(state.woke.t))}`)},
   goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length;pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
+  goalStep(el){const g=byId(state.goals,el.dataset.id);if(!g||!isSteps(g))return;const x=g.steps[+el.dataset.i];if(!x)return;x.done=!x.done;recordHistory();if(x.done)toast(g.steps.every(y=>y.done)?`${g.name}: all steps done`:`Done: ${x.t}`)},
   goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
   awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
   qt(el){const k=el.dataset.v;state[k]=!state[k];
@@ -1639,8 +1699,8 @@ function editItem(kind,el){
     openModal({title:'Edit to-do',fields:[txt('Next action',t.text),{key:'pri',label:'Priority',type:'select',value:t.pri,options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Minutes',type:'number',value:t.dur,min:5,step:5,full:false},{key:'due',label:'Due date',type:'date',value:t.due,full:false},{key:'time',label:'Time',type:'time',value:t.time,full:false}],
       extra:delBtn(()=>{state.todos=state.todos.filter(x=>x!==t)},'To-do deleted'),onOk:v=>{if(!v.text.trim())return false;Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});fin('To-do updated')}})}
   else if(kind==='goal'){const g=byId(state.goals,d.id);if(!g)return;
-    openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?g.src:g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false}],
-      extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...trackOf(v.track),target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});recordHistory();fin('Goal updated')}})}
+    openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?g.src:g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
+      extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;const tr=trackOf(v.track),steps=parseSteps(v.steps,g.steps||[]);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});recordHistory();fin('Goal updated')}})}
   else if(kind==='inbox'){const x=byId(state.inbox,d.id);if(!x)return;
     openModal({title:'Edit captured item',fields:[txt('Item',x.text)],extra:delBtn(()=>{state.inbox=state.inbox.filter(i=>i!==x)}),onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
   else if(kind==='talk'){const t=byId(state.talks,d.id);if(!t)return;
@@ -1681,7 +1741,6 @@ function eventModal(e,pre){
       const every=v.rep==='weekly'||v.rep==='daily'||v.rep==='weekdays';const data={title:v.title.trim(),day:+v.day,color:v.color,start:s,end:en,rep:v.rep==='daily'||v.rep==='weekdays'?v.rep:'',date:every?'':dkey(addDays(ws,7*(+v.rep.slice(1))+(+v.day)))};
       const id=isNew?uid():e.id;if(isNew)state.events.push({id,...data});else Object.assign(byId(state.events,e.id),data);save();render();toast(`${isNew?'Block added':'Block updated'}${data.date?` · ${DAYS[data.day]} ${fmtDate(data.date)} only`:data.rep==='daily'?' · every day':data.rep==='weekdays'?' · every weekday':' · every '+DAYF[data.day]}`);warnConflicts('bp',id)}});
 }
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.wake&&/^\d\d:\d\d$/.test(t.value)){state.woke={d:dkey(new Date()),t:t.value};save();render()}});
 document.addEventListener('click',e=>{
   if(modalCfg)return;
   const col=e.target.closest&&e.target.closest('.cal-col');
@@ -2057,10 +2116,10 @@ function confTarget(c){const d=parseD(c.date),ws=weekStart();if(d<ws||d>=addDays
 function dayLabel(k){const d=parseD(k);return `${DAYS[(d.getDay()+6)%7]}, ${fmtDate(k)}`}
 function allowedLine(){const al=state.allowOverlap||[];return al.length?`<div class="faint" style="font-size:12px;margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">Always allowed:${al.map((t,i)=>`<button class="badge link" data-act="unallow" data-i="${i}" title="Flag overlaps with ${esc(t)} again">${esc(t)} ${ic('x','sm')}</button>`).join('')}</div>`:''}
 function rConflicts(){
-  const cs=upcomingConflicts();if(!cs.length)return '';
+  const cs=upcomingConflicts();if(!cs.length)return '';const CL=state.activeTab==='overview'&&isFit()?2:5;
   const row=c=>`<div class="conf-row"><button class="conf-main" data-act="go" data-tab="planner" data-view="hourly" data-target="${esc(confTarget(c))}"><span class="ct"><b>${dayLabel(c.date)}</b> · ${esc(c.a.title)} overlaps ${esc(c.b.title)}</span><small>${fmt12(c.from)} – ${fmt12(c.to)} · ${KIND[c.a.kind]}${c.a.kind===c.b.kind?'':' and '+KIND[c.b.kind]}</small></button><button class="btn sm ghost" data-act="ignoreConflict" data-key="${esc(c.key)}" title="Stop flagging this overlap">Ignore</button></div>`;
   return `<section class="glass card conf-card" id="conf-card"><div class="card-h"><h3>${ic('alert')}Schedule conflicts</h3><span class="badge b-high">${cs.length} in the next 7 days</span></div>
-   <div class="stack" style="gap:7px">${cs.slice(0,5).map(row).join('')}</div>${cs.length>5?`<button class="ilink" data-act="go" data-tab="planner" data-view="hourly" style="margin-top:8px">${cs.length-5} more · open the planner${ic('arrowR','sm')}</button>`:''}${allowedLine()}</section>`;
+   <div class="stack" style="gap:7px">${cs.slice(0,CL).map(row).join('')}</div>${cs.length>CL?`<button class="ilink" data-act="go" data-tab="planner" data-view="hourly" style="margin-top:8px">${cs.length-CL} more · open the planner${ic('arrowR','sm')}</button>`:''}${allowedLine()}</section>`;
 }
 function warnConflicts(kind,id){
   let date=null;if(kind==='bp'){const e=byId(state.events,id);if(!e)return;if(e.date)date=parseD(e.date);else if(e.rep){const t=new Date();date=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(e.rep==='weekdays'){const d=todayIdx();if(d>4)date=addDays(date,7-d)}}else{const t=new Date(),ws=weekStart(t);date=addDays(ws,e.day);const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(date<today)date=addDays(date,7)}}
@@ -2128,7 +2187,7 @@ const ro=rollover();
 if(state.history[dkey(new Date())]==null)recordHistory();
 save(false);render();
 if(ro==='week')setTimeout(()=>toast('New week: last week is saved in Habits → Past weeks'),500);
-window.addEventListener('resize',()=>{if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
+window.addEventListener('resize',()=>{if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovfit')){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
 let lastMinute=new Date().getMinutes();
 setInterval(()=>{
   const c=$('#clock');if(c)c.innerHTML=rClockText();
