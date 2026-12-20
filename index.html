@@ -409,31 +409,23 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .chip{display:inline-flex;align-items:center;gap:1px;max-width:100%;padding:2px 3px 2px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:12px;font-weight:600}
 .chip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .chip button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:var(--mute);flex:none}.chip button:hover{color:var(--ink);background:var(--line)}
-/* wheel */
-.wh-b{display:flex;gap:10px;flex:1;min-height:0;align-items:stretch}
-.wh-r{width:46%;max-height:100%;flex:none}
-.wh-s{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:safe center;gap:0;overflow:auto;scrollbar-width:none}.ovb.fit .wh-tip{display:none}
-.wh-row{display:grid;grid-template-columns:56px minmax(0,1fr) 18px;align-items:center;gap:6px;line-height:1.2;font-size:11px;font-weight:600;color:var(--mute)}
-.wh-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh-row input{width:100%;min-height:20px;height:20px;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
-.wh-row input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--c) var(--v),var(--chip) var(--v));box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
-.wh-row input::-moz-range-track{height:6px;border-radius:9px;background:var(--chip)}.wh-row input::-moz-range-progress{height:6px;border-radius:9px;background:var(--c)}
-.wh-row input::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;margin-top:-6.5px;border-radius:50%;border:1px solid rgba(255,255,255,.75);
- background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.45) 34%,rgba(255,255,255,.08) 70%),color-mix(in srgb,var(--c) 55%,transparent);
- box-shadow:0 3px 8px rgba(0,0,0,.45),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.9);transition:transform .15s}
-.wh-row input::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:1px solid rgba(255,255,255,.75);
- background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.45) 34%,rgba(255,255,255,.08) 70%),color-mix(in srgb,var(--c) 55%,transparent);
- box-shadow:0 3px 8px rgba(0,0,0,.45),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.22)}
-.wh-row input:active::-webkit-slider-thumb{transform:scale(1.18)}
-html.light .wh-row input::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px rgba(20,50,60,.15)}
-html.light .wh-row input::-webkit-slider-thumb{box-shadow:0 3px 8px rgba(20,50,60,.28),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.12),inset 0 1px 1px #fff}.wh-row b{text-align:right;font-size:12.5px}
-.wh-tip{font-size:11.5px;margin-top:4px}
-.wh-bloom .wh-base{fill:rgba(255,255,255,.03);stroke:none}
-.wh-bloom .wh-rim{stroke:rgba(255,255,255,.42);stroke-width:1.4;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
-.wh-bloom .wh-v{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:2.5px}
-.wh-bloom .wh-n{font-size:6.5px;font-weight:800;letter-spacing:.12em;fill:rgba(255,255,255,.88);paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px}
-html.light .wh-bloom .wh-base{fill:rgba(10,30,40,.04)}html.light .wh-bloom .wh-v{fill:#0B1F26;stroke:rgba(255,255,255,.7)}html.light .wh-bloom .wh-n{fill:rgba(11,31,38,.8);stroke:rgba(255,255,255,.6)}html.light .wh-bloom .wh-rim{stroke:rgba(255,255,255,.95);filter:drop-shadow(0 6px 14px rgba(20,50,60,.18))}
-.wh-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.wh-row{grid-template-columns:64px minmax(0,1fr) 18px}
+/* wheel: bars with target ticks */
+.wl-sum{display:flex;align-items:baseline;gap:14px;font-size:12px;flex-wrap:wrap;flex:none}.wl-sum b.wl-big{font-size:22px;color:var(--cyanT);margin-right:3px}
+.wl{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:22px;row-gap:3px;align-content:safe center;overflow:auto;scrollbar-width:none}
+.wl-row{display:grid;grid-template-columns:62px minmax(0,1fr) 16px 24px;align-items:center;gap:8px;min-height:19px;font-size:11.5px}
+.wl-n{font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-max .wl-n{color:var(--ink);font-weight:800}
+.wl-v{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.wl-g{font-size:11px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}.wl-max .wl-g{color:var(--amberT)}
+.wl-bar{position:relative;display:block;height:18px}
+.wl-bar input{position:absolute;inset:0;width:100%;height:18px;min-height:0;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;z-index:1}
+.wl-bar input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--v),var(--chip) var(--v))}
+.wl-bar input::-moz-range-track{height:8px;border-radius:4px;background:var(--chip)}.wl-bar input::-moz-range-progress{height:8px;border-radius:4px;background:var(--c)}
+.wl-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-4px;border-radius:50%;background:#fff;border:2px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.wl-bar input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.wl-tick{position:absolute;top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--ink);opacity:.75;left:calc(8px + (100% - 16px) * var(--t) / 10 - 1px);pointer-events:none;z-index:2}
+.wl-key{display:flex;gap:12px;font-size:10.5px;flex:none;flex-wrap:wrap}.wl-key span{display:inline-flex;align-items:center;gap:5px}
+.wl-sw{width:14px;height:6px;border-radius:3px;background:var(--cyan)}.wl-tk{width:2px;height:10px;border-radius:2px;background:var(--ink);opacity:.75}
 /* to-do */
 .td-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
 .ovb:not(.fit) .td-list{max-height:440px}
@@ -462,7 +454,7 @@ html.light .wh-bloom .wh-base{fill:rgba(10,30,40,.04)}html.light .wh-bloom .wh-v
  .bt{min-height:0}.gm-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;overflow:visible}
  .hero-sc{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-top{gap:14px}
  .hero-ring svg{width:84px;height:84px}.bt-hero .clock{font-size:24px}.hero-focus .st{flex:none;white-space:nowrap}.hero-focus b{font-size:15px}
- .wh-b{flex-direction:column}.wh-r{width:72%}.wh-s{width:100%}.bt-head textarea{min-height:90px}.tm-bars svg{max-height:70px}
+ .wl{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row}.bt-head textarea{min-height:90px}.tm-bars svg{max-height:70px}
  .ovb .conf-card{flex-wrap:wrap}
 }
 /* today masonry */
@@ -1225,34 +1217,18 @@ function tHead(){
    <div class="head-f"><div class="chips">${state.inbox.map(x=>`<span class="chip"><span class="ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="${esc(x.text)}">${esc(x.text)}</span><button data-act="planInbox" data-id="${x.id}" aria-label="Move to today's to-dos" title="Move to today's to-dos">${ic('arrowR','sm')}</button><button data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></span>`).join('')}</div>
 </div></section>`;
 }
-const WHC=['#22D3EE','#A3E635','#FBBF24','#C084FC','#FB923C','#34D399','#60A5FA','#F472B6'];
-function wheelBloom(w){
-  const n=w.length,c=110,R=92,sl=360/n,rad=a=>(a-90)*Math.PI/180,P=(a,r)=>[c+Math.cos(rad(a))*r,c+Math.sin(rad(a))*r].map(v=>v.toFixed(2)).join(',');
-  const wedge=(i,r)=>{const a0=i*sl-sl/2,a1=a0+sl;return `M${c},${c} L${P(a0,r)} A${r},${r} 0 0 1 ${P(a1,r)} Z`};
-  const rr=v=>Math.max(6,R*Math.sqrt(clamp(v,0,10)/10));
-  return `<svg class="chart wh-r wh-bloom" viewBox="0 0 220 220" role="img" aria-label="Wheel of life: ${w.map(x=>esc(x.name)+' '+x.cur).join(', ')}">
-   <defs><filter id="whBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
-    <radialGradient id="whGlass" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></radialGradient>
-    <radialGradient id="whCore"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="whClip"><circle cx="${c}" cy="${c}" r="${R+2}"/></clipPath></defs>
-   <circle cx="${c}" cy="${c}" r="${R+2}" class="wh-base"/>
-   <g clip-path="url(#whClip)"><g filter="url(#whBlur)">${w.map((x,i)=>`<path d="${wedge(i,rr(x.cur))}" fill="${WHC[i%WHC.length]}" opacity=".85"/>`).join('')}</g>
-    ${w.map((x,i)=>`<path d="${wedge(i,rr(x.tgt))}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1" stroke-dasharray="2 3"><title>${esc(x.name)} target ${x.tgt}</title></path>`).join('')}
-    ${w.map((_,i)=>{const a=i*sl-sl/2;return `<line x1="${c}" y1="${c}" x2="${P(a,R+2).split(',')[0]}" y2="${P(a,R+2).split(',')[1]}" stroke="#fff" stroke-opacity=".10" stroke-width="1"/>`}).join('')}<circle cx="${c}" cy="${c}" r="${R*.45}" fill="url(#whCore)"/></g>
-   <circle cx="${c}" cy="${c}" r="${R+2}" fill="url(#whGlass)" class="wh-rim"/>
-   <path d="M${P(-62,R-6)} A${R-6},${R-6} 0 0 1 ${P(-8,R-6)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>
-   ${w.map((x,i)=>{const [lx,ly]=P(i*sl,R*.66).split(',');return `<g class="wh-lbl"><text x="${lx}" y="${+ly-1}" text-anchor="middle" class="wh-v">${x.cur}</text><text x="${lx}" y="${+ly+9}" text-anchor="middle" class="wh-n">${esc(x.name).toUpperCase()}</text><title>${esc(x.name)}: ${x.cur} of 10, target ${x.tgt}</title></g>`}).join('')}
-  </svg>`;
-}
 function tWheel(){
-  const w=state.wheel,n=w.length,cx=110,cy=104,R=70,ed=state.wheelEdit,key=ed?'tgt':'cur';
-  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10]};
-  const poly=k=>w.map((x,i)=>pt(i,x[k]).join(',')).join(' ');
-  const avgC=(w.reduce((a,x)=>a+x.cur,0)/n).toFixed(1),low=[...w].sort((a,b)=>a.cur-b.cur)[0];
+  const w=state.wheel,n=w.length,ed=state.wheelEdit,key=ed?'tgt':'cur',oth=ed?'cur':'tgt';
+  const avgC=(w.reduce((a,x)=>a+x.cur,0)/n).toFixed(1),avgT=(w.reduce((a,x)=>a+x.tgt,0)/n).toFixed(1);
+  const gaps=w.map(x=>x.tgt-x.cur),maxGap=Math.max(...gaps),big=w[gaps.indexOf(maxGap)];
   return `<section class="glass bt bt-wheel" id="wheel-card">
-   <div class="bt-h"><h3>${ic('target')}Wheel of life <b class="bt-num" style="margin-left:4px">${avgC}</b></h3><span class="row" style="gap:6px"><button class="btn sm" data-act="wheelSnap" title="Save a snapshot" aria-label="Save a snapshot">${ic('camera','sm')}</button><button class="btn sm ${ed?'on':''}" data-act="toggle" data-path="wheelEdit">${ed?'Done':'Targets'}</button></span></div>
-   <div class="wh-b">${wheelBloom(w)}
-    <div class="wh-s">${w.map((x,i)=>`<label class="wh-row"><span><i class="wh-dot" style="background:${WHC[i%WHC.length]}"></i>${esc(x.name)}</span><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" style="--v:${x[key]*10}%;--c:${ed?'#C084FC':WHC[i%WHC.length]}" aria-label="${esc(x.name)} ${ed?'target':'now'}"><b id="wv${i}" style="color:${ed?'var(--purple)':'var(--ink)'}">${x[key]}</b></label>`).join('')}
-     <div class="faint wh-tip">${ed?'Setting targets. Tap Done when finished.':`Lowest now: <b style="color:var(--ink)">${esc(low.name)}</b>. Start there.`}</div></div></div></section>`;
+   <div class="bt-h"><h3>${ic('target')}Wheel of life</h3><span class="row" style="gap:6px"><button class="btn sm" data-act="wheelSnap" title="Save a snapshot" aria-label="Save a snapshot">${ic('camera','sm')}</button><button class="btn sm ${ed?'on':''}" data-act="toggle" data-path="wheelEdit">${ed?'Done':'Set targets'}</button></span></div>
+   <div class="wl-sum"><span><b class="wl-big">${avgC}</b> average</span><span class="mute">target ${avgT}</span>${maxGap>0?`<span class="mute">Biggest gap <b style="color:var(--amberT)">${esc(big.name)} +${maxGap}</b></span>`:'<span style="color:var(--limeT);font-weight:700">All areas on target</span>'}</div>
+   <div class="wl" role="list" aria-label="Life areas, score out of 10">${w.map((x,i)=>{const g=x.tgt-x.cur;return `<div class="wl-row ${g===maxGap&&g>0?'wl-max':''}" role="listitem">
+     <span class="wl-n">${esc(x.name)}</span>
+     <span class="wl-bar"><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" style="--v:${x[key]*10}%;--c:${ed?'#C084FC':'var(--cyan)'}" aria-label="${esc(x.name)} ${ed?'target':'score'}, ${x[key]} of 10"><i class="wl-tick" style="--t:${x[oth]}" title="${ed?'Current':'Target'} ${x[oth]}"></i></span>
+     <b class="wl-v" id="wv${i}">${x[key]}</b><span class="wl-g">${ed?'':g>0?'+'+g:g===0?'on':'✓'}</span></div>`}).join('')}</div>
+   <div class="wl-key faint"><span><i class="wl-sw"></i>${ed?'Target':'Score'}</span><span><i class="wl-tk"></i>${ed?'Current':'Target'}</span><span>+N = points to target</span></div></section>`;
 }
 function tTodos(){
   const open=sortedTodos().filter(t=>!t.done),today=dkey(new Date());
@@ -1944,7 +1920,7 @@ document.addEventListener('submit',e=>{
   else if(k==='noteItem')state.notes[f.dataset.id].items.push({id:uid(),text,done:false});
   const fid=f.elements.text.id;save();render();const nf=document.getElementById(fid);nf&&nf.focus();
 });
-document.addEventListener('input',e=>{const wt=e.target;if(wt&&wt.matches&&wt.matches('.wh-row input'))wt.style.setProperty('--v',wt.value*10+'%')});
+document.addEventListener('input',e=>{const wt=e.target;if(wt&&wt.matches&&wt.matches('.wl-bar input'))wt.style.setProperty('--v',wt.value*10+'%')});
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.ce){state[el.dataset.ce]=el.textContent.trim()||(el.dataset.ce==='title'?'Blueprint 2027':'Command Studio');save();return}
