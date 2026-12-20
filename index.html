@@ -341,63 +341,112 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .wcard.on{border-color:rgba(163,230,53,.5);box-shadow:var(--rim),0 0 0 1px rgba(163,230,53,.25),var(--shadow)}
 .wcard.cur{outline:2px solid var(--cyan)}
 
-/* Overview: one-screen layout (iPad landscape, laptops) */
-.ovfitting body{min-height:0}.ovfitting main{padding-bottom:14px}
-.ovfit{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;min-height:0}
-.of-main{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
-.of-top{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr);gap:12px;flex:none}.of-top.one{grid-template-columns:minmax(0,1fr)}
-.of-grid{display:grid;gap:12px;flex:1;min-height:0}
-.of-col{display:flex;flex-direction:column;gap:12px;min-height:0}
-.of-grid>.card,.of-col>.card{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px;gap:10px;scrollbar-width:thin}
-.of-col>.card{flex:1 1 0}.of-col>.card:first-child{flex:0 0 auto}
-.ovfit .card-h{margin-bottom:0}.ovfit .card-h h3{font-size:15px}
-.ovfit .focus{padding:14px 16px;grid-template-columns:minmax(0,1fr);gap:6px;align-content:center}
-.ovfit .focus-time{order:-1;text-align:left;display:flex;align-items:baseline;gap:10px}.ovfit .focus-time .date{margin:0}
-.ovfit .clock{font-size:30px}.ovfit .focus-t{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ovfit .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ovfit .kpi{padding:9px 12px;gap:10px}.ovfit .kpi>svg{width:42px;height:42px;flex:none}.ovfit .kpi b{font-size:19px}
-.ovfit .kpi>div{min-width:0}.ovfit .kpi>div>span{display:inline;margin-left:6px}.ovfit .kpi>div>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ovfit .conf-card{flex:none;padding:10px 14px;gap:6px}.ovfit .conf-card .stack{gap:5px!important}.ovfit .conf-card .ilink{margin-top:2px!important}
-.ovfit .kpi .go{display:none}
-.ovfit .card-h{flex-wrap:nowrap;gap:8px}.ovfit .card-h h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.ovfit .card-h h3 .mute{display:none}
-.ovfit .card-h .btn.sm{padding:0 9px;min-height:32px}.ovfit .card-h .pills .pill{padding:4px 9px}
-.ovfit .trend-card>.empty,.ovfit .trend-card>svg.chart{order:3}.ovfit .trend-card>hr{display:none}.ovfit .trend-card>.empty{font-size:12px;padding:10px}
-.ovfit #todo-card .txt-main{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovfit #todo-card .meta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
-.ovfit #wheel-card>.row{gap:10px!important;font-size:12px!important}.ovfit #wheel-card .big-num{font-size:22px!important}
-.of-top>#inbox-card{contain:size;min-height:150px;overflow:auto;overscroll-behavior:contain;padding:12px 14px;gap:8px;scrollbar-width:thin}
-.of-top>#inbox-card .qa input{min-width:0}.of-top>#inbox-card .card-h h3{font-size:14px}
-.ovfit #wheel-card svg.chart{flex:1;min-height:0;width:100%;height:auto;max-height:330px}.ovfit #wheel-card{display:flex;flex-direction:column}
-.ovfit .kpi{gap:9px}.ovfit .kpi>svg{width:38px;height:38px}.ovfit .kpi>div>span{font-size:12px;margin-left:0;display:block}.ovfit .kpi>div>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.of-top>.focus{padding:12px 14px}.of-top>.focus .clock{font-size:25px}.of-top>.focus .focus-time{flex-wrap:wrap;row-gap:0;column-gap:8px}.of-top>.focus .focus-time .date{font-size:12px}
-.of-top>.focus .focus-k{font-size:10px!important;letter-spacing:.1em}.of-top>.focus .focus-t{font-size:17px}.of-top>.focus .row button[data-act=ovCustom]{display:none}
-.ovfit .trend-card .pills .pill{padding:3px 8px;font-size:12px}
-.of-top>.focus .focus-k{display:none}.of-top>.focus .focus-head{margin-top:4px}.ovfit #wheel-card .legend{display:none}
-.of-top>#inbox-card .qa .btn{font-size:0;gap:0;padding:0 12px}.of-top>#inbox-card .qa .btn .ico{margin:0}
-.ovfit #todo-card .meta>*{flex:none}.ovfit .trend-card .pills{flex:none}
-.ovfit #wheel-card .card-h .btn.sm{font-size:0;gap:0;padding:0 8px}
-.ovfit #wheel-card>.row{flex-wrap:wrap!important;row-gap:2px}
-.ovfit #wheel-card svg.chart{max-height:none}
-.ovfit .conf-row{padding:3px 4px 3px 10px}.ovfit .conf-row .btn{min-height:28px;padding:0 10px}.ovfit .conf-card .card-h h3{font-size:14px}.ovfit .conf-main .ct{font-size:13.5px}
-.ovfit #inbox-card .li .btn.sm{font-size:0;gap:0;padding:0 8px}.ovfit #inbox-card .li .btn.sm .ico{margin:0}
-.ovfit .side svg[aria-label="Time availability dial"]{width:132px}.ovfit .side .card-h+.stack+.faint{display:none}
-.ovfit .side svg[aria-label^="Weekly workload"]{max-height:118px}.ovfit .side .legend{display:none}.ovfit .side .qt button{white-space:nowrap;font-size:10px}
-.ovfit #wheel-card .card-h h3 .ico{display:none}.ovfit #inbox-card .card-h .badge{display:none}
-.ovfit .trend-card>.row:not(.between){display:none}
-.ovfit #todo-card .li{padding:6px 10px;gap:9px}.ovfit #todo-card .txt{min-width:0}
-.ovfit #todo-card .meta{margin-top:1px;gap:6px;font-size:11.5px}.ovfit #todo-card .meta>.row:nth-child(n+3){display:none}.ovfit #todo-card .meta .badge{font-size:10px;padding:1px 6px}
-.ovfit .kpi{padding:8px 12px}
-@media(min-height:950px){.ovfit .side svg[aria-label="Time availability dial"]{width:176px}.ovfit .side svg[aria-label^="Weekly workload"]{max-height:170px}.ovfit .side .legend{display:flex}}.ovfit .focus{padding:12px 16px}
-.ovfit .conf-row{padding:6px 10px}.ovfit .conf-main small{display:none}
-.ovfit .goal-row{grid-template-columns:minmax(0,1fr) 38px auto;row-gap:4px}.ovfit .goal-row>.glink{grid-column:1/-1}
-.ovfit .goal-row>:nth-child(2){justify-self:start}
-.ovfit .d7{width:24px;height:24px}.ovfit .goal-row .pct{justify-self:end}
-.ovfit #todo-card .li{padding:7px 10px}.ovfit #todo-card .qa-more{display:none}.ovfit #todo-card form:focus-within .qa-more{display:grid}
-.ovfit #inbox-card>p{display:none}.ovfit #inbox-card .li{padding:6px 10px}
-.ovfit .big-num{font-size:30px}
-.ovfit>.side{min-height:0}.ovfit>.side>.card{overflow:auto;padding:14px 16px;gap:10px;scrollbar-width:thin}
-.ovfit .side svg[aria-label="Time availability dial"]{width:150px}
-.ovfit .side .qt button{padding:7px 2px;gap:3px;font-size:10.5px}.ovfit .side .qt .ico{width:17px;height:17px}
-.ovfit .side select[data-bind="selDay"]{display:none}
+/* ===== Left rail (iPad landscape, desktop) ===== */
+@media(min-width:1100px){
+ header.top{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));bottom:12px;width:84px;margin:0;display:flex!important;flex-direction:column;align-items:stretch;gap:10px;padding:12px 6px;border-radius:24px}
+ header.top .brand{justify-content:center}
+ header.top .titles{display:none}
+ header.top .tabs-wrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:block}
+ header.top .tabs-wrap>.tabs{display:flex;flex-direction:column;width:100%;margin:0;padding:0;gap:4px;background:none;border:0}
+ header.top .tab{flex-direction:column;gap:4px;padding:10px 2px;font-size:10.5px;font-weight:700;justify-content:center;text-align:center;width:100%}
+ header.top .tab .ico.sm{width:20px;height:20px}
+ header.top .tab .tab-name{display:block;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ header.top .nav-ribbon{top:0;bottom:auto;left:0;right:0}
+ header.top .top-actions{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0}
+ header.top .addgoal-label{display:none}
+ header.top .top-actions .btn.pri{width:46px;height:46px;padding:0;justify-content:center;border-radius:14px}
+ header.top .menu{left:82px;top:0}
+ main{padding-left:calc(110px + env(safe-area-inset-left));padding-top:calc(12px + env(safe-area-inset-top))}
+}
+/* ===== Overview bento ===== */
+.ovfitting body{min-height:0}.ovfitting main{padding-bottom:12px}
+.ovb{display:flex;flex-direction:column;gap:12px;min-height:0}
+.bento{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(240px,auto);
+ grid-template-areas:"hero hero time todo" "goals goals head todo" "goals goals wheel wheel"}
+.ovb.fit .bento{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-rows:0}
+.bt{position:relative;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
+.bt-hero{grid-area:hero}.bt-goals{grid-area:goals}.bt-time{grid-area:time}.bt-todo{grid-area:todo}.bt-head{grid-area:head}.bt-wheel{grid-area:wheel}
+.bt-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:30px}
+.bt-h h3{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bt-h .btn.sm{min-height:30px;padding:0 9px}
+.bt-num{font-size:15px;color:var(--cyanT)}
+.bt-cust{position:absolute;top:10px;right:10px;z-index:2;color:var(--faint)}
+/* hero */
+.hero-top{display:flex;gap:18px;align-items:center;flex:1;min-height:0}
+.hero-ring{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;font-size:10.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;padding:0}
+.hero-ring svg{color:var(--ink)}
+.hero-main{min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.bt-hero .clock{font-size:30px}
+.hero-date{font-size:12.5px;font-weight:600;color:var(--mute)}
+.hero-focus{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;margin-top:2px}.hero-focus b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-sub{font-size:12.5px}
+.bt-hero .focus-bar{width:100%;margin-top:4px}
+.hero-conf{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--redT);padding:0;margin-top:2px}
+.bt-hero .ilink{margin-top:2px}
+.hero-sc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:none}
+.sc{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:var(--chip);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s}
+.sc:hover{transform:translateY(-1px)}
+.sc span{display:flex;flex-direction:column;line-height:1.15;min-width:0}.sc b{font-size:14px}.sc small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* goals */
+.gm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(108px,1fr);gap:10px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.gm{border-radius:16px;background:var(--chip);border:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gm-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.gm-h .glink{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:left;padding:0}
+.gm-a{font-size:10.5px;color:var(--faint);font-weight:600;flex:none}
+.gm-v{font-size:22px;font-weight:800;line-height:1.15}.gm-v small{font-size:12px;color:var(--mute);font-weight:600;margin-left:2px}
+.gm-c{margin-top:auto;display:flex;flex-direction:column;gap:6px;min-width:0}
+.gm-add{align-items:center;justify-content:center;gap:6px;border-style:dashed;background:transparent;color:var(--mute);font-weight:700;font-size:13px}.gm-add:hover{color:var(--ink);border-color:var(--line2)}
+.gm-pace{font-size:11px;font-weight:700}
+.gm .days7{gap:4px;flex-wrap:nowrap}.gm .d7{width:26px;height:26px;flex:none}
+.gm .counter{align-self:flex-start}
+.gm-link{font-size:12.5px;padding:0;text-align:left}
+.gm .gsteps,.gm .steps{width:100%}.gm .stp-next{font-size:12px}.gm .row.between .btn.sm{min-height:28px;padding:0 9px}
+/* clear your head */
+.bt-head textarea{flex:1;min-height:56px;resize:none;font-size:13.5px;padding:10px 12px;border-radius:14px}
+.head-f{display:flex;align-items:flex-end;gap:8px;flex:none;min-width:0}
+.head-f .btn.pri{flex:none;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0;max-height:60px;overflow:auto;scrollbar-width:thin}
+.chip{display:inline-flex;align-items:center;gap:1px;max-width:100%;padding:2px 3px 2px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:12px;font-weight:600}
+.chip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.chip button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:var(--mute);flex:none}.chip button:hover{color:var(--ink);background:var(--line)}
+/* wheel */
+.wh-b{display:flex;gap:10px;flex:1;min-height:0;align-items:stretch}
+.wh-r{width:46%;max-height:100%;flex:none}
+.wh-s{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:0;overflow:auto;scrollbar-width:none}.ovb.fit .wh-tip{display:none}
+.wh-row{display:grid;grid-template-columns:56px minmax(0,1fr) 18px;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.wh-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh-row input{width:100%;min-height:18px;height:18px;margin:0;padding:0}.wh-row b{text-align:right;font-size:12.5px}
+.wh-tip{font-size:11.5px;margin-top:4px}
+/* to-do */
+.td-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
+.ovb:not(.fit) .td-list{max-height:440px}
+.td{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);flex:none}
+.td-t{min-width:0;display:flex;flex-direction:column}.td-t>span{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-t small{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pd{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}.pd-high{background:var(--red)}.pd-med{background:var(--amber)}.pd-low{background:var(--cyan)}
+/* free today */
+.ml{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800}
+.tm-big{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:0}
+.tm-big b{font-size:34px;line-height:1;font-weight:800}.tm-big small{font-size:11.5px;color:var(--mute);font-weight:600;margin-top:5px}
+.tm-bars{display:flex;align-items:flex-end;padding:0;flex:1;min-height:0}.tm-bars svg{height:100%;max-height:110px;min-height:0;width:100%}.tm-bars text{fill:var(--mute)}
+.tq-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
+.tq{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:var(--chip);border:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap;min-width:0}
+.tq span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tq.on{background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.55);color:var(--emT)}
+/* conflicts strip */
+.ovb .conf-card{flex:none;display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 8px 6px 14px;border-radius:18px}
+.ovb .conf-card .card-h{margin:0;flex:none;gap:8px}.ovb .conf-card .card-h h3{font-size:13.5px}
+.ovb .conf-card>.stack{flex:1;min-width:0}.ovb .conf-row{padding:3px 4px 3px 10px}.ovb .conf-row small{display:none}.ovb .conf-row .btn{min-height:28px}
+.ovb .conf-card>.ilink{margin:0!important;flex:none;font-size:12.5px}.ovb .conf-card>.faint{display:none!important}
+/* tablet portrait and phone */
+@media(max-width:1099px){.ovb .conf-card{flex-wrap:wrap}.ovb .conf-card>.stack{flex-basis:100%;order:3}.ovb .conf-card>.ilink{margin-left:auto!important}.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hero hero" "goals goals" "goals goals" "time todo" "head todo" "wheel wheel"}}
+@media(max-width:720px){
+ .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "goals" "todo" "time" "head" "wheel";grid-auto-rows:auto}
+ .bt{min-height:0}.gm-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;overflow:visible}
+ .hero-sc{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-top{gap:14px}
+ .hero-ring svg{width:84px;height:84px}.bt-hero .clock{font-size:24px}.hero-focus .st{flex:none;white-space:nowrap}.hero-focus b{font-size:15px}
+ .wh-b{flex-direction:column}.wh-r{width:72%}.wh-s{width:100%}.bt-head textarea{min-height:90px}.tm-bars svg{max-height:70px}
+ .ovb .conf-card{flex-wrap:wrap}
+}
 /* today masonry */
 .masonry{column-count:2;column-gap:16px}
 .steps{display:flex;gap:4px;flex:1;min-width:0}.steps .stp{flex:1;min-width:8px;height:14px;border-radius:4px;border:1px solid var(--line);background:rgba(148,163,184,.14);padding:0;cursor:pointer;transition:background .2s,transform .15s}.steps .stp:hover{transform:scaleY(1.2)}.steps .stp.on{background:var(--lime);border-color:transparent}.steps .stp.nx{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}.goal-row .steps.sm{width:118px;flex:none}.steps.sm .stp{height:9px;border-radius:3px;min-width:5px}.gsteps{display:flex;flex-direction:column;gap:8px}.stp-next{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wakegrid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.wk{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}.wk input{height:38px}
@@ -482,7 +531,7 @@ svg text.link{cursor:pointer}svg text.link:hover{fill:var(--cyanT)}
 .ilink:hover{text-decoration:underline;text-underline-offset:3px}
 .flash{outline:2px solid var(--cyan)!important;outline-offset:3px;transition:outline-color 1.2s}
 .banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;font-size:13.5px}
-.banner .ico{color:var(--cyanT);flex:none}
+.banner .ico{color:var(--cyanT);flex:none}.banner>.grow{flex:1 1 220px;min-width:0}
 .hist-row{display:grid;grid-template-columns:120px minmax(60px,1fr) auto;gap:12px;align-items:center;font-size:13px;padding:9px 12px;border-radius:12px;background:var(--chip)}
 @media(max-width:560px){.hist-row{grid-template-columns:1fr 80px}.hist-row>span{grid-column:1/-1}}
 .spark{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}
@@ -1103,21 +1152,106 @@ function rSide(){
    ${state.mentalOpen?`<div class="stack" style="gap:5px;font-size:13px">${ml.parts.map((p,i)=>`<button class="row between link" style="padding:4px 6px;width:100%" data-act="go" ${['data-tab="overview" data-target="todo-card"','data-tab="overview" data-target="inbox-card"','data-tab="goals" data-filter="Spiritual" data-target="talks-card"','data-tab="overview" data-open="brainDumpOpen" data-target="bd-side"'][i]}><span class="mute">${p[0]}</span><b>${p[1]} <span class="faint" style="font-weight:500">· ${Math.min(100,p[1]*p[2])}%</span></b></button>`).join('')}<div class="faint" style="font-size:12px">${ml.score>70?'Heavy: clear the inbox and finish one high-priority item.':ml.score>40?'Moderate: a quick brain dump will help.':'Light: you have room to think.'}</div></div>`:''}
   </section></aside>`;
 }
-const OV_NAMES=[['focus','Right now focus'],['kpis','Score tiles'],['trend','Goal progress trend'],['wheel','Wheel of life'],['todos','Priority to-do'],['inbox','Quick capture'],['side','Time availability']];
+const OV_NAMES=[['focus','Today and clock'],['kpis','Score chips'],['trend','Goals'],['side','Free today'],['todos','To-do'],['inbox','Clear your head'],['wheel','Wheel of life']];
+/* ================= OVERVIEW: bento tiles ================= */
+function todayPct(){const ti=todayIdx(),today=dkey(new Date()),td=state.todos.filter(t=>t.due===today),tot=state.habits.length+td.length;
+  if(!tot)return {pct:0,done:0,tot:0};
+  const done=state.habits.reduce((a,h)=>a+(h.days[ti]===1?1:h.days[ti]===2?.5:0),0)+td.filter(t=>t.done).length;
+  return {pct:Math.round(done/tot*100),done:Math.round(done*10)/10,tot}}
+function tHero(){
+  const tp=todayPct(),f=focusInfo(),n=new Date(),cs=upcomingConflicts(),w=state.ovw;
+  const st=f.k==='Happening now'?['now','Now']:f.k==='Up next'?['next','Up next']:['open','Open time'];
+  const ga=goalAvg(),hs=habitAvg(),es=execScore(),todos=state.todos,done=todos.filter(t=>t.done).length;
+  const chip=(go,pct,color,val,label)=>`<button class="sc" data-act="go" ${go} aria-label="${label}: ${val}. Open details">${ring(pct,color,30,4)}<span><b>${val}</b><small>${label}</small></span></button>`;
+  return `<section class="glass bt bt-hero" id="focus">
+   <button class="bt-cust mini-x" data-act="ovCustom" aria-label="Customize overview" title="Customize overview">${ic('sliders','sm')}</button>
+   <div class="hero-top">
+    <button class="hero-ring link" data-act="go" data-tab="today" title="Today: ${tp.done} of ${tp.tot} habits and to-dos for today are done" aria-label="Today ${tp.pct}% done. Open Today">${ring(tp.pct,COLORS.cyan,104,10,tp.pct+'%')}<span>today</span></button>
+    <div class="hero-main">
+     <div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap"><span class="clock" id="clock">${rClockText()}</span><span class="hero-date">${DAYS[todayIdx()]}, ${MON[n.getMonth()]} ${n.getDate()}</span></div>
+     <div class="hero-focus"><span class="st st-${st[0]}">${st[1]}</span><b>${esc(f.t)}</b></div>
+     <div class="mute hero-sub">${esc(f.sub)}</div>
+     ${f.k==='Happening now'?`<div class="focus-bar"><i style="width:${clamp(f.pct,0,100)}%;background:${f.color}"></i></div>`:''}
+     ${cs.length&&!state.ovw?.focus?`<button class="hero-conf" data-act="go" data-tab="planner" data-view="hourly" data-target="${esc(confTarget(cs[0]))}">${ic('alert','sm')}${cs.length} schedule conflict${cs.length>1?'s':''} this week${ic('arrowR','sm')}</button>`:`<button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">${ic('calendar','sm')}Open planner${ic('arrowR','sm')}</button>`}
+    </div></div>
+   ${w.kpis?`<div class="hero-sc">
+    ${chip('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,COLORS.cyan,ga+'%','Goals')}
+    ${chip('data-tab="habits" data-target="habit-matrix"',hs,SC(hs),hs+'%','Habits')}
+    ${chip('data-tab="progress" data-target="exec-card"',es,SC(es),es+'%','12-week')}
+    ${chip('data-tab="today"',todos.length?done/todos.length*100:0,COLORS.cyan,`${done}/${todos.length}`,'To-dos')}</div>`:''}
+  </section>`;
+}
+function goalSpark(){
+  const pts=trendSeries().map(p=>p.v),idx=pts.map((v,i)=>v==null?-1:i).filter(i=>i>=0);if(idx.length<2)return '';
+  const W=86,H=26,xs=i=>2+i*(W-4)/(pts.length-1),ys=v=>3+(1-v/100)*(H-6);
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${spline(idx.map(i=>[xs(i),ys(pts[i])]))}" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/></svg>`}
+function goalMini(g){
+  let val,ctl;
+  if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button>`}
+  else if(isCount(g)){val=`${g.count}<small>/${g.target} this week</small>`;ctl=`${goalCounter(g)}<span class="gm-pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>`}
+  else if(isSteps(g)){const d=g.steps.filter(x=>x.done).length;val=`${d}<small>/${g.steps.length} steps</small>`;ctl=goalSteps(g)}
+  else{val=`${g.progress}<small>%</small>`;ctl=goalPctStep(g)}
+  return `<div class="gm" id="ov-g-${g.id}"><div class="gm-h"><button class="glink" data-act="go" data-tab="goals" data-filter="${g.area}" data-target="gc-${g.id}" title="Open in My Goals">${esc(g.name)}</button><span class="gm-a">${g.area}</span></div>
+   <div class="gm-v">${val}</div><div class="gm-c">${ctl}</div></div>`;
+}
+function tGoals(){
+  const ga=goalAvg();
+  return `<section class="glass bt bt-goals" id="ov-goals">
+   <div class="bt-h"><h3>${ic('target')}Goals</h3><span class="row" style="gap:8px">${goalSpark()}<b class="bt-num">${ga}%</b><button class="ilink" data-act="go" data-tab="goals" data-filter="All" data-target="goal-cards" aria-label="Open My Goals">${ic('arrowR','sm')}</button></span></div>
+   <div class="gm-grid">${state.goals.map(goalMini).join('')}${state.goals.length%2===0&&state.goals.length?'':`<button class="gm gm-add" data-act="addGoal">${ic('plus')}<span>Add a goal</span></button>`}</div></section>`;
+}
+function tHead(){
+  return `<section class="glass bt bt-head" id="inbox-card">
+   <div class="bt-h"><h3>${ic('pen')}Clear your head</h3><button class="btn sm pri" data-act="sortDump" title="Turn each line into its own item">Sort it${ic('arrowR','sm')}</button></div>
+   <textarea data-bind="brainDump" id="bd-ov" placeholder="One thought per line…" aria-label="Clear your head, one thought per line">${esc(state.brainDump)}</textarea>
+   <div class="head-f"><div class="chips">${state.inbox.map(x=>`<span class="chip"><span class="ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="${esc(x.text)}">${esc(x.text)}</span><button data-act="planInbox" data-id="${x.id}" aria-label="Move to today's to-dos" title="Move to today's to-dos">${ic('arrowR','sm')}</button><button data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></span>`).join('')}</div>
+</div></section>`;
+}
+function tWheel(){
+  const w=state.wheel,n=w.length,cx=110,cy=104,R=70,ed=state.wheelEdit,key=ed?'tgt':'cur';
+  const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10]};
+  const poly=k=>w.map((x,i)=>pt(i,x[k]).join(',')).join(' ');
+  const avgC=(w.reduce((a,x)=>a+x.cur,0)/n).toFixed(1),low=[...w].sort((a,b)=>a.cur-b.cur)[0];
+  return `<section class="glass bt bt-wheel" id="wheel-card">
+   <div class="bt-h"><h3>${ic('target')}Wheel of life <b class="bt-num" style="margin-left:4px">${avgC}</b></h3><span class="row" style="gap:6px"><button class="btn sm" data-act="wheelSnap" title="Save a snapshot" aria-label="Save a snapshot">${ic('camera','sm')}</button><button class="btn sm ${ed?'on':''}" data-act="toggle" data-path="wheelEdit">${ed?'Done':'Targets'}</button></span></div>
+   <div class="wh-b"><svg class="chart wh-r" viewBox="0 0 220 208" role="img" aria-label="Wheel of life radar">
+     ${[2,4,6,8,10].map(l=>`<polygon points="${w.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" class="grid"/>`).join('')}
+     ${w.map((_,i)=>{const p=pt(i,10);return `<line class="grid" x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}"/>`}).join('')}
+     <polygon points="${poly('tgt')}" fill="rgba(192,132,252,.10)" stroke="#C084FC" stroke-width="1.4" stroke-dasharray="4 3"/>
+     <polygon points="${poly('cur')}" fill="rgba(34,211,238,.26)" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/>
+     ${w.map((x,i)=>{const p=pt(i,12.6);return `<text x="${p[0]}" y="${p[1]+3}" text-anchor="${Math.abs(p[0]-cx)<8?'middle':p[0]>cx?'start':'end'}" style="font-size:9.5px;font-weight:700">${esc(x.name)}</text>`}).join('')}
+    </svg>
+    <div class="wh-s">${w.map((x,i)=>`<label class="wh-row"><span>${esc(x.name)}</span><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" ${ed?'style="accent-color:#C084FC"':''} aria-label="${esc(x.name)} ${ed?'target':'now'}"><b id="wv${i}" style="color:${ed?'var(--purple)':'var(--cyanT)'}">${x[key]}</b></label>`).join('')}
+     <div class="faint wh-tip">${ed?'Setting targets. Tap Done when finished.':`Lowest now: <b style="color:var(--ink)">${esc(low.name)}</b>. Start there.`}</div></div></div></section>`;
+}
+function tTodos(){
+  const open=sortedTodos().filter(t=>!t.done),today=dkey(new Date());
+  return `<section class="glass bt bt-todo" id="todo-card">
+   <div class="bt-h"><h3>${ic('checklist')}To-do</h3><span class="row" style="gap:6px"><span class="badge b-cyan">${open.length}</span><button class="btn sm pri" data-act="todoNew" aria-label="Add a to-do">${ic('plus','sm')}</button></span></div>
+   <div class="td-list">${open.map(t=>`<div class="td">${ck(false,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="td-t"><span class="ed" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
+     <small><i class="pd pd-${t.pri}"></i>${t.due?fmtDate(t.due):'No date'}${t.time?' · '+fmt12(toMin(t.time)):''}${t.due&&t.due<today?' · <b style="color:var(--red)">Overdue</b>':''}</small></div></div>`).join('')||'<div class="empty">All clear. Tap + to add your next action.</div>'}</div></section>`;
+}
+function tTime(){
+  const wi=wakeInfo(),ml=mentalLoad(),mc=ml.score>70?'var(--redT)':ml.score>40?'var(--amberT)':'var(--limeT)',wl=workload(),ti=todayIdx();
+  const W=210,H=54,bw=18,gp=(W-7*bw)/6;
+  const bars=wl.map((d,i)=>{const v=Math.min(12,d.sch+d.todo),h=Math.max(3,v/12*(H-14));return `<rect x="${i*(bw+gp)}" y="${H-12-h}" width="${bw}" height="${h}" rx="4" fill="#22D3EE" opacity="${i===ti?1:.38}"><title>${DAYF[i]}: ${fmtH(d.sch+d.todo)} planned</title></rect><text x="${i*(bw+gp)+bw/2}" y="${H-1}" text-anchor="middle" style="font-size:9px;font-weight:${i===ti?800:600}">${DAYS[i][0]}</text>`}).join('');
+  const q=(k,icon,label)=>`<button class="tq ${state[k]?'on':''}" data-act="qt" data-v="${k}" aria-pressed="${!!state[k]}" title="${label}">${ic(icon,'sm')}<span>${label}</span></button>`;
+  return `<section class="glass bt bt-time emerald" id="time-card">
+   <div class="bt-h"><h3>${ic('clock')}Free today</h3><span class="ml" style="color:${mc}" title="Mental weight load: ${ml.score}%">${ic('brain','sm')}${ml.score}%</span></div>
+   <button class="tm-big link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${fmtH(wi.free)} free. Open the planner"><b>${fmtH(wi.free)}</b><small>until ${fmt12(wi.bed%1440)} · ${fmtH(wi.planned)} planned${state.lowEnergy?' · Low-Energy':''}</small></button>
+   <button class="tm-bars link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="This week's workload. Open the planner"><svg viewBox="0 0 ${W} ${H}" width="100%" aria-hidden="true">${bars}</svg></button>
+   <div class="tq-row">${q('lowEnergy','bolt','Low energy')}${q('alertMode','shield','Alert')}${q('sleep1030','moon','10:30')}</div></section>`;
+}
 function rOverview(){
-  const w=state.ovw,grid=[['trend',rTrend],['wheel',rWheel],['todos',rTodos],['inbox',rInbox]].filter(([k])=>w[k]).map(([,f])=>f()).join('');
+  const w=state.ovw;
   const drawer=ui.ovCustom?`<div class="glass drawer ov-drawer"><b>Show on Overview:</b>${OV_NAMES.map(([k,n])=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="ovw.${k}" aria-pressed="${!!w[k]}">${n}</button>`).join('')}<span class="faint" style="font-size:12px">Schedule conflicts show automatically and disappear once cleared.</span><button class="btn sm pri" data-act="ovCustom" style="margin-left:auto">Done</button></div>`:'';
-  const opener=!w.focus&&!ui.ovCustom?`<div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button class="ilink" data-act="ovCustom">${ic('sliders','sm')}Customize overview</button></div>`:'';
-  const main=`<div class="mainstack">${drawer}${opener}${w.focus?rFocus():''}${rConflicts()}${w.kpis?rKpis():''}${grid?`<div class="grid2 mason">${grid}</div>`:''}${!grid&&!w.focus&&!w.kpis?'<div class="empty">Everything is hidden. Use Customize overview to bring cards back.</div>':''}</div>`;
-  if(w.side&&isFit()){
-    const cols=[w.trend?[rTrend(),1.1,272]:'',w.wheel?[rWheel(),1.1,0]:'',w.todos?[rTodos(),.95,0]:''].filter(Boolean);
-    const top=[w.focus?[rFocus(),.9]:'',w.inbox?[rInbox(),1]:'',w.kpis?[rKpis(),1.5]:''].filter(Boolean);
-    return `<div class="ovfit"><div class="of-main">${drawer}${opener}${top.length?`<div class="of-top" style="grid-template-columns:${top.map(c=>`minmax(0,${c[1]}fr)`).join(' ')}">${top.map(c=>c[0]).join('')}</div>`:''}${rConflicts()}${cols.length?`<div class="of-grid" style="grid-template-columns:${cols.map(c=>`minmax(${c[2]}px,${c[1]}fr)`).join(' ')}">${cols.map(c=>c[0]).join('')}</div>`:''}</div>${rSide()}</div>`}
-  return w.side?`<div class="two-col">${main}${rSide()}</div>`:main;
+  const tiles=[w.focus?tHero():'',w.trend?tGoals():'',w.side?tTime():'',w.todos?tTodos():'',w.inbox?tHead():'',w.wheel?tWheel():''].join('');
+  const opener=!w.focus&&!ui.ovCustom?`<div class="row" style="justify-content:flex-end"><button class="ilink" data-act="ovCustom">${ic('sliders','sm')}Customize overview</button></div>`:'';
+  return `<div class="ovb ${isFit()?'fit':''}">${drawer}${opener}${rConflicts()}${tiles?`<div class="bento">${tiles}</div>`:'<div class="empty">Everything is hidden. Use Customize overview to bring tiles back.</div>'}</div>`;
 }
 /* iPad landscape and laptops: Overview fits one screen, long lists scroll inside their card */
 function isFit(){return innerWidth>=1100&&innerWidth>innerHeight&&innerHeight>=700&&innerHeight<=1100}
-function fitOv(){const o=document.querySelector('.ovfit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,innerHeight-top-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=document.documentElement.scrollHeight-innerHeight;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
+function fitOv(){const o=document.querySelector('.ovb.fit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,innerHeight-top-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=document.documentElement.scrollHeight-innerHeight;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
 
 /* ================= GOALS ================= */
 function stepperHTML(list,path){
@@ -1439,7 +1573,7 @@ function render(){
 }
 function fitTabs(){
   const tabs=$('#tabs'),hd=$('header.top');if(!tabs||!hd)return;const wrap=tabs.parentElement;
-  hd.classList.remove('compact');if(innerWidth<=900||wrap.scrollWidth>wrap.clientWidth+1)hd.classList.add('compact');
+  hd.classList.remove('compact');if(isRail())return;if(innerWidth<=900||wrap.scrollWidth>wrap.clientWidth+1)hd.classList.add('compact');
 }
 /* sliding glass indicator for every pill group, same feel as the main tab ribbon */
 const pillPos={};
@@ -1492,9 +1626,11 @@ function masonry(force){
   });
 }
 let tabRO=null,tabROel=null;
+function isRail(){return innerWidth>=1100}
+function ribbonTf(x,w,rb){if(isRail()){rb.style.width='';rb.style.height=w+'px';return `translateY(${x}px)`}rb.style.height='';rb.style.width=w+'px';return `translateX(${x}px)`}
 function snapRibbon(){const tabs=$('#tabs'),rb=$('#ribbon');if(!tabs||!rb)return;const a=tabs.querySelector('.tab.on');if(!a)return;
-  const x=a.offsetLeft,w=a.offsetWidth;if(lastRibbon&&lastRibbon.x===x&&lastRibbon.w===w)return;
-  rb.style.transition='none';rb.style.transform=`translateX(${x}px)`;rb.style.width=w+'px';void rb.offsetWidth;rb.style.transition='';lastRibbon={x,w}}
+  const x=isRail()?a.offsetTop:a.offsetLeft,w=isRail()?a.offsetHeight:a.offsetWidth;if(lastRibbon&&lastRibbon.x===x&&lastRibbon.w===w)return;
+  rb.style.transition='none';rb.style.transform=ribbonTf(x,w,rb);void rb.offsetWidth;rb.style.transition='';lastRibbon={x,w}}
 function watchTabs(){const t=$('#tabs');if(!t||t===tabROel||!window.ResizeObserver)return;tabROel=t;if(tabRO)tabRO.disconnect();
   tabRO=new ResizeObserver(()=>requestAnimationFrame(snapRibbon));tabRO.observe(t);t.querySelectorAll('.tab').forEach(x=>tabRO.observe(x))}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lastRibbon=null;try{fitTabs();snapRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()}catch(e){}});
@@ -1502,11 +1638,11 @@ function positionRibbon(){
   fitTabs();watchTabs();
   const tabs=$('#tabs'),rb=$('#ribbon');if(!tabs||!rb)return;
   const a=tabs.querySelector('.tab.on');if(!a){rb.style.width='0';return}
-  const x=a.offsetLeft,w=a.offsetWidth;
-  if(lastRibbon){rb.style.transition='none';rb.style.transform=`translateX(${lastRibbon.x}px)`;rb.style.width=lastRibbon.w+'px';void rb.offsetWidth;rb.style.transition=''}
-  rb.style.transform=`translateX(${x}px)`;rb.style.width=w+'px';
-  lastRibbon={x,w};
-  if(rb.dataset.scrolled!==state.activeTab){const wrap=tabs.parentElement;if(x<wrap.scrollLeft||x+w>wrap.scrollLeft+wrap.clientWidth)wrap.scrollTo({left:x-20,behavior:'smooth'})}
+  const x=isRail()?a.offsetTop:a.offsetLeft,w=isRail()?a.offsetHeight:a.offsetWidth;
+  if(lastRibbon&&lastRibbon.r===isRail()){rb.style.transition='none';rb.style.transform=ribbonTf(lastRibbon.x,lastRibbon.w,rb);void rb.offsetWidth;rb.style.transition=''}
+  rb.style.transform=ribbonTf(x,w,rb);
+  lastRibbon={x,w,r:isRail()};
+  if(!isRail()&&rb.dataset.scrolled!==state.activeTab){const wrap=tabs.parentElement;if(x<wrap.scrollLeft||x+w>wrap.scrollLeft+wrap.clientWidth)wrap.scrollTo({left:x-20,behavior:'smooth'})}
 }
 
 /* ================= toast & modal ================= */
@@ -1626,6 +1762,9 @@ const A={
   toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;if(t.done)toast('To-do done')}},
   delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
+  sortDump(){const lines=String(state.brainDump||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Write a thought first, one per line');$('#bd-ov')?.focus();return 'skip'}lines.reverse().forEach(t=>state.inbox.unshift({id:uid(),text:t.slice(0,200)}));state.brainDump='';toast(`Sorted ${lines.length} thought${lines.length>1?'s':''}. Tap the arrow to move one into today`)},
+  todoNew(){openModal({title:'New next action',fields:[{key:'text',label:'Action',value:'',required:true},{key:'pri',label:'Priority',type:'select',value:'med',options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Length',type:'select',value:'30',options:[15,30,45,60,90,120].map(d=>[String(d),d+' min']),full:false},{key:'due',label:'Due',type:'date',value:dkey(new Date()),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false}],okText:'Add',
+    onOk:v=>{const text=v.text.trim();if(!text)return false;const id=uid();state.todos.push({id,text,pri:v.pri,due:v.due||'',time:v.time||'',dur:+v.dur||30,done:false});save();render();toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
   goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length;pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
   goalStep(el){const g=byId(state.goals,el.dataset.id);if(!g||!isSteps(g))return;const x=g.steps[+el.dataset.i];if(!x)return;x.done=!x.done;recordHistory();if(x.done)toast(g.steps.every(y=>y.done)?`${g.name}: all steps done`:`Done: ${x.t}`)},
@@ -2124,7 +2263,7 @@ function confTarget(c){const d=parseD(c.date),ws=weekStart();if(d<ws||d>=addDays
 function dayLabel(k){const d=parseD(k);return `${DAYS[(d.getDay()+6)%7]}, ${fmtDate(k)}`}
 function allowedLine(){const al=state.allowOverlap||[];return al.length?`<div class="faint" style="font-size:12px;margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">Always allowed:${al.map((t,i)=>`<button class="badge link" data-act="unallow" data-i="${i}" title="Flag overlaps with ${esc(t)} again">${esc(t)} ${ic('x','sm')}</button>`).join('')}</div>`:''}
 function rConflicts(){
-  const cs=upcomingConflicts();if(!cs.length)return '';const CL=state.activeTab==='overview'&&isFit()?2:5;
+  const cs=upcomingConflicts();if(!cs.length)return '';const CL=state.activeTab==='overview'?1:5;
   const row=c=>`<div class="conf-row"><button class="conf-main" data-act="go" data-tab="planner" data-view="hourly" data-target="${esc(confTarget(c))}"><span class="ct"><b>${dayLabel(c.date)}</b> · ${esc(c.a.title)} overlaps ${esc(c.b.title)}</span><small>${fmt12(c.from)} – ${fmt12(c.to)} · ${KIND[c.a.kind]}${c.a.kind===c.b.kind?'':' and '+KIND[c.b.kind]}</small></button><button class="btn sm ghost" data-act="ignoreConflict" data-key="${esc(c.key)}" title="Stop flagging this overlap">Ignore</button></div>`;
   return `<section class="glass card conf-card" id="conf-card"><div class="card-h"><h3>${ic('alert')}Schedule conflicts</h3><span class="badge b-high">${cs.length} in the next 7 days</span></div>
    <div class="stack" style="gap:7px">${cs.slice(0,CL).map(row).join('')}</div>${cs.length>CL?`<button class="ilink" data-act="go" data-tab="planner" data-view="hourly" style="margin-top:8px">${cs.length-CL} more · open the planner${ic('arrowR','sm')}</button>`:''}${allowedLine()}</section>`;
@@ -2195,7 +2334,7 @@ const ro=rollover();
 if(state.history[dkey(new Date())]==null)recordHistory();
 save(false);render();
 if(ro==='week')setTimeout(()=>toast('New week: last week is saved in Habits → Past weeks'),500);
-window.addEventListener('resize',()=>{if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovfit')){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
+window.addEventListener('resize',()=>{const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!ui.full)return;if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovb.fit')){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
 let lastMinute=new Date().getMinutes();
 setInterval(()=>{
   const c=$('#clock');if(c)c.innerHTML=rClockText();
