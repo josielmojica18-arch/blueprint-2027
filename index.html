@@ -367,6 +367,22 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .pgfit .area-b.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:18px}
 .pgfit .area-b.split>.chart{grid-column:2;grid-row:1}
 .area-l{display:grid;gap:10px;min-width:0}
+/* today bento */
+.tbento{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.tbento>.tb{min-width:0;min-height:0;padding:16px}
+.tbento.full{grid-template-areas:"plan todo todo top3" "plan todo todo habits" "plan dump dump habits"}
+.tbento.full .tb-plan{grid-area:plan}.tbento.full .tb-todo{grid-area:todo}.tbento.full .tb-top3{grid-area:top3}.tbento.full .tb-habits{grid-area:habits}.tbento.full .tb-dump{grid-area:dump}
+.tbento.loose{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tbento .tl{grid-template-columns:58px minmax(0,1fr);gap:8px}
+.tbento.fit{grid-template-rows:auto minmax(0,1.5fr) minmax(0,1fr)}
+.tbento .tb-habits .card-h{flex-wrap:nowrap}.tbento .tb-habits .card-h h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbento .tb-habits .li .mute{display:none}.tbento .tb-habits .li .txt{min-width:0}
+.tbento.fit>.tb{overflow:hidden}
+.tbento.fit .timeline,.tbento.fit .tb-todo [data-fit],.tbento.fit .tb-habits [data-fit]{flex:1;min-height:0;max-height:none!important;overflow-y:auto}
+.tbento.fit .tb [data-fit]{align-content:start}.tbento.fit .timeline>*{flex:none}
+.tbento.fit #bd-today{min-height:50px!important;max-height:none!important}
+.pgfit .tb-top{margin-bottom:10px!important}
+@media(max-width:1099px){.tbento.full{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"plan top3" "plan habits" "todo todo" "dump dump"}}
+@media(max-width:720px){.tbento.full,.tbento.loose{grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "top3" "todo" "habits" "dump"}}
 .ovb{display:flex;flex-direction:column;gap:12px;min-height:0}
 .bento{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(240px,auto);
  grid-template-areas:"hero hero wheel time" "goals goals head time" "goals goals todo todo"}
@@ -1309,6 +1325,7 @@ function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.t
   const els=[...m.querySelectorAll('[data-fit]')].sort((a,b)=>(+a.dataset.fo||0)-(+b.dataset.fo||0));els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});
   de.classList.add('pgmeasure');
   const bottom=e=>{const col=e.closest('.mcol')||m.firstElementChild;let b=0;[...col.children].forEach(c=>{b=Math.max(b,c.getBoundingClientRect().bottom)});return b+scrollY};
+  const tbg=m.querySelector('.tbento.fit');if(tbg){tbg.style.height='';tbg.style.height=Math.max(420,target-(tbg.getBoundingClientRect().top+scrollY))+'px'}
   /* planner: show 6 AM – 11 PM, earlier hours scroll into view */
   const sc=m.querySelector('#hourly-card .cal-scroll'),hd=sc&&sc.querySelector('.cal-head');
   if(sc&&hd){const off=(6-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(CAL.E-6)*CAL.H+16)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-9;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
@@ -1481,23 +1498,23 @@ function rToday(){
   const evs=todayItems(),cf=new Set();conflictsOn(new Date()).forEach(c=>{cf.add(c.a.kind+c.a.id);cf.add(c.b.kind+c.b.id)});
   const act=x=>x.kind==='gc'?`data-act="gcalEvent" data-gid="${esc(x.id)}"`:x.kind==='todo'?`data-act="edit" data-kind="todo" data-id="${x.id}"`:`data-act="editEvent" data-id="${x.id}"`;
   const blocks={
-   plan:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('today')}Today's plan</h3><span class="badge">${evs.length} item${evs.length===1?'':'s'}</span></div>
+   plan:`<section class="glass card tb tb-plan"><div class="card-h"><h3>${ic('today')}Today's plan</h3><span class="badge">${evs.length} item${evs.length===1?'':'s'}</span></div>
      <div class="timeline" data-fit="110" data-fo="3">${evs.map(e=>{const c=ITEM_COLOR(e),isC=cf.has(e.kind+e.id);return `<div class="tl ${e.start<=nm&&e.end>nm?'now':e.end<=nm?'past':''}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${e.kind==='gc'?'gc':''} ${isC?'conflict':''}" ${act(e)} style="border-left-color:${c}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}">${esc(e.title)}${isC?'<em class="cf">Conflict</em>':''}<div class="faint" style="font-size:12px;font-weight:500"><span class="src" style="color:${c}">${SRC_LABEL[e.kind]}${e.once?' · once':''}</span>until ${fmt12(e.end)} · ${fmtH((e.end-e.start)/60)}${e.free?' · free':''}</div></button></div>`}).join('')||`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
      ${gcal.enabled&&gcal.fetched?`<div class="faint" style="font-size:12px;margin-top:8px">Includes Google Calendar · updated ${esc(ago(gcal.fetched))}</div>`:''}</section>`,
-   top3:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('star')}Top 3 priorities</h3><span class="badge b-lime">${state.today.top3.filter(x=>x.d).length}/3</span></div>
+   top3:`<section class="glass card tb tb-top3"><div class="card-h"><h3>${ic('star')}Top 3 priorities</h3><span class="badge b-lime">${state.today.top3.filter(x=>x.d).length}/3</span></div>
      ${state.today.top3.map((x,i)=>`<div class="li ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<input type="text" value="${esc(x.t)}" data-bind="today.top3.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" id="t3-${i}" class="t3in" style="background:transparent;border:0;${x.d?'text-decoration:line-through;opacity:.6':''}"></div>`).join('')}
      <div class="faint" style="font-size:12px">Tomorrow, finished priorities clear and unfinished ones carry over.</div></section>`,
-   habits:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('habits')}Habits checklist</h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix">Week matrix${ic('arrowR','sm')}</button></div>
+   habits:`<section class="glass card tb tb-habits"><div class="card-h"><h3>${ic('habits')}Habits checklist</h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix" title="Open the week matrix">Week${ic('arrowR','sm')}</button></div>
      <div class="stack" style="gap:8px" data-fit="100" data-fo="2">${state.habits.map(h=>`<div class="li"><button class="hdot v${h.days[ti]}${P('h'+h.id+ti)}" data-act="habit" data-id="${h.id}" data-d="${ti}" aria-label="Cycle ${esc(h.name)}">${h.days[ti]===1?ic('check'):''}</button><span class="txt">${esc(h.name)}</span><span class="mute" style="font-size:12px">${h.days[ti]===1?'Done':h.days[ti]===2?'Low-energy':''}</span></div>`).join('')||'<div class="empty">No habits yet.</div>'}</div></section>`,
-   todo:`<section class="glass card" style="width:100%"><div class="card-h"><h3>${ic('checklist')}To-do list</h3><span class="badge b-cyan">${state.todos.filter(t=>!t.done).length} open</span></div>
+   todo:`<section class="glass card tb tb-todo"><div class="card-h"><h3>${ic('checklist')}To-do list</h3><span class="badge b-cyan">${state.todos.filter(t=>!t.done).length} open</span></div>
      <div class="stack" style="gap:7px" data-fit="110" data-fo="1">${sortedTodos().map(todoItem).join('')||'<div class="empty">Nothing to do.</div>'}</div>${rTodoForm('td')}</section>`,
-   dump:`<section class="glass card fillcard" style="width:100%"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
+   dump:`<section class="glass card fillcard tb tb-dump"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
      <textarea data-bind="brainDump" placeholder="Everything on your mind before bed…" style="min-height:160px;flex:1" aria-label="Brain dump" id="bd-today" data-fit="70" data-fo="1">${esc(state.brainDump)}</textarea></section>`
   };
-  return `<div><div class="row between wrap" style="margin-bottom:14px"><div><h2 style="font-size:22px">${DAYF[ti]}</h2><div class="mute" style="font-size:13px">Your day at a glance</div></div>
+  return `<div><div class="row between wrap tb-top" style="margin-bottom:14px"><div><h2 style="font-size:22px">${DAYF[ti]}</h2><div class="mute" style="font-size:13px">Your day at a glance</div></div>
     <button class="btn ${state.today.drawer?'on':''}" data-act="toggle" data-path="today.drawer">${ic('sliders','sm')}Customize layout</button></div>
    ${state.today.drawer?`<div class="glass drawer">${Object.keys(names).map(k=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="today.widgets.${k}" aria-pressed="${!!w[k]}">${names[k]}</button>`).join('')}</div>`:''}
-   <div class="grid2 mason today-grid" style="align-items:start">${Object.keys(names).filter(k=>w[k]).map(k=>blocks[k]).join('')||'<div class="empty">All widgets hidden. Open Customize layout.</div>'}</div></div>`;
+   ${(()=>{const vis=Object.keys(names).filter(k=>w[k]);return vis.length?`<div class="tbento today-grid ${vis.length===5?'full':'loose'} ${pgFitOn()?'fit':''}">${vis.map(k=>blocks[k]).join('')}</div>`:'<div class="empty">All widgets hidden. Open Customize layout.</div>'})()}</div>`;
 }
 
 /* ================= HABITS ================= */
