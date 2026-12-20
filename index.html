@@ -725,6 +725,7 @@ const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):g.progress;
 const trackOf=v=>v==='visits'||v==='cc'?{type:'auto',src:v}:{type:v==='count'?'count':'slider'};
 function paceText(g){if(g.count>=g.target)return ['Weekly target hit','var(--limeT)'];const due=paceDue(g);return g.count>=due?['On pace','var(--cyanT)']:[`${due-g.count} behind pace`,'var(--med, #FBBF24)']}
 function goalCounter(g){return `<div class="counter"><button data-act="goalCount" data-id="${g.id}" data-v="-1" aria-label="Undo one for ${esc(g.name)}">−</button><b class="${P('gcnt'+g.id).trim()}">${g.count}/${g.target}</b><button data-act="goalCount" data-id="${g.id}" data-v="1" aria-label="Log one for ${esc(g.name)}">+</button></div>`}
+function goalPctStep(g){return `<div class="counter"><button data-act="goalPct" data-id="${g.id}" data-v="-1" aria-label="Lower ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">−5%</button><button data-act="goalPct" data-id="${g.id}" data-v="1" aria-label="Raise ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">+5%</button></div>`}
 function goalWeeks(g){const w=g.weeks.slice(-6);if(!w.length)return '';return `<span class="spark" title="Past weeks: ${w.map(x=>x.count+'/'+x.target).join(', ')}">${w.map(x=>{const v=clamp(x.count/x.target*100,0,100);return `<i style="height:${Math.max(2,v/100*18)}px;background:${v>=100?'#A3E635':'#22D3EE'}"></i>`}).join('')}</span>`}
 const goalAvg=()=>state.goals.length?Math.round(state.goals.reduce((a,g)=>a+goalVal(g),0)/state.goals.length):0;
 function recordHistory(){const k=dkey(new Date());if(!state.goals.length){delete state.history[k];return}state.history[k]=goalAvg();const ks=Object.keys(state.history).sort();if(ks.length>800)ks.slice(0,ks.length-800).forEach(k=>delete state.history[k])}
@@ -898,8 +899,7 @@ function rTrend(){
   const line=enough?spline(xy):'',area=enough?line+` L${xy[xy.length-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
   const last=enough?pts[idx[idx.length-1]]:{v:goalAvg()},first=enough?pts[idx[0]]:last,ch=last.v-first.v;
   const goalsList=state.goals.map((g,i)=>`<div class="goal-row"><button class="glink" data-act="go" data-tab="goals" data-filter="${g.area}" data-target="gc-${g.id}" title="Open in My Goals"><b>${esc(g.name)}</b> <span class="faint" style="font-weight:500">· ${g.area}</span></button>
-     ${isAuto(g)?(a=>`<button class="ilink" style="justify-self:start;white-space:nowrap;padding:0" data-act="go" ${a.go} title="Updates automatically from ${a.src}">${ic('chain','sm')}${esc(a.label)}</button><span class="pct">${a.pct}%</span>`)(autoInfo(g)):isCount(g)?`${goalCounter(g)}<span class="pct" title="Pace this week: ${paceText(g)[0]}">${pacePct(g)}%</span>`:`<input type="range" min="0" max="100" value="${g.progress}" data-bind="goals.${i}.progress" data-live="gp${i}" data-rerender="1" data-hist="1" aria-label="${esc(g.name)} progress">
-     <span class="pct" id="gp${i}">${g.progress}%</span>`}
+     ${isAuto(g)?(a=>`<button class="ilink" style="justify-self:start;white-space:nowrap;padding:0" data-act="go" ${a.go} title="Updates automatically from ${a.src}">${ic('chain','sm')}${esc(a.label)}</button><span class="pct">${a.pct}%</span>`)(autoInfo(g)):isCount(g)?`${goalCounter(g)}<span class="pct" title="Pace this week: ${paceText(g)[0]}">${pacePct(g)}%</span>`:`${goalPctStep(g)}<span class="pct" title="You set this percentage yourself">${g.progress}%</span>`}
      ${state.goalsEdit?`<button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button>`:'<span></span>'}</div>`).join('')||'<div class="empty">No goals yet. Use Add Goal at the top.</div>';
   return `<section class="glass card">
    <div class="card-h"><h3>${ic('trend')}Goal progress trend</h3>
@@ -981,8 +981,8 @@ function rDial(){
     ${pct>0?`<path d="${arc(start,start+sweep*Math.max(pct,1)/100)}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round"/>`:''}
     <text x="90" y="80" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${fmtH(free)}</text>
     <text x="90" y="100" text-anchor="middle" font-size="11" fill="var(--mute)">free of ${fmtH(budget)}</text>
-    <text x="90" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)">${fmtH(used)} committed today</text></svg></button>
-   <span class="badge ${state.lowEnergy?'b-lime':'b-em'}">${state.lowEnergy?'LOW-ENERGY':'ACTIVE'}</span></div>`;
+    <text x="90" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)">${fmtH(used)} planned today</text></svg></button>
+   ${state.lowEnergy?'<span class="badge b-lime">Low-Energy on</span>':''}</div>`;
 }
 function rWorkload(){
   const vw=window.innerWidth||1200,wl=workload(),W=vw<=1080&&vw>720?Math.max(300,Math.min(vw-80,1000)):300,H=170,L=28,B=22,T=10,cw=(W-L-6)/7,bw=Math.min(26,cw*.56),sc=v=>v/12*(H-T-B);
@@ -1016,8 +1016,8 @@ function rSide(){
   return `<aside class="side"><section class="glass card emerald">
    <div class="card-h"><h3>${ic('clock')}Time availability</h3></div>
    ${rDial()}
-   <label class="stack" style="gap:2px;font-size:13px;font-weight:600"><span class="row between">Awake budget <b id="awk">${state.awake}h</b></span>
-    <input type="range" min="8" max="20" step="0.5" value="${state.awake}" data-bind="awake" data-live="awk" data-suffix="h" data-rerender="1"></label>
+   <div class="row between" style="font-size:13px;font-weight:600"><span>Hours awake today</span><div class="counter"><button data-act="awake" data-v="-1" aria-label="Half an hour less">−</button><b>${state.awake}h</b><button data-act="awake" data-v="1" aria-label="Half an hour more">+</button></div></div>
+   <div class="faint" style="font-size:12px;margin-top:-6px">Free time is your awake hours minus today's planner blocks and timed to-dos.${state.lowEnergy?' Low-Energy counts 70% of your hours.':''}</div>
    <div class="qt">${q('lowEnergy','bolt','Low-Energy')}${q('alertMode','shield','Alert Check')}${q('sleep1030','moon','10:30 Sleep')}${q('brainDumpOpen','pen','Brain Dump')}</div>
    ${state.brainDumpOpen?`<textarea data-bind="brainDump" placeholder="Empty your head here…" aria-label="Brain dump" id="bd-side">${esc(state.brainDump)}</textarea>`:''}
    <hr class="sep">${rWorkload()}<div class="grow-gap"></div><hr class="sep">
@@ -1108,7 +1108,7 @@ function rGoals(){
     <button class="btn" data-act="addGoal">${ic('plus','sm')}Add goal</button></div>
    <div class="goal-cards" id="goal-cards">${gl.map(g=>{const ai=state.progress.areas.findIndex(a=>a.name===g.area);return `<div class="glass gc" id="gc-${g.id}"><div class="row between"><span class="badge">${g.area}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button></div>
      <b class="ed" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>${ai>=0?`<button class="row between link" style="padding:2px 4px;margin:-2px -4px" data-act="go" data-tab="progress" data-area="${ai}" data-target="area-${ai}" title="See ${g.area} weekly tactics">`:'<div class="row between">'}${isAuto(g)?`<span class="pct" style="color:var(--limeT)">${autoInfo(g).pct}%</span>${ring(autoInfo(g).pct,COLORS.lime,42,5)}`:isCount(g)?`<span class="pct" style="color:var(--limeT)">${g.count}<span class="faint" style="font-size:15px">/${g.target} this week</span></span>${ring(weekPct(g),COLORS.lime,42,5)}`:`<span class="pct" style="color:var(--limeT)">${g.progress}%</span>${ring(g.progress,COLORS.lime,42,5)}`}${ai>=0?'</button>':'</div>'}
-     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:`<input type="range" min="0" max="100" value="${g.progress}" data-bind="goals.${state.goals.indexOf(g)}.progress" data-rerender="1" data-hist="1" aria-label="${esc(g.name)} progress">`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
+     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
    <div class="grid2 mason" style="align-items:start">${W.filter(w=>show(w[0])).map(w=>w[1]).join('')}</div></div>`;
 }
 
@@ -1381,9 +1381,10 @@ function balanceGoalCards(){
 }
 function exitFull(){ui.full=false;ui.fsOn=false;CAL.H=44;if(document.fullscreenElement||document.webkitFullscreenElement){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}}
 ['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full&&ui.fsOn){ui.full=false;ui.fsOn=false;render()}}));
+const masonMemo={};
 function masonry(force){
   balanceGoalCards();
-  document.querySelectorAll('.mason').forEach(g=>{
+  document.querySelectorAll('.mason').forEach((g,gi)=>{
     const two=innerWidth>720;
     let items=[...g.querySelectorAll(':scope>.mcol>*')];
     if(!items.length)items=[...g.children].filter(x=>!x.classList.contains('mcol'));
@@ -1397,10 +1398,13 @@ function masonry(force){
     items.forEach(x=>{x.style.flexGrow='0';c1.appendChild(x)});
     const hs=items.map(x=>x.offsetHeight+16);items.forEach(x=>x.style.flexGrow='');
     /* choose the split (order kept inside each column) whose two columns are closest in height */
+    const mk=state.activeTab+'|'+gi,sig=innerWidth+'|'+items.map(x=>x.id||x.querySelector('[id]')?.id||x.className).join(',');
+    if(masonMemo[mk]&&masonMemo[mk].sig===sig){const bm=masonMemo[mk].best;items.forEach((x,i)=>((bm>>i&1)?c2:c1).appendChild(x));return}
     let best=0,bestD=Infinity;const n=items.length;
     if(n<=14){for(let m=0;m<(1<<n);m++){if(m&1)continue;let a=0,b=0;for(let i=0;i<n;i++)(m>>i&1)?b+=hs[i]:a+=hs[i];const d=Math.abs(a-b);if(d<bestD-1){bestD=d;best=m}}}
     else{let a=0,b=0;items.forEach((x,i)=>{if(a<=b)a+=hs[i];else{b+=hs[i];best|=1<<i}})}
     items.forEach((x,i)=>((best>>i&1)?c2:c1).appendChild(x));
+    masonMemo[mk]={sig,best};
   });
 }
 let tabRO=null,tabROel=null;
@@ -1504,7 +1508,7 @@ $('#import-file').addEventListener('change',e=>{
 
 /* ================= actions ================= */
 const byId=(arr,id)=>arr.find(x=>x.id===id);
-const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['slider','Slider (set % yourself)'],['count','Weekly counter (+1 each time)'],['visits','Auto: shepherding visits'],['cc','Auto: credit card payoff']],full:false});
+const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['slider','Percent you set (− / + in 5% steps)'],['count','Weekly counter (+1 each time)'],['visits','Auto: shepherding visits'],['cc','Auto: credit card payoff']],full:false});
 const A={
   menu(){ui.menu=!ui.menu},
   moreSheet(){ui.more=!ui.more},
@@ -1539,6 +1543,8 @@ const A={
   delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
+  goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
+  awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
   qt(el){const k=el.dataset.v;state[k]=!state[k];
     if(k==='sleep1030'){if(state.sleep1030){state.sleep.bed='22:30';state.awake=clamp(Math.round(((toMin('22:30')-toMin(state.sleep.wake)+1440)%1440)/30)/2,8,20);toast(`Bedtime anchored at 10:30 PM · awake budget ${state.awake}h`)}}
     if(k==='lowEnergy')toast(state.lowEnergy?'Low-energy mode: budget reduced to 70%':'Back to active mode');
