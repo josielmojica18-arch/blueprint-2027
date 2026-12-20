@@ -507,6 +507,7 @@ html::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 html.full-planner #hourly-card{position:fixed;inset:0;z-index:30;border-radius:0;margin:0;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));border:0;overflow:hidden}
 html.full-planner #hourly-card .cal-scroll{flex:1;min-height:0;overflow:auto}
 html.full-planner #hourly-card .cal-head{position:sticky;top:0;z-index:6;background:var(--glassSolid)}
+.cal-scroll.vfit{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}.cal-scroll.vfit .cal-head{position:sticky;top:0;z-index:6;background:#151B1F}html.light .cal-scroll.vfit .cal-head{background:#F4F8F9}
 .drawer{padding:14px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;animation:menuIn .25s ease}
 /* habits */
 .htable{width:100%;border-collapse:separate;border-spacing:0 6px}
@@ -1308,6 +1309,9 @@ function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.t
   const els=[...m.querySelectorAll('[data-fit]')].sort((a,b)=>(+a.dataset.fo||0)-(+b.dataset.fo||0));els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});
   de.classList.add('pgmeasure');
   const bottom=e=>{const col=e.closest('.mcol')||m.firstElementChild;let b=0;[...col.children].forEach(c=>{b=Math.max(b,c.getBoundingClientRect().bottom)});return b+scrollY};
+  /* planner: show 6 AM – 11 PM, earlier hours scroll into view */
+  const sc=m.querySelector('#hourly-card .cal-scroll'),hd=sc&&sc.querySelector('.cal-head');
+  if(sc&&hd){const off=(6-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(CAL.E-6)*CAL.H+16)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-9;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
   const pass=()=>{for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max(+e.dataset.fit||90,h-over);if(nh<h-.5){e.style.maxHeight=nh+'px';e.style.overflowY='auto'}})};
   pass();
   /* Progress: if an open area's tactics still scroll, give it the room by shortening the 12-week chart */
@@ -1403,7 +1407,7 @@ function weekNavHTML(ws,off){const e=addDays(ws,6),same=ws.getMonth()===e.getMon
   const lbl=`${fmtDate(dkey(ws))} – ${same?e.getDate():fmtDate(dkey(e))}`;
   return `<span class="wknav" role="group" aria-label="Choose week"><button class="prev" data-act="weekNav" data-v="-1" aria-label="Previous week" title="Previous week">${ic('arrowR')}</button><span class="lbl" aria-live="polite">${off===0?'This week':off===1?'Next week':off===-1?'Last week':lbl}</span><button data-act="weekNav" data-v="1" aria-label="Next week" title="Next week">${ic('arrowR')}</button>${off?`<button class="today-btn" data-act="weekNav" data-v="0" title="Back to this week">Today</button>`:''}</span>`}
 function rHourly(){
-  CAL.H=pgFitOn()?Math.max(22,Math.floor((innerHeight-258)/(CAL.E-CAL.S))):ui.full?Math.max(40,Math.floor((innerHeight-(innerWidth>720?150:190)-(navigator.standalone?50:0))/(CAL.E-CAL.S))):44;
+  CAL.H=pgFitOn()?Math.max(22,Math.floor((innerHeight-274)/(CAL.E-CAL.S-1))):ui.full?Math.max(40,Math.floor((innerHeight-(innerWidth>720?150:190)-(navigator.standalone?50:0))/(CAL.E-CAL.S))):44;
   const off=ui.weekOff||0,ti=off===0?todayIdx():-1,now=new Date(),nm=now.getHours()*60+now.getMinutes(),ws=viewWeek();
   const hrs=[];for(let h=CAL.S;h<=CAL.E;h++)hrs.push(`<div style="top:${(h-CAL.S)*CAL.H}px">${h===24?12:h%12||12}${h<12||h===24?'a':'p'}</div><i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);
   const lines=[];for(let h=CAL.S;h<=CAL.E;h++){lines.push(`<i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);if(h<CAL.E)lines.push(`<i class="hl half" style="top:${(h-CAL.S)*CAL.H+CAL.H/2}px"></i>`)}
