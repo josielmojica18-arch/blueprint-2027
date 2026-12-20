@@ -362,7 +362,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .ovfitting body{min-height:0}.ovfitting main{padding-bottom:12px}
 .pgfit body{min-height:0}.pgfit main{padding-bottom:12px}.pgmeasure .mcol>*{flex-grow:0!important}
 [data-fit]{scrollbar-width:thin;overscroll-behavior:contain}
-.pgfit .today-grid .li{min-height:40px;padding-top:5px;padding-bottom:5px}.pgfit .tactic{padding:5px 10px}.pgfit .area-b .qa input{min-height:38px}.pgfit #exec-card .card-h .pills{margin:0 auto}.pgfit .today-grid .card{gap:10px}.pgfit #bd-today{min-height:70px!important}
+.pgfit .today-grid .li{min-height:40px;padding-top:5px;padding-bottom:5px}.pgfit .tactic{padding:5px 10px;min-height:40px}.pgfit .area-b{gap:8px;padding-bottom:12px}.pgfit .area-l{gap:8px}.pgfit .area-l .stack{gap:6px!important}.pgfit .area-b .pills .pill{min-height:30px}.pgfit .area-b .qa input{min-height:38px}.pgfit #exec-card .card-h .pills{margin:0 auto}.pgfit .today-grid .card{gap:10px}.pgfit #bd-today{min-height:70px!important}
 .pgfit .area-h{padding:9px 18px}.pgfit .prog-stack{gap:10px!important}.pgfit #exec-card{gap:8px}
 .pgfit .area-b.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:18px}
 .pgfit .area-b.split>.chart{grid-column:2;grid-row:1}
@@ -1528,7 +1528,7 @@ function rHabits(){
 /* ================= PROGRESS ================= */
 let scId=0;
 function scoreChart(scores,uptoW,mode){
-  const vw=window.innerWidth||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=mode==='short'?112:mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
+  const vw=window.innerWidth||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=mode==='short'?(state.progress.areas.some(a=>a.open)?100:112):mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
   const xs=i=>L+i*(W-L-R)/11,ys=v=>T+(1-clamp(v,0,100)/100)*(H-T-B),gy=ys(85);
   const xy=scores.slice(0,n).map((v,i)=>[xs(i),ys(v)]),line=n>1?spline(xy):'',area=n>1?(n>2?spline(xy.slice(0,n-1)):`M${xy[0][0]},${xy[0][1]}`)+` L${xy[n-1][0]},${xy[n-1][1]} L${xy[n-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly execution scores">
