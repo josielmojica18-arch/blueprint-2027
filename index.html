@@ -777,7 +777,8 @@ function areaWeekScore(a,w){
 }
 function areaScore(a){const W=state.progress.week;let s=0;for(let w=0;w<W;w++)s+=areaWeekScore(a,w);return Math.round(s/W)}
 function weekScore(w){const as=state.progress.areas;return as.length?Math.round(as.reduce((s,a)=>s+areaWeekScore(a,w),0)/as.length):0}
-function execScore(){const W=state.progress.week;let s=0;for(let w=0;w<W;w++)s+=weekScore(w);return Math.round(s/W)}
+function execScore(){const W=state.progress.week,n=W>1?W-1:1;let s=0;for(let w=0;w<n;w++)s+=weekScore(w);return Math.round(s/n)}
+function execNow(){return weekScore(state.progress.week-1)}
 function todayCommitted(){const w=workload()[todayIdx()];return w.sch+w.todo}
 function mentalLoad(){
   const open=state.todos.filter(t=>!t.done).length,inbox=state.inbox.length,
@@ -857,7 +858,7 @@ function focusInfo(){
   const next=evs.find(e=>e.start>m);
   if(next) return {k:'Up next',t:next.title,sub:`Starts ${fmt12(next.start)} · in ${next.start-m>=60?Math.floor((next.start-m)/60)+'h '+((next.start-m)%60)+'m':(next.start-m)+' min'}${src(next)}`,pct:0,color:ITEM_COLOR(next)};
   const td=state.todos.filter(t=>!t.done).sort((a,b)=>({high:0,med:1,low:2}[a.pri]-{high:0,med:1,low:2}[b.pri]))[0];
-  return {k:'Open time',t:td?`Next action: ${td.text}`:'Nothing scheduled — rest well',sub:'No more blocks today',pct:0,color:COLORS.lime};
+  return {k:'Open time',t:td?`Next action: ${td.text}`:'Nothing else scheduled today',sub:'No more blocks today',pct:0,color:COLORS.lime};
 }
 function rClockText(){const n=new Date();const h=n.getHours();return `${h%12||12}:${pad(n.getMinutes())}:${pad(n.getSeconds())}<small>${h<12?'AM':'PM'}</small>`}
 function rFocus(){
@@ -865,7 +866,7 @@ function rFocus(){
   return `<section class="glass focus" id="focus">
    <div style="min-width:0;position:relative;z-index:1"><div class="focus-head"><span class="focus-k">Right now focus</span><span class="st st-${st[0]}">${st[1]}</span></div>
      <div class="focus-t">${esc(f.t)}</div><div class="mute" style="font-size:13px">${esc(f.sub)}</div>
-     <div class="focus-bar"><i style="width:${clamp(f.pct,0,100)}%;background:${f.color}"></i></div>
+     ${f.k==='Happening now'?`<div class="focus-bar" title="${Math.round(clamp(f.pct,0,100))}% of this block done"><i style="width:${clamp(f.pct,0,100)}%;background:${f.color}"></i></div>`:''}
      <div class="row" style="gap:16px;margin-top:6px"><button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">${ic('calendar','sm')}Open planner${ic('arrowR','sm')}</button><button class="ilink" data-act="ovCustom" style="color:var(--mute)">${ic('sliders','sm')}${ui.ovCustom?'Close customize':'Customize'}</button></div></div>
    <div class="focus-time"><div class="clock" id="clock">${rClockText()}</div><div class="date">${DAYS[todayIdx()]}, ${MON[n.getMonth()]} ${n.getDate()}</div></div></section>`;
 }
@@ -875,10 +876,10 @@ function rKpis(){
   const prev=histAt(addDays(new Date(),-7)),delta=prev==null?null:ga-prev;
   const k=(go,pct,color,val,label,sub)=>`<button class="glass kpi" data-act="go" ${go} aria-label="${label}: ${val}. Open details">${ring(pct,color,58,7)}<div><b>${val}</b><span>${label}</span>${sub?`<div style="font-size:11.5px;font-weight:700;color:${sub[1]}">${sub[0]}</div>`:''}</div>${ic('arrowR','sm go')}</button>`;
   return `<section class="kpis">
-   ${k('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,COLORS.lime,ga+'%','Goal progress',delta==null?['Builds as you log progress','var(--mute)']:[`${delta>=0?'+':''}${delta} pts vs last week`,delta>=0?'var(--limeT)':'var(--red)'])}
+   ${k('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,COLORS.lime,ga+'%','Goal progress',delta==null?[`Average of ${state.goals.length} goals`,'var(--mute)']:[`${delta>=0?'+':''}${delta} pts vs last week`,delta>=0?'var(--limeT)':'var(--red)'])}
    ${k('data-tab="habits" data-target="habit-matrix"',hs,COLORS.cyan,hs+'%','Habit score',['This week','var(--mute)'])}
-   ${k('data-tab="progress" data-target="exec-card"',es,es>=85?COLORS.lime:COLORS.purple,es+'%','12-week execution',[es>=85?'Above 85% guardrail':'Below 85% guardrail',es>=85?'var(--limeT)':'var(--purple)'])}
-   ${k('data-tab="overview" data-target="todo-card"',tp,COLORS.emerald,`${done}/${todos.length}`,'To-dos done',[tp+'% complete','var(--mute)'])}</section>`;
+   ${k('data-tab="progress" data-target="exec-card"',es,es>=85?COLORS.lime:COLORS.purple,es+'%','12-week execution',[(state.progress.week>1?`Weeks 1–${state.progress.week-1} · `:'Week 1 so far · ')+(es>=85?'on target':'below 85%'),es>=85?'var(--limeT)':'var(--purple)'])}
+   ${k('data-tab="overview" data-target="todo-card"',tp,COLORS.emerald,`${done}/${todos.length}`,'To-dos done',[`${todos.length-done} still open`,'var(--mute)'])}</section>`;
 }
 function trendSeries(){
   const r=state.trendRange,now=new Date(),pts=[];
@@ -901,8 +902,8 @@ function rTrend(){
   return `<section class="glass card">
    <div class="card-h"><h3>${ic('trend')}Goal progress trend</h3>
     <div class="pills">${[['week','Week'],['12wk','12-Week'],['year','Year']].map(([k,l])=>`<button class="pill ${state.trendRange===k?'on':''}" data-act="trendRange" data-v="${k}">${l}</button>`).join('')}</div></div>
-   <div class="row" style="gap:16px"><div class="big-num" style="color:var(--limeT)">${last.v}%</div><div class="mute" style="font-size:13px">average across ${state.goals.length} goals<br>${enough?`<b style="color:${ch>=0?'var(--limeT)':'var(--red)'}">${ch>=0?'+':''}${ch} pts</b> over this range`:'Trend starts as you update progress'}</div></div>
-   ${enough?'':`<div class="empty">Your trend line fills in day by day as you log goals (sliders or counters). One point is saved per day.</div>`}
+   <div class="row" style="gap:16px"><div class="big-num" style="color:var(--limeT)">${last.v}%</div><div class="mute" style="font-size:13px">average across ${state.goals.length} goals<br>${enough?`<b style="color:${ch>=0?'var(--limeT)':'var(--red)'}">${ch>=0?'+':''}${ch} pts</b> over this range`:'No trend yet'}</div></div>
+   ${enough?'':`<div class="empty">The app saves one point on each day you update a goal. The line appears once two days have points.</div>`}
    ${!enough?'':`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Goal progress trend">
     <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3E635" stop-opacity=".38"/><stop offset="1" stop-color="#A3E635" stop-opacity="0"/></linearGradient></defs>
     ${[0,50,100].map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${L-6}" y="${ys(v)+3}" text-anchor="end">${v}</text>`).join('')}
@@ -962,8 +963,8 @@ function rTodos(){
 }
 function rInbox(){
   return `<section class="glass card" id="inbox-card"><div class="card-h"><h3>${ic('inbox')}Quick capture inbox</h3>
-    <span class="badge ${state.alertMode?'b-em':''}">${ic('shield','sm')}${state.alertMode?'Alerts shut off':'Alerts on'}</span></div>
-   <p class="mute" style="margin:0;font-size:13px">${state.alertMode?'Alert mode is off: capture distractions here instead of acting on them now.':'Turn on Alert Check in the side panel to silence alerts and capture instead.'}</p>
+    <span class="badge ${state.alertMode?'b-em':''}">${ic('shield','sm')}${state.alertMode?'Alert Check on':'Alert Check off'}</span></div>
+   <p class="mute" style="margin:0;font-size:13px">${state.alertMode?'Alerts are silenced. Write distractions down here and deal with them later.':'Turn on Alert Check in the side panel to silence alerts and capture instead.'}</p>
    <form class="qa" data-form="addInbox"><input type="text" name="text" placeholder="Capture a thought…" aria-label="Capture item" required id="inbox-text"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form>
    <div class="stack" style="gap:7px">${state.inbox.map(x=>`<div class="li"><span class="txt ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="Edit">${esc(x.text)}</span><button class="btn sm" data-act="planInbox" data-id="${x.id}">${ic('arrowR','sm')}Plan Today</button><button class="mini-x" data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></div>`).join('')||'<div class="empty">Inbox zero. Nice.</div>'}</div></section>`;
 }
@@ -1020,6 +1021,7 @@ function rSide(){
    <hr class="sep">${rWorkload()}<div class="grow-gap"></div><hr class="sep">
    <button class="collapse-h" data-act="toggle" data-path="mentalOpen"><span class="row" style="gap:7px">${ic('brain','sm')}Mental weight load</span><span class="row" style="gap:6px"><b style="color:${mc}">${ml.score}%</b>${ic('chev','sm chev '+(state.mentalOpen?'open':''))}</span></button>
    <div class="meter"><i style="width:${ml.score}%;background:linear-gradient(90deg,#10B981,${mc})"></i></div>
+   ${state.mentalOpen?'':`<div class="faint" style="font-size:12px">${ml.parts.map(p=>p[1]+' '+(p[1]===1?p[0].toLowerCase().replace(/s$/,'').replace('lines','line'):p[0].toLowerCase())).join(' · ')}. Over 70% is heavy.</div>`}
    ${state.mentalOpen?`<div class="stack" style="gap:5px;font-size:13px">${ml.parts.map((p,i)=>`<button class="row between link" style="padding:4px 6px;width:100%" data-act="go" ${['data-tab="overview" data-target="todo-card"','data-tab="overview" data-target="inbox-card"','data-tab="goals" data-filter="Spiritual" data-target="talks-card"','data-tab="overview" data-open="brainDumpOpen" data-target="bd-side"'][i]}><span class="mute">${p[0]}</span><b>${p[1]} <span class="faint" style="font-weight:500">· ${Math.min(100,p[1]*p[2])}%</span></b></button>`).join('')}<div class="faint" style="font-size:12px">${ml.score>70?'Heavy: clear the inbox and finish one high-priority item.':ml.score>40?'Moderate: a quick brain dump will help.':'Light: you have room to think.'}</div></div>`:''}
   </section></aside>`;
 }
@@ -1263,7 +1265,7 @@ function rProgress(){
   const W=state.progress.week,es=execScore();
   return `<div class="stack" style="gap:16px">
    <section class="glass card" id="exec-card"><div class="card-h"><h3>${ic('trend')}12-week execution score</h3>
-     <div class="row" style="gap:12px"><b class="big-num" style="color:${es>=85?'var(--limeT)':'var(--purple)'}">${es}%</b><span class="mute" style="font-size:12.5px;max-width:160px">average of weeks 1–${W}<br>${es>=85?'On track':'Below the 85% line'}</span></div></div>
+     <div class="row" style="gap:12px"><b class="big-num" style="color:${es>=85?'var(--limeT)':'var(--purple)'}">${es}%</b><span class="mute" style="font-size:12.5px;max-width:190px">${W>1?`Weeks 1–${W-1} average<br>Week ${W} so far: <b style="color:var(--ink)">${execNow()}%</b>`:'Week 1 so far'}<br>${es>=85?'At or above the 85% line':'Below the 85% line'}</span></div></div>
     ${scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),W)}
     <div class="row wrap" style="gap:8px"><span class="mute" style="font-size:12.5px;font-weight:600">Current week</span><div class="pills">${Array.from({length:12},(_,i)=>`<button class="pill ${W===i+1?'on':''}" data-act="progWeek" data-v="${i+1}">W${i+1}</button>`).join('')}</div></div></section>
    ${state.progress.areas.map((a,ai)=>{const s=areaScore(a),wi=W-1;return `<section class="glass area" id="area-${ai}">
@@ -1531,14 +1533,14 @@ const A={
   trendRange(el){state.trendRange=el.dataset.v},
   delGoal(el){const g=byId(state.goals,el.dataset.id);if(!g)return;confirmBox('Delete goal?',`“${g.name}” will be removed.`,'Delete',()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory();save();render();toast('Goal deleted')});return 'skip'},
   wheelSnap(){state.wheelSnaps.push({date:dkey(new Date()),cur:state.wheel.map(w=>w.cur)});if(state.wheelSnaps.length>24)state.wheelSnaps.shift();toast('Wheel snapshot saved')},
-  toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;if(t.done)toast('Nice — action complete')}},
+  toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;if(t.done)toast('To-do done')}},
   delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
   qt(el){const k=el.dataset.v;state[k]=!state[k];
     if(k==='sleep1030'){if(state.sleep1030){state.sleep.bed='22:30';state.awake=clamp(Math.round(((toMin('22:30')-toMin(state.sleep.wake)+1440)%1440)/30)/2,8,20);toast(`Bedtime anchored at 10:30 PM · awake budget ${state.awake}h`)}}
     if(k==='lowEnergy')toast(state.lowEnergy?'Low-energy mode: budget reduced to 70%':'Back to active mode');
-    if(k==='alertMode')toast(state.alertMode?'Alerts shut off — capture in the inbox':'Alerts back on');
+    if(k==='alertMode')toast(state.alertMode?'Alert Check on: alerts silenced, distractions go to the inbox':'Alert Check off: alerts back on');
     if(k==='brainDumpOpen'&&state.brainDumpOpen)setTimeout(()=>$('#bd-side')?.focus(),50)},
   selDay(el){state.selDay=+el.dataset.v},
   stepToggle(el){const l=getPath(el.dataset.path),s=l[+el.dataset.i];if(s){s.done=!s.done;pop=el.dataset.path+s.id}},
