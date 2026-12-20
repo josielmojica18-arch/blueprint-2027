@@ -409,24 +409,19 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .chip{display:inline-flex;align-items:center;gap:1px;max-width:100%;padding:2px 3px 2px 9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:12px;font-weight:600}
 .chip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .chip button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:var(--mute);flex:none}.chip button:hover{color:var(--ink);background:var(--line)}
-/* wheel: bars with target ticks */
-.wl-sum{display:flex;align-items:baseline;gap:12px;font-size:12px;flex-wrap:wrap;flex:none}.wl-sum b.wl-big{font-size:22px;color:var(--cyanT);margin-right:3px}
-.wh-b{display:flex;gap:12px;flex:1;min-height:0;align-items:stretch}.wh-r{width:46%;max-height:100%;flex:none;align-self:center}
-.wl{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);row-gap:1px;align-content:safe center;overflow:auto;scrollbar-width:none}
-.wl-row{display:grid;grid-template-columns:58px minmax(0,1fr) 14px 22px;align-items:center;gap:7px;min-height:0;font-size:11.5px}
-.wl-n{font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wl-max .wl-n{color:var(--ink);font-weight:800}
-.wl-v{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
-.wl-g{font-size:11px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}.wl-max .wl-g{color:var(--amberT)}
-.wl-bar{position:relative;display:block;height:19px}
-.wl-bar input{position:absolute;inset:0;width:100%;height:18px;min-height:0;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;z-index:1}
-.wl-bar input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--v),var(--chip) var(--v))}
-.wl-bar input::-moz-range-track{height:8px;border-radius:4px;background:var(--chip)}.wl-bar input::-moz-range-progress{height:8px;border-radius:4px;background:var(--c)}
-.wl-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-4px;border-radius:50%;background:#fff;border:2px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.wl-bar input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.wl-tick{position:absolute;top:2px;bottom:2px;width:2px;border-radius:2px;background:#C084FC;opacity:1;left:calc(8px + (100% - 16px) * var(--t) / 10 - 1px);pointer-events:none;z-index:2}
-.wl-key{display:flex;gap:12px;font-size:10.5px;flex:none;flex-wrap:wrap}.wl-key span{display:inline-flex;align-items:center;gap:5px}
-.wl-sw{width:14px;height:6px;border-radius:3px;background:var(--cyan)}.wl-tk{width:2px;height:10px;border-radius:2px;background:var(--ink);opacity:.75}
+/* wheel: classic coaching wheel */
+.wh-b{display:flex;gap:14px;flex:1;min-height:0;align-items:center}
+.wh-c{height:100%;max-height:100%;width:auto;max-width:58%;flex:none}
+.wh-c .wc{fill:var(--chip);cursor:pointer;transition:fill .15s,opacity .15s}.wh-c .wc:hover{fill:var(--line2)}
+.wh-c .wc.on{fill:var(--cyan)}.wh-c .wc.on:hover{opacity:1!important}
+.wh-c .wt{fill:none;stroke:#C084FC;stroke-width:2.2;stroke-linecap:round;pointer-events:none}.wh-c .wt.ed{stroke-width:3.4}
+.wh-c .wl-lab{font-size:10.5px;font-weight:700;fill:var(--mute)}
+.wl2{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:12px}
+.wl2-h{font-size:10.5px;margin-bottom:3px}
+.wl2-r{display:grid;grid-template-columns:minmax(0,1fr) 18px 24px;gap:6px;align-items:baseline;padding:1px 0;border-bottom:1px solid var(--line)}
+.wl2-r span{color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wl2-r b{text-align:right;font-variant-numeric:tabular-nums}
+.wl2-r small{font-size:11px;font-weight:700;color:var(--faint);text-align:right}.wl2-r.mx span{color:var(--ink);font-weight:800}.wl2-r.mx small{color:var(--amberT)}
+.wl2-k{display:flex;align-items:center;gap:5px;font-size:10.5px;margin-top:4px}.wl2-k i{display:inline-block}.wl2-k .k1{width:10px;height:10px;border-radius:3px;background:var(--cyan)}.wl2-k .k2{width:12px;height:3px;border-radius:2px;background:#C084FC;margin-left:6px}
 /* to-do */
 .td-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
 .ovb:not(.fit) .td-list{max-height:440px}
@@ -455,7 +450,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
  .bt{min-height:0}.gm-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;overflow:visible}
  .hero-sc{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-top{gap:14px}
  .hero-ring svg{width:84px;height:84px}.bt-hero .clock{font-size:24px}.hero-focus .st{flex:none;white-space:nowrap}.hero-focus b{font-size:15px}
- .wh-b{flex-direction:column}.wh-r{width:72%}.bt-head textarea{min-height:90px}.tm-bars svg{max-height:70px}
+ .wh-b{flex-direction:column}.wh-c{width:86%;max-width:none;height:auto}.wl2{width:100%}.bt-head textarea{min-height:90px}.tm-bars svg{max-height:70px}
  .ovb .conf-card{flex-wrap:wrap}
 }
 /* today masonry */
@@ -1218,26 +1213,25 @@ function tHead(){
    <div class="head-f"><div class="chips">${state.inbox.map(x=>`<span class="chip"><span class="ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="${esc(x.text)}">${esc(x.text)}</span><button data-act="planInbox" data-id="${x.id}" aria-label="Move to today's to-dos" title="Move to today's to-dos">${ic('arrowR','sm')}</button><button data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></span>`).join('')}</div>
 </div></section>`;
 }
-function wheelRadar(w){
-  const n=w.length,cx=110,cy=104,R=70,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10]},poly=k=>w.map((x,i)=>pt(i,x[k]).join(',')).join(' ');
-  return `<svg class="chart wh-r" viewBox="0 0 220 208" role="img" aria-label="Wheel of life radar: ${w.map(x=>esc(x.name)+' '+x.cur+' of 10').join(', ')}">
-   ${[2,4,6,8,10].map(l=>`<polygon points="${w.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" class="grid"/>`).join('')}
-   ${w.map((_,i)=>{const p=pt(i,10);return `<line class="grid" x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}"/>`}).join('')}
-   <polygon points="${poly('tgt')}" fill="none" stroke="#C084FC" stroke-width="1.4" stroke-dasharray="4 3"/>
-   <polygon points="${poly('cur')}" fill="rgba(34,211,238,.22)" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/>
-   ${w.map((x,i)=>{const p=pt(i,x.cur);return `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="var(--bg)" stroke="#22D3EE" stroke-width="2"><title>${esc(x.name)}: ${x.cur} / ${x.tgt}</title></circle>`}).join('')}
-   ${w.map((x,i)=>{const p=pt(i,12.6);return `<text x="${p[0]}" y="${p[1]+3}" text-anchor="${Math.abs(p[0]-cx)<8?'middle':p[0]>cx?'start':'end'}" style="font-size:9.5px;font-weight:700">${esc(x.name)}</text>`}).join('')}
-  </svg>`}
+function wheelClassic(w,ed){
+  const n=w.length,c=120,R0=12,R=96,st=(R-R0)/10,sl=360/n,rad=a=>(a-90)*Math.PI/180,P=(a,r)=>(c+Math.cos(rad(a))*r).toFixed(2)+','+(c+Math.sin(rad(a))*r).toFixed(2);
+  const sec=(a0,a1,r1,r2)=>`M${P(a0,r1)} L${P(a0,r2)} A${r2},${r2} 0 0 1 ${P(a1,r2)} L${P(a1,r1)} A${r1},${r1} 0 0 0 ${P(a0,r1)} Z`;
+  const cells=w.map((x,i)=>{const a0=i*sl-sl/2+1.2,a1=a0+sl-2.4;let o='';for(let k=1;k<=10;k++){const r1=R0+(k-1)*st+.6,r2=R0+k*st-.6,on=k<=x.cur;
+      o+=`<path d="${sec(a0,a1,r1,r2)}" class="wc ${on?'on':''}" style="${on?`opacity:${(.45+k*.055).toFixed(2)}`:''}" data-act="wheelSet" data-i="${i}" data-v="${k}"><title>${esc(x.name)}: set ${ed?'target':'score'} to ${k}</title></path>`}
+    const rt=R0+x.tgt*st;return o+`<path d="M${P(a0,rt)} A${rt},${rt} 0 0 1 ${P(a1,rt)}" class="wt ${ed?'ed':''}"/>`}).join('');
+  const labels=w.map((x,i)=>{const a=i*sl,[lx,ly]=P(a,R+11).split(',').map(Number),anc=Math.abs(lx-c)<6?'middle':lx>c?'start':'end';
+    return `<text x="${lx}" y="${ly+3}" text-anchor="${anc}" class="wl-lab">${esc(x.name)}</text>`}).join('');
+  return `<svg class="chart wh-c" viewBox="-30 -8 300 256" role="img" aria-label="Wheel of life: ${w.map(x=>esc(x.name)+' '+x.cur+' of 10, target '+x.tgt).join('; ')}">${cells}${labels}</svg>`;
+}
 function tWheel(){
-  const w=state.wheel,n=w.length,ed=state.wheelEdit,key=ed?'tgt':'cur',oth=ed?'cur':'tgt';
+  const w=state.wheel,n=w.length,ed=state.wheelEdit;
   const avgC=(w.reduce((a,x)=>a+x.cur,0)/n).toFixed(1),avgT=(w.reduce((a,x)=>a+x.tgt,0)/n).toFixed(1);
-  const gaps=w.map(x=>x.tgt-x.cur),maxGap=Math.max(...gaps),big=w[gaps.indexOf(maxGap)];
+  const gaps=w.map(x=>x.tgt-x.cur),maxGap=Math.max(...gaps);
   return `<section class="glass bt bt-wheel" id="wheel-card">
    <div class="bt-h"><h3>${ic('target')}Wheel of life <b class="bt-num" title="Average of all areas, target ${avgT}">${avgC}</b></h3><span class="row" style="gap:6px"><button class="btn sm" data-act="wheelSnap" title="Save a snapshot" aria-label="Save a snapshot">${ic('camera','sm')}</button><button class="btn sm ${ed?'on':''}" data-act="toggle" data-path="wheelEdit">${ed?'Done':'Set targets'}</button></span></div>
-   <div class="wh-b">${wheelRadar(w)}<div class="wl" role="list" aria-label="Life areas, score out of 10">${w.map((x,i)=>{const g=x.tgt-x.cur;return `<div class="wl-row ${g===maxGap&&g>0?'wl-max':''}" role="listitem">
-     <span class="wl-n">${esc(x.name)}</span>
-     <span class="wl-bar"><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" style="--v:${x[key]*10}%;--c:${ed?'#C084FC':'var(--cyan)'}" aria-label="${esc(x.name)} ${ed?'target':'score'}, ${x[key]} of 10"><i class="wl-tick" style="--t:${x[oth]}" title="${ed?'Current':'Target'} ${x[oth]}"></i></span>
-     <b class="wl-v" id="wv${i}">${x[key]}</b><span class="wl-g">${ed?'':g>0?'+'+g:g===0?'on':'✓'}</span></div>`}).join('')}</div></div></section>`;
+   <div class="wh-b">${wheelClassic(w,ed)}
+    <div class="wl2"><div class="wl2-h faint">${ed?'Tap a ring to set the target':'Tap a ring to set the score'}</div>${w.map((x,i)=>{const g=x.tgt-x.cur;return `<div class="wl2-r ${g===maxGap&&g>0?'mx':''}"><span>${esc(x.name)}</span><b>${x.cur}</b><small>${g>0?'+'+g:'✓'}</small></div>`}).join('')}
+     <div class="wl2-k faint"><i class="k1"></i>Score <i class="k2"></i>Target</div></div></div></section>`;
 }
 function tTodos(){
   const open=sortedTodos().filter(t=>!t.done),today=dkey(new Date());
@@ -1773,6 +1767,7 @@ const A={
   set(el){setPath(el.dataset.path,el.dataset.v)},
   trendRange(el){state.trendRange=el.dataset.v},
   delGoal(el){const g=byId(state.goals,el.dataset.id);if(!g)return;confirmBox('Delete goal?',`“${g.name}” will be removed.`,'Delete',()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory();save();render();toast('Goal deleted')});return 'skip'},
+  wheelSet(el){const x=state.wheel[+el.dataset.i];if(!x)return;const k=state.wheelEdit?'tgt':'cur',v=+el.dataset.v;x[k]=x[k]===v?v-1:v},
   wheelSnap(){state.wheelSnaps.push({date:dkey(new Date()),cur:state.wheel.map(w=>w.cur)});if(state.wheelSnaps.length>24)state.wheelSnaps.shift();toast('Wheel snapshot saved')},
   toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;if(t.done)toast('To-do done')}},
   delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
