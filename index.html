@@ -222,7 +222,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 @media(max-width:480px){.qa-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .collapse-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;width:100%;padding:6px 0;justify-content:space-between}
 .chev{transition:transform .3s}.chev.open{transform:rotate(180deg)}
-.goal-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 42px auto;align-items:center;gap:10px;font-size:13.5px}
+.goal-row{display:grid;grid-template-columns:minmax(0,1fr) auto 42px auto;align-items:center;gap:10px;font-size:13.5px}
 .goal-row b{font-weight:600}
 .goal-row .pct{font-weight:800;text-align:right;color:var(--limeT);font-variant-numeric:tabular-nums}
 @media(max-width:480px){.goal-row{grid-template-columns:minmax(0,1fr) 42px auto}.goal-row input,.goal-row .counter,.goal-row .ilink{grid-column:1/-1;order:5}}
@@ -342,6 +342,9 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .wcard.cur{outline:2px solid var(--cyan)}
 /* today masonry */
 .masonry{column-count:2;column-gap:16px}
+.wakegrid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.wk{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}.wk input{height:38px}
+.days7{display:flex;gap:4px}.d7{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:9.5px;letter-spacing:-.02em;font-weight:800;border:1px solid var(--line2,var(--line));background:var(--chip);color:var(--mute);padding:0;cursor:pointer;transition:transform .15s,background .2s}
+.d7 .ico{width:13px;height:13px}.d7.on{background:#A3E635;color:#0B1220;border-color:transparent}.d7.today{box-shadow:0 0 0 2px var(--cyan)}.d7.miss{border-color:rgba(251,113,133,.65);color:var(--redT)}.d7.fut{opacity:.4;cursor:default}.d7:not(.fut):active{transform:scale(.9)}
 .fillcard{display:flex;flex-direction:column}
 .today-grid .li{min-height:50px}.today-grid .li .t3in{flex:1;min-width:0;padding:0;height:30px;min-height:0;font-size:14px;font-weight:600;color:var(--ink);box-shadow:none}
 @media(min-width:901px){header.top:not(.compact) .sync-pill{width:118px;justify-content:center}}.sync-pill span{overflow:hidden;text-overflow:ellipsis}
@@ -657,7 +660,9 @@ function normalize(raw){
   s.tabs.forEach(t=>{if(t.kind!=='builtin'){t.kind=t.kind==='checklist'?'checklist':'note';if(!isObj(s.notes[t.id]))s.notes[t.id]={text:'',items:[]};if(!Array.isArray(s.notes[t.id].items))s.notes[t.id].items=[];if(typeof s.notes[t.id].text!=='string')s.notes[t.id].text='';}});
   if(!s.tabs.some(t=>t.id===s.activeTab)) s.activeTab=s.tabs[0]?.id||'overview';
   const fixArr=(arr,fn)=>Array.isArray(arr)?arr.filter(isObj).map(fn):[];
-  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto'].includes(g.type)?g.type:'slider',src:g.src==='cc'?'cc':'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12)}));
+  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto'].includes(g.type)?g.type:'slider',src:g.src==='cc'?'cc':'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
+  s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length});
+  s.woke=isObj(s.woke)&&/^\d{4}-\d\d-\d\d$/.test(s.woke.d||'')&&/^\d\d:\d\d$/.test(s.woke.t||'')?{d:s.woke.d,t:s.woke.t}:{d:'',t:''};
   s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done}));
   s.inbox=fixArr(s.inbox,t=>({id:t.id||uid(),text:String(t.text||'')}));
   s.events=fixArr(s.events,e=>({id:e.id||uid(),day:clamp(Number(e.day)||0,0,6),start:Number(e.start)||540,end:Number(e.end)||600,title:String(e.title||'Block'),color:COLORS[e.color]?e.color:'cyan',date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:'',rep:['daily','weekdays'].includes(e.rep)?e.rep:''}));
@@ -685,7 +690,7 @@ function normalize(raw){
   s.ignoredConflicts=isObj(s.ignoredConflicts)?s.ignoredConflicts:{};{const t=dkey(new Date());for(const k of Object.keys(s.ignoredConflicts))if(k.slice(0,10)<t)delete s.ignoredConflicts[k]}
   s.rotations=fixArr(s.rotations,r=>({id:r.id||uid(),name:String(r.name||'Rotation'),items:fixArr(r.items,x=>({id:x.id||uid(),text:String(x.text||''),date:typeof x.date==='string'?x.date:'',done:!!x.done}))}));
   if(!s.autoLinked){s.goals.forEach(g=>{if(g.type!=='slider')return;if(/shepherd/i.test(g.name)){g.type='auto';g.src='visits'}else if(/credit card/i.test(g.name)){g.type='auto';g.src='cc'}});s.autoLinked=true}
-  s.cc.total=Math.max(0,Number(s.cc.total)||0);s.cc.paid=clamp(Number(s.cc.paid)||0,0,s.cc.total);s.cc.income=Number(s.cc.income)||0;
+  s.cc.total=Math.max(0,Number(s.cc.total)||0);s.cc.log=(Array.isArray(s.cc.log)?s.cc.log:[]).filter(isObj).map(x=>({id:x.id||uid(),d:String(x.d||''),amt:Math.abs(Number(x.amt)||0),k:x.k==='inc'?'inc':'pay'})).slice(-40);s.cc.paid=clamp(Number(s.cc.paid)||0,0,s.cc.total);s.cc.income=Number(s.cc.income)||0;
   return s;
 }
 function loadState(){
@@ -724,7 +729,8 @@ function autoInfo(g){
 const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):g.progress;
 const trackOf=v=>v==='visits'||v==='cc'?{type:'auto',src:v}:{type:v==='count'?'count':'slider'};
 function paceText(g){if(g.count>=g.target)return ['Weekly target hit','var(--limeT)'];const due=paceDue(g);return g.count>=due?['On pace','var(--cyanT)']:[`${due-g.count} behind pace`,'var(--med, #FBBF24)']}
-function goalCounter(g){return `<div class="counter"><button data-act="goalCount" data-id="${g.id}" data-v="-1" aria-label="Undo one for ${esc(g.name)}">−</button><b class="${P('gcnt'+g.id).trim()}">${g.count}/${g.target}</b><button data-act="goalCount" data-id="${g.id}" data-v="1" aria-label="Log one for ${esc(g.name)}">+</button></div>`}
+function goalCounter(g){if(g.target<=7&&g.days){const ti=todayIdx();return `<div class="days7" role="group" aria-label="${esc(g.name)}: days done this week">${DAYS.map((d,i)=>{const on=g.days[i],miss=!on&&i<ti&&g.target===7;return `<button class="d7 ${on?'on':''} ${i===ti?'today':''} ${miss?'miss':''} ${i>ti?'fut':''}" data-act="goalDay" data-id="${g.id}" data-i="${i}" ${i>ti?'disabled':''} aria-pressed="${on}" aria-label="${DAYF[i]}${on?': done':miss?': missed':''}" title="${DAYF[i]}${on?' · done':miss?' · missed':''}">${on?ic('check'):d.slice(0,2)}</button>`}).join('')}</div>`}
+  return `<div class="counter"><button data-act="goalCount" data-id="${g.id}" data-v="-1" aria-label="Undo one for ${esc(g.name)}">−</button><b class="${P('gcnt'+g.id).trim()}">${g.count}/${g.target}</b><button data-act="goalCount" data-id="${g.id}" data-v="1" aria-label="Log one for ${esc(g.name)}">+</button></div>`}
 function goalPctStep(g){return `<div class="counter"><button data-act="goalPct" data-id="${g.id}" data-v="-1" aria-label="Lower ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">−5%</button><button data-act="goalPct" data-id="${g.id}" data-v="1" aria-label="Raise ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">+5%</button></div>`}
 function goalWeeks(g){const w=g.weeks.slice(-6);if(!w.length)return '';return `<span class="spark" title="Past weeks: ${w.map(x=>x.count+'/'+x.target).join(', ')}">${w.map(x=>{const v=clamp(x.count/x.target*100,0,100);return `<i style="height:${Math.max(2,v/100*18)}px;background:${v>=100?'#A3E635':'#22D3EE'}"></i>`}).join('')}</span>`}
 const goalAvg=()=>state.goals.length?Math.round(state.goals.reduce((a,g)=>a+goalVal(g),0)/state.goals.length):0;
@@ -746,7 +752,7 @@ function rollover(){
       const r=state.reflect,has=state.habits.some(h=>h.days.some(Boolean))||state.gym.some(g=>g.done)||r.steps.some(x=>x.done)||r.weekly.trim()||state.weekAcc.top3;
       if(has&&!state.weekHistory.some(w=>w.week===state.weekKey))state.weekHistory.push({week:state.weekKey,habits:state.habits.map(h=>({id:h.id,name:h.name,days:[...h.days],score:habitScore(h)})),habitAvg:habitAvg(),gym:state.gym.filter(g=>g.done).length,top3:state.weekAcc.top3,reset:[r.steps.filter(x=>x.done).length,r.steps.length],energy:r.energy,weekly:r.weekly});
       if(state.weekHistory.length>52)state.weekHistory=state.weekHistory.slice(-52);
-      state.goals.forEach(g=>{if(isCount(g)){g.weeks=[...g.weeks,{week:state.weekKey,count:g.count,target:g.target}].slice(-12);g.count=0}});
+      state.goals.forEach(g=>{if(isCount(g)){g.weeks=[...g.weeks,{week:state.weekKey,count:g.count,target:g.target}].slice(-12);g.count=0;g.days=Array(7).fill(false)}});
       state.habits.forEach(h=>h.days=[0,0,0,0,0,0,0]);state.gym.forEach(g=>g.done=false);r.steps.forEach(x=>x.done=false);r.weekly='';r.energy=3;state.weekAcc={top3:0};
       res='week';
     }
@@ -970,8 +976,14 @@ function rInbox(){
    <form class="qa" data-form="addInbox"><input type="text" name="text" placeholder="Capture a thought…" aria-label="Capture item" required id="inbox-text"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form>
    <div class="stack" style="gap:7px">${state.inbox.map(x=>`<div class="li"><span class="txt ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="Edit">${esc(x.text)}</span><button class="btn sm" data-act="planInbox" data-id="${x.id}">${ic('arrowR','sm')}Plan Today</button><button class="mini-x" data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></div>`).join('')||'<div class="empty">Inbox zero. Nice.</div>'}</div></section>`;
 }
+function wakeInfo(){const today=dkey(new Date()),set=state.woke.d===today,wake=toMin(set?state.woke.t:state.sleep.wake);let bed=toMin(state.sleep.bed);if(bed<=wake)bed+=1440;
+  const n=new Date(),now=Math.max(wake,n.getHours()*60+n.getMinutes()),end=Math.max(now,bed),todayD=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const clip=dayItems(todayD).filter(x=>!x.free&&x.end>now&&x.start<end).map(x=>({start:Math.max(x.start,now),end:Math.min(x.end,end)}));
+  const loose=state.todos.filter(t=>!t.done&&t.due===today&&!t.time).reduce((a,t)=>a+t.dur/60,0);
+  const planned=busyHours(clip)+loose,left=(end-now)/60,free=Math.max(0,left*(state.lowEnergy?0.7:1)-planned);
+  return {set,wake,bed,left,planned,free,win:(bed-wake)/60}}
 function rDial(){
-  const budget=state.lowEnergy?state.awake*0.7:state.awake,used=todayCommitted(),pct=clamp(used/budget*100,0,100),free=Math.max(0,budget-used);
+  const wi=wakeInfo(),free=wi.free,budget=wi.win,used=Math.max(0,budget-free),pct=clamp(used/Math.max(budget,.1)*100,0,100);
   const R=70,cx=90,cy=86,start=135,sweep=270;
   const arc=(a0,a1)=>{const p=a=>[cx+R*Math.cos(a*Math.PI/180),cy+R*Math.sin(a*Math.PI/180)];const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0},${y0} A${R},${R} 0 ${a1-a0>180?1:0} 1 ${x1},${y1}`};
   const col=pct>90?'#FB7185':pct>70?'#FBBF24':'#10B981';
@@ -980,8 +992,8 @@ function rDial(){
     <path d="${arc(start,start+sweep)}" fill="none" stroke="var(--chip)" stroke-width="13" stroke-linecap="round"/>
     ${pct>0?`<path d="${arc(start,start+sweep*Math.max(pct,1)/100)}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round"/>`:''}
     <text x="90" y="80" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor">${fmtH(free)}</text>
-    <text x="90" y="100" text-anchor="middle" font-size="11" fill="var(--mute)">free of ${fmtH(budget)}</text>
-    <text x="90" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)">${fmtH(used)} planned today</text></svg></button>
+    <text x="90" y="100" text-anchor="middle" font-size="11" fill="var(--mute)">free until ${fmt12(wi.bed%1440)}</text>
+    <text x="90" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)">${fmtH(wi.planned)} still planned</text></svg></button>
    ${state.lowEnergy?'<span class="badge b-lime">Low-Energy on</span>':''}</div>`;
 }
 function rWorkload(){
@@ -1016,8 +1028,11 @@ function rSide(){
   return `<aside class="side"><section class="glass card emerald">
    <div class="card-h"><h3>${ic('clock')}Time availability</h3></div>
    ${rDial()}
-   <div class="row between" style="font-size:13px;font-weight:600"><span>Hours awake today</span><div class="counter"><button data-act="awake" data-v="-1" aria-label="Half an hour less">−</button><b>${state.awake}h</b><button data-act="awake" data-v="1" aria-label="Half an hour more">+</button></div></div>
-   <div class="faint" style="font-size:12px;margin-top:-6px">Free time is your awake hours minus today's planner blocks and timed to-dos.${state.lowEnergy?' Low-Energy counts 70% of your hours.':''}</div>
+   ${(()=>{const wi=wakeInfo();return `<div class="wakegrid">
+     <label class="wk"><span>Woke up</span><input type="time" value="${toHM(wi.wake%1440)}" data-wake="1" aria-label="Time you woke up today"></label>
+     <label class="wk"><span>Bedtime</span><input type="time" value="${state.sleep.bed}" data-bind="sleep.bed" data-rerender="1" aria-label="Bedtime"></label>
+     ${wi.set?'':`<button class="btn sm pri" data-act="wakeNow" style="align-self:end">${ic('sun','sm')}I'm up now</button>`}</div>
+   <div class="faint" style="font-size:12px;margin-top:-6px">${wi.set?'':`Using your usual wake-up time until you set today's. `}Free time is the time left before bed minus what's still planned today.${state.lowEnergy?' Low-Energy counts 70% of it.':''}</div>`})()}
    <div class="qt">${q('lowEnergy','bolt','Low-Energy')}${q('alertMode','shield','Alert Check')}${q('sleep1030','moon','10:30 Sleep')}${q('brainDumpOpen','pen','Brain Dump')}</div>
    ${state.brainDumpOpen?`<textarea data-bind="brainDump" placeholder="Empty your head here…" aria-label="Brain dump" id="bd-side">${esc(state.brainDump)}</textarea>`:''}
    <hr class="sep">${rWorkload()}<div class="grow-gap"></div><hr class="sep">
@@ -1089,8 +1104,9 @@ function rCC(){
    <div class="row between wrap"><div><div class="big-num">${money(c.total-c.paid)}</div><div class="mute" style="font-size:12.5px">remaining of ${money(c.total)}</div></div>
     <div style="text-align:right"><div class="big-num" style="color:var(--emT);font-size:24px">${money(c.income)}</div><div class="mute" style="font-size:12.5px">extra income earned</div></div></div>
    <div class="meter" style="height:14px"><i style="width:${pct}%;background:linear-gradient(90deg,#10B981,#A3E635)"></i></div>
-   <div class="row wrap"><button class="btn" data-act="ccIncome">${ic('plus','sm')}+$100 Income</button><button class="btn lime" data-act="ccPay">${ic('dollar','sm')}Pay $100</button>
-   <label class="row" style="gap:6px;font-size:12.5px;margin-left:auto"><span class="mute">Balance</span><input type="number" min="0" step="100" value="${c.total}" data-bind="cc.total" data-rerender="1" data-hist="1" style="width:110px" id="cc-total"></label></div></section>`;
+   <div class="mute" style="font-size:12.5px">Paid ${money(c.paid)} of ${money(c.total)}</div>
+   <div class="row wrap"><button class="btn lime" data-act="ccPay">${ic('dollar','sm')}Log a payment</button><button class="btn" data-act="ccIncome">${ic('plus','sm')}Log extra income</button><button class="btn" data-act="ccEdit" style="margin-left:auto">${ic('edit','sm')}Edit numbers</button></div>
+   ${c.log.length?`<div class="stack" style="gap:4px"><div class="faint" style="font-size:12px;font-weight:700">Recent</div>${c.log.slice(-5).reverse().map(x=>`<div class="row between" style="font-size:13px;padding:5px 8px;border-radius:10px;background:var(--chip)"><span>${x.k==='pay'?'Payment':'Extra income'} <span class="faint">· ${esc(fmtDate(x.d))}</span></span><span class="row" style="gap:8px"><b style="color:${x.k==='pay'?'var(--limeT)':'var(--emT)'}">${money(x.amt)}</b><button class="mini-x" data-act="ccUndo" data-id="${x.id}" aria-label="Remove this entry" title="Remove (undoes it)">${ic('x','sm')}</button></span></div>`).join('')}</div>`:''}</section>`;
 }
 function rChain(){
   const n=state.chain.filter(Boolean).length;let streak=0;for(const x of state.chain){if(x)streak++;else break}
@@ -1530,7 +1546,7 @@ const A={
   removeTab(el,e){e.stopPropagation();const t=byId(state.tabs,el.dataset.id);if(!t)return;confirmBox(`Remove “${t.name}”?`,'This tab and everything in it will be deleted.','Remove',()=>{state.tabs=state.tabs.filter(x=>x.id!==t.id);delete state.notes[t.id];if(state.activeTab===t.id)state.activeTab=state.tabs[0]?.id||'overview';save();render();toast('Tab removed')});return 'skip'},
   theme(){state.theme=state.theme==='light'?'dark':'light'},
   addGoal(){openModal({title:'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:state.goalFilter!=='All'?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('slider'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false}],okText:'Add goal',
-    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...trackOf(v.track),target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[]});recordHistory();save();render();toast('Goal added')}});return 'skip'},
+    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...trackOf(v.track),target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});recordHistory();save();render();toast('Goal added')}});return 'skip'},
   toggle(el){const p=el.dataset.path;setPath(p,!getPath(p))},
   ovCustom(){ui.ovCustom=!ui.ovCustom},
   plannerFull(){if(ui.full){exitFull();return}ui.full=true;const el=document.documentElement;
@@ -1543,6 +1559,8 @@ const A={
   delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
+  wakeNow(){const n=new Date();state.woke={d:dkey(n),t:toHM(n.getHours()*60+n.getMinutes())};toast(`Good morning. Woke up at ${fmt12(toMin(state.woke.t))}`)},
+  goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length;pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
   goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
   awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
   qt(el){const k=el.dataset.v;state[k]=!state[k];
@@ -1564,8 +1582,11 @@ const A={
   addTalk(){openModal({title:'Add talk',fields:[{key:'title',label:'Title',value:'',required:true},{key:'date',label:'Date',type:'date',value:'2027-01-01',full:false},{key:'type',label:'Type',type:'select',value:'Public',options:[['Public','Public'],['Circuit','Circuit']],full:false},{key:'loc',label:'Location',value:''}],okText:'Add talk',
     onOk:v=>{if(!v.title.trim())return false;state.talks.push({id:uid(),title:v.title.trim(),date:v.date,loc:v.loc.trim(),type:v.type,delivered:false,prepared:false});save();render();toast('Talk added')}});return 'skip'},
   gym(el){const g=state.gym[+el.dataset.i];g.done=!g.done;pop='gym'+el.dataset.i},
-  ccIncome(){state.cc.income+=100;toast('+$100 extra income logged')},
-  ccPay(){if(state.cc.total<=0){toast('Set your card balance first',true);return}if(state.cc.paid>=state.cc.total){toast('Card is fully paid off!');return}state.cc.paid=Math.min(state.cc.total,state.cc.paid+100);toast(state.cc.paid>=state.cc.total?'Card paid off — well done!':`Paid $100 · ${money(state.cc.total-state.cc.paid)} left`)},
+  ccIncome(){openModal({title:'Log extra income',fields:[{key:'amt',label:'Amount ($)',type:'number',value:'100',min:0,step:'any',required:true}],okText:'Log income',onOk:v=>{const a=Math.round(Number(v.amt)*100)/100;if(!(a>0)){toast('Enter an amount',true);return false}state.cc.income+=a;state.cc.log.push({id:uid(),d:dkey(new Date()),amt:a,k:'inc'});save();render();toast(`${money(a)} extra income logged`)}});return 'skip'},
+  ccEdit(){const c=state.cc;openModal({title:'Edit card numbers',text:'Change these if a number is off. Your payment list stays as it is.',fields:[{key:'total',label:'Starting balance ($)',type:'number',value:String(c.total),min:0,step:'any',full:false},{key:'paid',label:'Paid so far ($)',type:'number',value:String(c.paid),min:0,step:'any',full:false},{key:'income',label:'Extra income so far ($)',type:'number',value:String(c.income),min:0,step:'any'}],okText:'Save',onOk:v=>{const t=Math.max(0,Number(v.total)||0);c.total=t;c.paid=clamp(Number(v.paid)||0,0,t);c.income=Math.max(0,Number(v.income)||0);recordHistory();save();render();toast('Card numbers updated')}});return 'skip'},
+  ccUndo(el){const c=state.cc,i=c.log.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=c.log[i];c.log.splice(i,1);if(x.k==='pay')c.paid=Math.max(0,c.paid-x.amt);else c.income=Math.max(0,c.income-x.amt);recordHistory();toast(`Removed ${x.k==='pay'?'payment':'income'} of ${money(x.amt)}`)},
+  ccPay(){const c=state.cc;if(c.total<=0){A.ccEdit();return 'skip'}if(c.paid>=c.total){toast('Card is fully paid off');return}
+    openModal({title:'Log a payment',text:`${money(c.total-c.paid)} left on the card.`,fields:[{key:'amt',label:'Amount paid ($)',type:'number',value:String(Math.min(100,c.total-c.paid)),min:0,step:'any',required:true}],okText:'Log payment',onOk:v=>{const a=Math.min(c.total-c.paid,Math.round(Number(v.amt)*100)/100);if(!(a>0)){toast('Enter an amount',true);return false}c.paid+=a;c.log.push({id:uid(),d:dkey(new Date()),amt:a,k:'pay'});recordHistory();save();render();toast(c.paid>=c.total?'Card paid off':`Paid ${money(a)} · ${money(c.total-c.paid)} left`)}});return 'skip'},
   chain(el){const i=+el.dataset.i;state.chain[i]=!state.chain[i];pop='ch'+i},
   addEvent(){eventModal(null);return 'skip'},
   weekNav(el){const v=+el.dataset.v;ui.weekOff=v===0?0:clamp((ui.weekOff||0)+v,-26,52);const ws=viewWeek();
@@ -1660,6 +1681,7 @@ function eventModal(e,pre){
       const every=v.rep==='weekly'||v.rep==='daily'||v.rep==='weekdays';const data={title:v.title.trim(),day:+v.day,color:v.color,start:s,end:en,rep:v.rep==='daily'||v.rep==='weekdays'?v.rep:'',date:every?'':dkey(addDays(ws,7*(+v.rep.slice(1))+(+v.day)))};
       const id=isNew?uid():e.id;if(isNew)state.events.push({id,...data});else Object.assign(byId(state.events,e.id),data);save();render();toast(`${isNew?'Block added':'Block updated'}${data.date?` · ${DAYS[data.day]} ${fmtDate(data.date)} only`:data.rep==='daily'?' · every day':data.rep==='weekdays'?' · every weekday':' · every '+DAYF[data.day]}`);warnConflicts('bp',id)}});
 }
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.wake&&/^\d\d:\d\d$/.test(t.value)){state.woke={d:dkey(new Date()),t:t.value};save();render()}});
 document.addEventListener('click',e=>{
   if(modalCfg)return;
   const col=e.target.closest&&e.target.closest('.cal-col');
