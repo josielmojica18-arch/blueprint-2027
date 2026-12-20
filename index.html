@@ -1035,7 +1035,7 @@ function rHeader(){
 }
 
 /* ================= OVERVIEW ================= */
-const ITEM_COLOR=x=>x.kind==='gc'?GC_COLOR:x.kind==='todo'?'#A3E635':COLORS[x.color]||COLORS.cyan;
+const ITEM_COLOR=x=>x.kind==='gc'?gcCol(x):x.kind==='todo'?'#A3E635':COLORS[x.color]||COLORS.cyan;
 const SRC_LABEL={bp:'Planner',gc:'Google',todo:'To-do'};
 function todayItems(){return dayItems(new Date()).sort((a,b)=>a.start-b.start||a.end-b.end)}
 function busyHours(list){const iv=list.filter(x=>!x.free).map(x=>[x.start,x.end]).sort((a,b)=>a[0]-b[0]);let tot=0,cs=-1,ce=-1;
@@ -1306,7 +1306,7 @@ function tTodos(){
 function weekStrip(){
   const wi=wakeInfo(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   const a=wi.wake,b=wi.bed,span=Math.max(60,b-a),pct=m=>clamp((m-a)/span*100,0,100);
-  const col=x=>x.kind==='gc'?GC_COLOR:x.kind==='todo'?'#22D3EE':(COLORS[x.color]||'#22D3EE');
+  const col=x=>x.kind==='gc'?gcCol(x):x.kind==='todo'?'#22D3EE':(COLORS[x.color]||'#22D3EE');
   const cols=[0,1,2,3,4,5,6].map(o=>{const d=addDays(t0,o),di=(d.getDay()+6)%7;
     /* conflicts: keep the longer block */
     const keep=[];dayItems(d).filter(x=>!x.free&&x.end>a&&x.start<b).sort((x,y)=>(y.end-y.start)-(x.end-x.start)).forEach(x=>{if(!keep.some(k=>x.start<k.end&&x.end>k.start))keep.push(x)});
@@ -1452,7 +1452,7 @@ function rHourly(){
     return `<div class="cal-col ${i===ti?'today':''}" data-day="${i}" style="height:${body}px">${gridLines}
      ${items.map(x=>{const top=(Math.max(x.start,CAL.S*60)-CAL.S*60)*CAL.H/60,h=Math.max(18,(Math.min(x.end,CAL.E*60)-Math.max(x.start,CAL.S*60))*CAL.H/60);if(x.end<=CAL.S*60||x.start>=CAL.E*60)return '';
        const pos=`top:${top}px;height:${h}px;left:calc(4px + (100% - 8px) * ${x.lane} / ${x.lanes});right:auto;width:calc((100% - 8px) / ${x.lanes} - ${x.lanes>1?2:0}px)`,isC=cf.has(x.kind+x.id),tag=isC?(x.lanes>1?'<em class="cf" title="Conflict">!</em>':'<em class="cf">Conflict</em>'):'',tm=`<small>${fmt12(x.start)} – ${fmt12(x.end)}</small>`;
-       if(x.kind==='gc')return `<div class="ev gc ${isC?'conflict':''} ${h<46?'short':''}" id="gc-${esc(x.id)}" data-act="gcalEvent" data-gid="${esc(x.id)}" role="button" tabindex="0" title="Google Calendar · tap for details" style="${pos};background:${GC_COLOR}24;border-color:${GC_COLOR}99;color:var(--ink)"><span class="gmark">${ic('calendar')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
+       if(x.kind==='gc')return `<div class="ev gc ${isC?'conflict':''} ${h<46?'short':''}" id="gc-${esc(x.id)}" data-act="gcalEvent" data-gid="${esc(x.id)}" role="button" tabindex="0" title="Google Calendar${x.cal?' · '+esc(x.cal):''} · tap for details" style="${pos};background:${gcCol(x)}2e;border-color:${gcCol(x)}aa;color:var(--ink)"><span class="gmark">${ic('calendar')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
        const c=COLORS[x.color];return `<div class="ev ${isC?'conflict':''} ${x.once?'once':''} ${h<46?'short':''}" id="ev-${x.id}" data-ev="${x.id}" style="${pos};background:${c}2e;border-color:${c}88;color:var(--ink)" tabindex="0" title="${x.once?'One-time block':'Repeats every week'}"><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`}).join('')}
      ${i===ti&&nm>=CAL.S*60&&nm<=CAL.E*60?`<div class="now-line" style="top:${(nm-CAL.S*60)*CAL.H/60}px"></div>`:''}</div>`}).join('');
   return `<section class="glass card" id="hourly-card"><div class="card-h"><h3>${ic('calendar')}Hourly weekly</h3><div class="row">${weekNavHTML(ws,off)}${gcalChip()}<span class="mute hide-sm" style="font-size:12.5px">Drag to move · tap to edit</span><button class="btn sm" data-act="plannerFull" title="${ui.full?'Exit full screen (Esc)':'Full screen planner'}">${ic(ui.full?'minimize':'maximize','sm')}<span class="hide-sm">${ui.full?'Exit':'Full screen'}</span></button><button class="btn sm pri" data-act="addEvent">${ic('plus','sm')}Block</button></div></div>
@@ -1460,7 +1460,7 @@ function rHourly(){
     <div class="hours" style="height:${body}px">${hrs.join('')}</div>${cols}</div></div>
    ${(()=>{const nx=dkey(addDays(ws,7)),nz=dkey(addDays(ws,13)),lbl=off===0?'Coming next week':'The week after',up=state.events.filter(e=>e.date&&e.date>=nx&&e.date<=nz).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
      return up.length?`<div class="faint" style="font-size:12.5px;margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="color:var(--mute)">${lbl}:</b>${up.map(e=>`<button class="badge link" data-act="editEvent" data-id="${e.id}" title="Edit">${esc(e.title)} · ${DAYS[e.day]} ${fmtDate(e.date)} ${fmt12(e.start)}</button>`).join('')}</div>`:''})()}
-   <div class="legend">${Object.entries(COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}${gcal.enabled&&gcal.fetched?`<span><i style="background:${GC_COLOR};outline:1px dashed ${GC_COLOR};outline-offset:1px"></i>Google Calendar</span>`:''}<span><i style="background:var(--red)"></i>Conflict</span><span>1× one-time</span><span class="faint">Changes update the Overview workload chart.</span></div></section>`;
+   <div class="legend">${Object.entries(COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}${gcal.enabled&&gcal.fetched?`<span><i style="background:transparent;border:1.5px dashed var(--mute)"></i>Google Calendar (dashed)</span>`:''}<span><i style="background:var(--red)"></i>Conflict</span><span>1× one-time</span><span class="faint">Changes update the Overview workload chart.</span></div></section>`;
 }
 function rMonthly(){
   return `<div class="month-grid">${MONF.map((m,i)=>{const v=monthVisits(i);const talks=state.talks.filter(t=>{const d=parseD(t.date);return d&&d.getFullYear()===2027&&d.getMonth()===i}).sort((a,b)=>a.date.localeCompare(b.date));
@@ -2171,7 +2171,7 @@ const gDirect={async callTool(server,tool,i){
     const CAPI='https://www.googleapis.com/calendar/v3';let cals=[],ct='';
     try{for(let n=0;n<5;n++){const q=new URLSearchParams({minAccessRole:'reader',maxResults:'250'});if(ct)q.set('pageToken',ct);const l=await (await gFetch(CAPI+'/users/me/calendarList?'+q)).json();cals=cals.concat(l.items||[]);ct=l.nextPageToken||'';if(!ct)break}}catch(e){cals=[]}
     cals=cals.filter(c=>c&&c.id&&!c.deleted&&!c.hidden&&(c.primary||c.selected!==false));if(!cals.some(c=>c.primary))cals.unshift({id:'primary',primary:true});cals.sort((a,b)=>(b.primary?1:0)-(a.primary?1:0));
-    const lists=await Promise.all(cals.map(async(c,k)=>{let items=[],pt='';try{for(let n=0;n<4;n++){const q=new URLSearchParams(u);if(pt)q.set('pageToken',pt);const j=await (await gFetch(CAPI+'/calendars/'+encodeURIComponent(c.id)+'/events?'+q)).json();items=items.concat(j.items||[]);pt=j.nextPageToken||'';if(!pt)break}}catch(e){if(c.primary)throw e}return items.map(e=>Object.assign(e,{_cal:c.summaryOverride||c.summary||'',_k:k}))}));
+    const lists=await Promise.all(cals.map(async(c,k)=>{let items=[],pt='';try{for(let n=0;n<4;n++){const q=new URLSearchParams(u);if(pt)q.set('pageToken',pt);const j=await (await gFetch(CAPI+'/calendars/'+encodeURIComponent(c.id)+'/events?'+q)).json();items=items.concat(j.items||[]);pt=j.nextPageToken||'';if(!pt)break}}catch(e){if(c.primary)throw e}return items.map(e=>Object.assign(e,{_cal:c.summaryOverride||c.summary||'',_k:k,_calColor:c.backgroundColor||''}))}));
     const seen=new Set(),ids=new Set(),out=[];
     lists.flat().forEach(e=>{if(!e||e.status==='cancelled')return;const st=e.start&&(e.start.dateTime||e.start.date)||'',key=(e.iCalUID||e.id)+'|'+(st?new Date(st).getTime():'');if(seen.has(key))return;seen.add(key);if(ids.has(e.id))e.id=e.id+'_'+e._k;ids.add(e.id);out.push(e)});
     out.sort((a,b)=>new Date(a.start&&(a.start.dateTime||a.start.date)||0)-new Date(b.start&&(b.start.dateTime||b.start.date)||0));
@@ -2318,7 +2318,7 @@ setInterval(()=>{if(STANDALONE&&gauth.ever&&!tokenOk()&&syncUI.code!=='needs_rea
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow('show');else if(sync.dirty){clearTimeout(pushTimer);syncNow('hide')}});
 
 /* ================= Google Calendar + conflicts ================= */
-const GCAL='Google Calendar',GKEY='blueprint2027.gcal',GC_COLOR='#60A5FA';
+const GCAL='Google Calendar',GKEY='blueprint2027.gcal',GC_COLOR='#60A5FA',GC_EVC={1:'#7986CB',2:'#33B679',3:'#8E24AA',4:'#E67C73',5:'#F6BF26',6:'#F4511E',7:'#039BE5',8:'#616161',9:'#3F51B5',10:'#0B8043',11:'#D50000'},hexOk=c=>/^#[0-9a-f]{6}$/i.test(String(c||'')),gcCol=x=>hexOk(x&&x.color)?x.color:GC_COLOR;
 let gcal={enabled:true,events:[],fetched:0,notify:false,alerted:{}};
 try{const g=JSON.parse(localStorage.getItem(GKEY)||'null');if(isObj(g))gcal={from:typeof g.from==='string'?g.from:'',to:typeof g.to==='string'?g.to:'',enabled:g.enabled!==false,events:Array.isArray(g.events)?g.events.filter(isObj):[],fetched:Number(g.fetched)||0,notify:!!g.notify,alerted:isObj(g.alerted)?g.alerted:{}}}catch(e){}
 const gcalUI={status:'idle',msg:''};
@@ -2331,7 +2331,7 @@ function gNorm(e){
   const s=isObj(e.start)?e.start:{},en=isObj(e.end)?e.end:{},allDay=!s.dateTime;
   const sd=s.dateTime?new Date(s.dateTime):parseD(s.date),ed=en.dateTime?new Date(en.dateTime):parseD(en.date);
   if(!sd||isNaN(sd)||!ed||isNaN(ed)||ed<=sd)return null;
-  return {id:String(e.id||uid()),title:String(e.summary||'(No title)'),s:sd.getTime(),e:ed.getTime(),allDay,free:e.transparency==='transparent',link:/^https:\/\//.test(String(e.htmlLink||''))?String(e.htmlLink):''};
+  return {id:String(e.id||uid()),title:String(e.summary||'(No title)'),s:sd.getTime(),e:ed.getTime(),allDay,free:e.transparency==='transparent',link:/^https:\/\//.test(String(e.htmlLink||''))?String(e.htmlLink):'',color:GC_EVC[e.colorId]||(hexOk(e._calColor)?e._calColor:hexOk(e.backgroundColor)?e.backgroundColor:''),cal:String(e._cal||'')};
 }
 function gErrMsg(e){const c=e&&e.code;if(STANDALONE&&(c==='forbidden'||(c==='needs_reauth'&&e.message)))return e.message||'Google refused calendar access.';if(c==='server_not_connected')return 'Google Calendar is not connected to Claude for this account. Connect it in Claude’s Settings → Connectors.';
   if(c==='not_granted'||c==='approval_required'||c==='needs_reauth')return 'Blueprint needs your OK to read Google Calendar. Tap Refresh and allow it when Claude asks.';
@@ -2357,7 +2357,7 @@ function dayItems(d){
   state.events.filter(e=>evOnDay(e,di)&&(!e.date||e.date===k)).forEach(e=>out.push({kind:'bp',id:e.id,title:e.title,start:e.start,end:e.end,color:e.color,once:!!e.date}));
   state.todos.filter(t=>!t.done&&t.due===k&&t.time).forEach(t=>{const s=toMin(t.time);out.push({kind:'todo',id:t.id,title:t.text,start:s,end:s+(Number(t.dur)||30)})});
   if(gcal.enabled){const d0=base.getTime(),d1=addDays(base,1).getTime();
-    gcal.events.forEach(g=>{if(g.allDay||g.e<=d0||g.s>=d1)return;out.push({kind:'gc',id:g.id,title:g.title,start:Math.round((Math.max(g.s,d0)-d0)/60000),end:Math.round((Math.min(g.e,d1)-d0)/60000),free:g.free,link:g.link})})}
+    gcal.events.forEach(g=>{if(g.allDay||g.e<=d0||g.s>=d1)return;out.push({kind:'gc',id:g.id,title:g.title,start:Math.round((Math.max(g.s,d0)-d0)/60000),end:Math.round((Math.min(g.e,d1)-d0)/60000),free:g.free,link:g.link,color:g.color,cal:g.cal})})}
   return out;
 }
 function lanes(items){
