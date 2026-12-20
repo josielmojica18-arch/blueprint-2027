@@ -449,7 +449,6 @@ html.light .wh-ed{background:#fff}.whe-r.sel{background:var(--chip)}.whe-r.hd{fo
 .ws-c>span{flex:none;height:15px;font-size:10px;font-weight:700;color:var(--faint);text-align:center;white-space:nowrap}
 .ws-c.today>span{color:var(--ink)}
 .ws-tr{position:relative;flex:1;border-radius:7px;background:var(--chip);overflow:hidden}
-.ws-c.today .ws-tr{box-shadow:inset 0 0 0 1.5px rgba(34,211,238,.55)}
 .ws-b{position:absolute;left:0;right:0;background:var(--c);border-radius:3px;opacity:.85}
 .ws-b.td{opacity:.55;background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 5px)}
 .ws-b.past{opacity:.3}
@@ -1179,7 +1178,7 @@ function rSide(){
    ${state.mentalOpen?`<div class="stack" style="gap:5px;font-size:13px">${ml.parts.map((p,i)=>`<button class="row between link" style="padding:4px 6px;width:100%" data-act="go" ${['data-tab="overview" data-target="todo-card"','data-tab="overview" data-target="inbox-card"','data-tab="goals" data-filter="Spiritual" data-target="talks-card"','data-tab="overview" data-open="brainDumpOpen" data-target="bd-side"'][i]}><span class="mute">${p[0]}</span><b>${p[1]} <span class="faint" style="font-weight:500">· ${Math.min(100,p[1]*p[2])}%</span></b></button>`).join('')}<div class="faint" style="font-size:12px">${ml.score>70?'Heavy: clear the inbox and finish one high-priority item.':ml.score>40?'Moderate: a quick brain dump will help.':'Light: you have room to think.'}</div></div>`:''}
   </section></aside>`;
 }
-const OV_NAMES=[['focus','Today and clock'],['kpis','Score chips'],['trend','Goals'],['side','Free today'],['todos','To-do'],['inbox','Clear your head'],['wheel','Wheel of life']];
+const OV_NAMES=[['focus','Today and clock'],['kpis','Score chips'],['trend','Goals'],['side','Free today'],['todos','To-do'],['inbox','Brain dump'],['wheel','Wheel of life']];
 /* ================= OVERVIEW: bento tiles ================= */
 function todayPct(){const ti=todayIdx(),today=dkey(new Date()),td=state.todos.filter(t=>t.due===today),tot=state.habits.length+td.length;
   if(!tot)return {pct:0,done:0,tot:0};
@@ -1229,8 +1228,8 @@ function tGoals(){
 }
 function tHead(){
   return `<section class="glass bt bt-head" id="inbox-card">
-   <div class="bt-h"><h3>${ic('pen')}Clear your head</h3><button class="btn sm pri" data-act="sortDump" title="Turn each line into its own item">Sort it${ic('arrowR','sm')}</button></div>
-   <textarea data-bind="brainDump" id="bd-ov" placeholder="One thought per line…" aria-label="Clear your head, one thought per line">${esc(state.brainDump)}</textarea>
+   <div class="bt-h"><h3>${ic('pen')}Brain dump</h3><button class="btn sm pri" data-act="sortDump" title="Turn each line into its own item">Sort${ic('arrowR','sm')}</button></div>
+   <textarea data-bind="brainDump" id="bd-ov" placeholder="One thought per line…" aria-label="Brain dump, one thought per line">${esc(state.brainDump)}</textarea>
    <div class="head-f"><div class="chips">${state.inbox.map(x=>`<span class="chip"><span class="ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="${esc(x.text)}">${esc(x.text)}</span><button data-act="planInbox" data-id="${x.id}" aria-label="Move to today's to-dos" title="Move to today's to-dos">${ic('arrowR','sm')}</button><button data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></span>`).join('')}</div>
 </div></section>`;
 }
@@ -1271,8 +1270,8 @@ function weekStrip(){
     /* conflicts: keep the longer block */
     const keep=[];dayItems(d).filter(x=>!x.free&&x.end>a&&x.start<b).sort((x,y)=>(y.end-y.start)-(x.end-x.start)).forEach(x=>{if(!keep.some(k=>x.start<k.end&&x.end>k.start))keep.push(x)});
     const busy=keep.reduce((s,x)=>s+Math.min(x.end,b)-Math.max(x.start,a),0);
-    const bl=keep.map(x=>{const t=pct(x.start),h=Math.max(1.5,pct(x.end)-t);return `<i class="ws-b ${x.kind==='todo'?'td':''} ${o===0&&x.end<=nm?'past':''}" style="top:${t}%;height:${h}%;--c:${col(x)}" title="${esc(x.title)} · ${fmt12(x.start)} – ${fmt12(x.end)}"></i>`}).join('');
-    const now=o===0&&nm>a&&nm<b?`<i class="ws-past" style="height:${pct(nm)}%"></i><i class="ws-now" style="top:${pct(nm)}%"></i>`:'';
+    const bl=keep.map(x=>{const t=pct(x.start),h=Math.max(1.5,pct(x.end)-t);return `<i class="ws-b ${x.kind==='todo'?'td':''}" style="top:${t}%;height:${h}%;--c:${col(x)}" title="${esc(x.title)} · ${fmt12(x.start)} – ${fmt12(x.end)}"></i>`}).join('');
+    const now=o===0&&nm>a&&nm<b?`<i class="ws-now" style="top:${pct(nm)}%"></i>`:'';
     return `<div class="ws-c ${o===0?'today':''}" title="${DAYF[di]}: ${fmtH(busy/60)} scheduled, ${fmtH((span-busy)/60)} open"><div class="ws-tr">${now}${bl}</div><span>${DAYS[di].slice(0,2)}</span></div>`}).join('');
   const ticks=[];for(let m=Math.ceil(a/180)*180;m<b;m+=180)ticks.push(`<i style="top:${pct(m)}%"><em>${fmt12(m%1440).replace(':00','').replace(' ','').toLowerCase()}</em></i>`);
   return `<button class="ws link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="Your next 7 days at a glance. Open the planner"><div class="ws-g">${ticks.join('')}</div><div class="ws-cols">${cols}</div></button>`;
