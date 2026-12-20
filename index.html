@@ -363,17 +363,25 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .ovfit .card-h .btn.sm{padding:0 9px;min-height:32px}.ovfit .card-h .pills .pill{padding:4px 9px}
 .ovfit .trend-card>.empty,.ovfit .trend-card>svg.chart{order:3}.ovfit .trend-card>hr{display:none}.ovfit .trend-card>.empty{font-size:12px;padding:10px}
 .ovfit #todo-card .txt-main{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ovfit #todo-card .meta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
-.ovfit .of-grid>.card:last-child>.row{gap:10px!important;font-size:12px!important}.ovfit .of-grid>.card:last-child .big-num{font-size:22px!important}
-.ovfit .of-col>#todo-card{flex:1.5 1 0}.ovfit .of-col>#inbox-card{flex:1 1 0;min-height:140px}
+.ovfit #wheel-card>.row{gap:10px!important;font-size:12px!important}.ovfit #wheel-card .big-num{font-size:22px!important}
+.of-top>#inbox-card{contain:size;min-height:150px;overflow:auto;overscroll-behavior:contain;padding:12px 14px;gap:8px;scrollbar-width:thin}
+.of-top>#inbox-card .qa input{min-width:0}.of-top>#inbox-card .card-h h3{font-size:14px}
+.ovfit #wheel-card svg.chart{flex:1;min-height:0;width:100%;height:auto;max-height:330px}.ovfit #wheel-card{display:flex;flex-direction:column}
+.ovfit .kpi{gap:9px}.ovfit .kpi>svg{width:38px;height:38px}.ovfit .kpi>div>span{font-size:12px;margin-left:0;display:block}.ovfit .kpi>div>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-top>.focus{padding:12px 14px}.of-top>.focus .clock{font-size:25px}.of-top>.focus .focus-time{flex-wrap:wrap;row-gap:0;column-gap:8px}.of-top>.focus .focus-time .date{font-size:12px}
+.of-top>.focus .focus-k{font-size:10px!important;letter-spacing:.1em}.of-top>.focus .focus-t{font-size:17px}.of-top>.focus .row button[data-act=ovCustom]{display:none}
+.ovfit .trend-card .pills .pill{padding:3px 8px;font-size:12px}
+.of-top>.focus .focus-k{display:none}.of-top>.focus .focus-head{margin-top:4px}.ovfit #wheel-card .legend{display:none}
+.of-top>#inbox-card .qa .btn{font-size:0;gap:0;padding:0 12px}.of-top>#inbox-card .qa .btn .ico{margin:0}
 .ovfit #todo-card .meta>*{flex:none}.ovfit .trend-card .pills{flex:none}
-.ovfit .of-grid>.card:last-child .card-h .btn.sm{font-size:0;gap:0;padding:0 8px}
-.ovfit .of-grid>.card:last-child>.row{flex-wrap:wrap!important;row-gap:2px}
-.ovfit .of-grid>.card:last-child svg.chart{max-height:none}
+.ovfit #wheel-card .card-h .btn.sm{font-size:0;gap:0;padding:0 8px}
+.ovfit #wheel-card>.row{flex-wrap:wrap!important;row-gap:2px}
+.ovfit #wheel-card svg.chart{max-height:none}
 .ovfit .conf-row{padding:3px 4px 3px 10px}.ovfit .conf-row .btn{min-height:28px;padding:0 10px}.ovfit .conf-card .card-h h3{font-size:14px}.ovfit .conf-main .ct{font-size:13.5px}
 .ovfit #inbox-card .li .btn.sm{font-size:0;gap:0;padding:0 8px}.ovfit #inbox-card .li .btn.sm .ico{margin:0}
 .ovfit .side svg[aria-label="Time availability dial"]{width:132px}.ovfit .side .card-h+.stack+.faint{display:none}
 .ovfit .side svg[aria-label^="Weekly workload"]{max-height:118px}.ovfit .side .legend{display:none}.ovfit .side .qt button{white-space:nowrap;font-size:10px}
-.ovfit .of-grid>.card:last-child .card-h h3 .ico{display:none}.ovfit #inbox-card .card-h .badge{display:none}
+.ovfit #wheel-card .card-h h3 .ico{display:none}.ovfit #inbox-card .card-h .badge{display:none}
 .ovfit .trend-card>.row:not(.between){display:none}
 .ovfit #todo-card .li{padding:6px 10px;gap:9px}.ovfit #todo-card .txt{min-width:0}
 .ovfit #todo-card .meta{margin-top:1px;gap:6px;font-size:11.5px}.ovfit #todo-card .meta>.row:nth-child(n+3){display:none}.ovfit #todo-card .meta .badge{font-size:10px;padding:1px 6px}
@@ -990,11 +998,11 @@ function rWheel(){
   const snapPoly=snap&&snap.cur.length===n?snap.cur.map((v,i)=>pt(i,v).join(',')).join(' '):'';
   const avgC=(w.reduce((a,x)=>a+x.cur,0)/n).toFixed(1),avgT=(w.reduce((a,x)=>a+x.tgt,0)/n).toFixed(1);
   const gap=w.map(x=>({n:x.name,g:x.tgt-x.cur})).sort((a,b)=>b.g-a.g)[0];
-  return `<section class="glass card">
+  return `<section class="glass card" id="wheel-card">
    <div class="card-h"><h3>${ic('target')}Wheel of life</h3>
     <div class="row"><button class="btn sm" data-act="wheelSnap">${ic('camera','sm')}Snapshot</button><button class="btn sm ${state.wheelEdit?'on':''}" data-act="toggle" data-path="wheelEdit">${ic('sliders','sm')}${state.wheelEdit?'Done':'Edit'}</button></div></div>
    <div class="row" style="gap:18px;font-size:13px"><div><b class="big-num" style="color:var(--cyanT);font-size:26px">${avgC}</b> <span class="mute">current avg</span></div><div><b style="font-size:18px">${avgT}</b> <span class="mute">target</span></div>${gap?`<div class="mute">Biggest gap: <b style="color:var(--ink)">${esc(gap.n)}</b> (${gap.g>0?'+':''}${gap.g})</div>`:''}</div>
-   <svg class="chart" viewBox="-34 0 368 256" width="100%" role="img" aria-label="Wheel of life radar">
+   <svg class="chart" viewBox="${state.activeTab==='overview'&&isFit()?'-24 10 348 240':'-34 0 368 256'}" width="100%" role="img" aria-label="Wheel of life radar">
     ${[2,4,6,8,10].map(l=>`<polygon points="${w.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" class="grid"/>`).join('')}
     ${w.map((_,i)=>{const p=pt(i,10);return `<line class="grid" x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}"/>`}).join('')}
     ${snapPoly?`<polygon points="${snapPoly}" fill="none" stroke="var(--faint)" stroke-dasharray="3 3" stroke-width="1.2"/>`:''}
@@ -1101,10 +1109,10 @@ function rOverview(){
   const drawer=ui.ovCustom?`<div class="glass drawer ov-drawer"><b>Show on Overview:</b>${OV_NAMES.map(([k,n])=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="ovw.${k}" aria-pressed="${!!w[k]}">${n}</button>`).join('')}<span class="faint" style="font-size:12px">Schedule conflicts show automatically and disappear once cleared.</span><button class="btn sm pri" data-act="ovCustom" style="margin-left:auto">Done</button></div>`:'';
   const opener=!w.focus&&!ui.ovCustom?`<div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button class="ilink" data-act="ovCustom">${ic('sliders','sm')}Customize overview</button></div>`:'';
   const main=`<div class="mainstack">${drawer}${opener}${w.focus?rFocus():''}${rConflicts()}${w.kpis?rKpis():''}${grid?`<div class="grid2 mason">${grid}</div>`:''}${!grid&&!w.focus&&!w.kpis?'<div class="empty">Everything is hidden. Use Customize overview to bring cards back.</div>':''}</div>`;
-  if(w.side&&isFit()){const col=[w.todos?rTodos():'',w.inbox?rInbox():''].filter(Boolean);
-    const cols=[w.trend?[rTrend(),1.2]:'',col.length?[`<div class="of-col">${col.join('')}</div>`,1.05]:'',w.wheel?[rWheel(),.85]:''].filter(Boolean);
-    const top=[w.focus?rFocus():'',w.kpis?rKpis():''].filter(Boolean);
-    return `<div class="ovfit"><div class="of-main">${drawer}${opener}${top.length?`<div class="of-top ${top.length===1?'one':''}">${top.join('')}</div>`:''}${rConflicts()}${cols.length?`<div class="of-grid" style="grid-template-columns:${cols.map(c=>`minmax(0,${c[1]}fr)`).join(' ')}">${cols.map(c=>c[0]).join('')}</div>`:''}</div>${rSide()}</div>`}
+  if(w.side&&isFit()){
+    const cols=[w.trend?[rTrend(),1.1,272]:'',w.wheel?[rWheel(),1.1,0]:'',w.todos?[rTodos(),.95,0]:''].filter(Boolean);
+    const top=[w.focus?[rFocus(),.9]:'',w.inbox?[rInbox(),1]:'',w.kpis?[rKpis(),1.5]:''].filter(Boolean);
+    return `<div class="ovfit"><div class="of-main">${drawer}${opener}${top.length?`<div class="of-top" style="grid-template-columns:${top.map(c=>`minmax(0,${c[1]}fr)`).join(' ')}">${top.map(c=>c[0]).join('')}</div>`:''}${rConflicts()}${cols.length?`<div class="of-grid" style="grid-template-columns:${cols.map(c=>`minmax(${c[2]}px,${c[1]}fr)`).join(' ')}">${cols.map(c=>c[0]).join('')}</div>`:''}</div>${rSide()}</div>`}
   return w.side?`<div class="two-col">${main}${rSide()}</div>`:main;
 }
 /* iPad landscape and laptops: Overview fits one screen, long lists scroll inside their card */
