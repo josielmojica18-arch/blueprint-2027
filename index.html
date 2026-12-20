@@ -2167,8 +2167,15 @@ const gDirect={async callTool(server,tool,i){
     if(tool==='download_file_content'||tool==='read_file_content'){const t=await (await gFetch(DAPI+'/'+encodeURIComponent(i.fileId)+'?alt=media')).text();return {content:[{type:'text',text:t}]}}
     if(tool==='trash_file'){await gFetch(DAPI+'/'+encodeURIComponent(i.fileId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});return {payload:{}}}
   }
-  if(server===GCAL&&tool==='list_events'){const u=new URLSearchParams({timeMin:new Date(i.startTime).toISOString(),timeMax:new Date(i.endTime).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:String(Math.min(250,i.pageSize||250))});if(i.pageToken)u.set('pageToken',i.pageToken);
-    const j=await (await gFetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?'+u)).json();return {payload:{events:j.items||[],nextPageToken:j.nextPageToken||''}}}
+  if(server===GCAL&&tool==='list_events'){const u=new URLSearchParams({timeMin:new Date(i.startTime).toISOString(),timeMax:new Date(i.endTime).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:String(Math.min(250,i.pageSize||250))});
+    const CAPI='https://www.googleapis.com/calendar/v3';let cals=[],ct='';
+    try{for(let n=0;n<5;n++){const q=new URLSearchParams({minAccessRole:'reader',maxResults:'250'});if(ct)q.set('pageToken',ct);const l=await (await gFetch(CAPI+'/users/me/calendarList?'+q)).json();cals=cals.concat(l.items||[]);ct=l.nextPageToken||'';if(!ct)break}}catch(e){cals=[]}
+    cals=cals.filter(c=>c&&c.id&&!c.deleted&&!c.hidden&&(c.primary||c.selected!==false));if(!cals.some(c=>c.primary))cals.unshift({id:'primary',primary:true});cals.sort((a,b)=>(b.primary?1:0)-(a.primary?1:0));
+    const lists=await Promise.all(cals.map(async(c,k)=>{let items=[],pt='';try{for(let n=0;n<4;n++){const q=new URLSearchParams(u);if(pt)q.set('pageToken',pt);const j=await (await gFetch(CAPI+'/calendars/'+encodeURIComponent(c.id)+'/events?'+q)).json();items=items.concat(j.items||[]);pt=j.nextPageToken||'';if(!pt)break}}catch(e){if(c.primary)throw e}return items.map(e=>Object.assign(e,{_cal:c.summaryOverride||c.summary||'',_k:k}))}));
+    const seen=new Set(),ids=new Set(),out=[];
+    lists.flat().forEach(e=>{if(!e||e.status==='cancelled')return;const st=e.start&&(e.start.dateTime||e.start.date)||'',key=(e.iCalUID||e.id)+'|'+(st?new Date(st).getTime():'');if(seen.has(key))return;seen.add(key);if(ids.has(e.id))e.id=e.id+'_'+e._k;ids.add(e.id);out.push(e)});
+    out.sort((a,b)=>new Date(a.start&&(a.start.dateTime||a.start.date)||0)-new Date(b.start&&(b.start.dateTime||b.start.date)||0));
+    return {payload:{events:out,nextPageToken:''}}}
   throw {code:'not_in_manifest'};
 }};
 function openGoogleSetup(){
