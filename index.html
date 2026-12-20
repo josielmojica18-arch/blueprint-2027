@@ -427,6 +427,13 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 html.light .wh-row input::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px rgba(20,50,60,.15)}
 html.light .wh-row input::-webkit-slider-thumb{box-shadow:0 3px 8px rgba(20,50,60,.28),0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),inset 0 -2px 4px rgba(0,0,0,.12),inset 0 1px 1px #fff}.wh-row b{text-align:right;font-size:12.5px}
 .wh-tip{font-size:11.5px;margin-top:4px}
+.wh-bloom .wh-base{fill:rgba(255,255,255,.03);stroke:none}
+.wh-bloom .wh-rim{stroke:rgba(255,255,255,.42);stroke-width:1.4;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.wh-bloom .wh-v{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:700;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.28);stroke-width:2.5px}
+.wh-bloom .wh-n{font-size:6.5px;font-weight:800;letter-spacing:.12em;fill:rgba(255,255,255,.88);paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px}
+html.light .wh-bloom .wh-base{fill:rgba(10,30,40,.04)}html.light .wh-bloom .wh-v{fill:#0B1F26;stroke:rgba(255,255,255,.7)}html.light .wh-bloom .wh-n{fill:rgba(11,31,38,.8);stroke:rgba(255,255,255,.6)}html.light .wh-bloom .wh-rim{stroke:rgba(255,255,255,.95);filter:drop-shadow(0 6px 14px rgba(20,50,60,.18))}
+.wh-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.wh-row{grid-template-columns:64px minmax(0,1fr) 18px}
 /* to-do */
 .td-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
 .ovb:not(.fit) .td-list{max-height:440px}
@@ -1218,6 +1225,24 @@ function tHead(){
    <div class="head-f"><div class="chips">${state.inbox.map(x=>`<span class="chip"><span class="ed" data-act="edit" data-kind="inbox" data-id="${x.id}" role="button" tabindex="0" title="${esc(x.text)}">${esc(x.text)}</span><button data-act="planInbox" data-id="${x.id}" aria-label="Move to today's to-dos" title="Move to today's to-dos">${ic('arrowR','sm')}</button><button data-act="delInbox" data-id="${x.id}" aria-label="Delete">${ic('x','sm')}</button></span>`).join('')}</div>
 </div></section>`;
 }
+const WHC=['#22D3EE','#A3E635','#FBBF24','#C084FC','#FB923C','#34D399','#60A5FA','#F472B6'];
+function wheelBloom(w){
+  const n=w.length,c=110,R=92,sl=360/n,rad=a=>(a-90)*Math.PI/180,P=(a,r)=>[c+Math.cos(rad(a))*r,c+Math.sin(rad(a))*r].map(v=>v.toFixed(2)).join(',');
+  const wedge=(i,r)=>{const a0=i*sl-sl/2,a1=a0+sl;return `M${c},${c} L${P(a0,r)} A${r},${r} 0 0 1 ${P(a1,r)} Z`};
+  const rr=v=>Math.max(6,R*Math.sqrt(clamp(v,0,10)/10));
+  return `<svg class="chart wh-r wh-bloom" viewBox="0 0 220 220" role="img" aria-label="Wheel of life: ${w.map(x=>esc(x.name)+' '+x.cur).join(', ')}">
+   <defs><filter id="whBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+    <radialGradient id="whGlass" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".10"/></radialGradient>
+    <radialGradient id="whCore"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="whClip"><circle cx="${c}" cy="${c}" r="${R+2}"/></clipPath></defs>
+   <circle cx="${c}" cy="${c}" r="${R+2}" class="wh-base"/>
+   <g clip-path="url(#whClip)"><g filter="url(#whBlur)">${w.map((x,i)=>`<path d="${wedge(i,rr(x.cur))}" fill="${WHC[i%WHC.length]}" opacity=".85"/>`).join('')}</g>
+    ${w.map((x,i)=>`<path d="${wedge(i,rr(x.tgt))}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1" stroke-dasharray="2 3"><title>${esc(x.name)} target ${x.tgt}</title></path>`).join('')}
+    ${w.map((_,i)=>{const a=i*sl-sl/2;return `<line x1="${c}" y1="${c}" x2="${P(a,R+2).split(',')[0]}" y2="${P(a,R+2).split(',')[1]}" stroke="#fff" stroke-opacity=".10" stroke-width="1"/>`}).join('')}<circle cx="${c}" cy="${c}" r="${R*.45}" fill="url(#whCore)"/></g>
+   <circle cx="${c}" cy="${c}" r="${R+2}" fill="url(#whGlass)" class="wh-rim"/>
+   <path d="M${P(-62,R-6)} A${R-6},${R-6} 0 0 1 ${P(-8,R-6)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>
+   ${w.map((x,i)=>{const [lx,ly]=P(i*sl,R*.66).split(',');return `<g class="wh-lbl"><text x="${lx}" y="${+ly-1}" text-anchor="middle" class="wh-v">${x.cur}</text><text x="${lx}" y="${+ly+9}" text-anchor="middle" class="wh-n">${esc(x.name).toUpperCase()}</text><title>${esc(x.name)}: ${x.cur} of 10, target ${x.tgt}</title></g>`}).join('')}
+  </svg>`;
+}
 function tWheel(){
   const w=state.wheel,n=w.length,cx=110,cy=104,R=70,ed=state.wheelEdit,key=ed?'tgt':'cur';
   const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v/10,cy+Math.sin(a)*R*v/10]};
@@ -1225,15 +1250,8 @@ function tWheel(){
   const avgC=(w.reduce((a,x)=>a+x.cur,0)/n).toFixed(1),low=[...w].sort((a,b)=>a.cur-b.cur)[0];
   return `<section class="glass bt bt-wheel" id="wheel-card">
    <div class="bt-h"><h3>${ic('target')}Wheel of life <b class="bt-num" style="margin-left:4px">${avgC}</b></h3><span class="row" style="gap:6px"><button class="btn sm" data-act="wheelSnap" title="Save a snapshot" aria-label="Save a snapshot">${ic('camera','sm')}</button><button class="btn sm ${ed?'on':''}" data-act="toggle" data-path="wheelEdit">${ed?'Done':'Targets'}</button></span></div>
-   <div class="wh-b"><svg class="chart wh-r" viewBox="0 0 220 208" role="img" aria-label="Wheel of life radar">
-     ${[2,4,6,8,10].map(l=>`<polygon points="${w.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" class="grid"/>`).join('')}
-     ${w.map((_,i)=>{const p=pt(i,10);return `<line class="grid" x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}"/>`}).join('')}
-     <polygon points="${poly('tgt')}" fill="rgba(192,132,252,.10)" stroke="#C084FC" stroke-width="1.4" stroke-dasharray="4 3"/>
-     <polygon points="${poly('cur')}" fill="rgba(34,211,238,.26)" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/>
-     ${w.map((x,i)=>{const p=pt(i,x.cur);return `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="var(--bg)" stroke="#22D3EE" stroke-width="2"><title>${esc(x.name)}: ${x.cur} / ${x.tgt}</title></circle>`}).join('')}
-     ${w.map((x,i)=>{const p=pt(i,12.6);return `<text x="${p[0]}" y="${p[1]+3}" text-anchor="${Math.abs(p[0]-cx)<8?'middle':p[0]>cx?'start':'end'}" style="font-size:9.5px;font-weight:700">${esc(x.name)}</text>`}).join('')}
-    </svg>
-    <div class="wh-s">${w.map((x,i)=>`<label class="wh-row"><span>${esc(x.name)}</span><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" style="--v:${x[key]*10}%;--c:${ed?'#C084FC':'#22D3EE'}" aria-label="${esc(x.name)} ${ed?'target':'now'}"><b id="wv${i}" style="color:${ed?'var(--purple)':'var(--cyanT)'}">${x[key]}</b></label>`).join('')}
+   <div class="wh-b">${wheelBloom(w)}
+    <div class="wh-s">${w.map((x,i)=>`<label class="wh-row"><span><i class="wh-dot" style="background:${WHC[i%WHC.length]}"></i>${esc(x.name)}</span><input type="range" min="0" max="10" value="${x[key]}" data-bind="wheel.${i}.${key}" data-live="wv${i}" data-rerender="1" style="--v:${x[key]*10}%;--c:${ed?'#C084FC':WHC[i%WHC.length]}" aria-label="${esc(x.name)} ${ed?'target':'now'}"><b id="wv${i}" style="color:${ed?'var(--purple)':'var(--ink)'}">${x[key]}</b></label>`).join('')}
      <div class="faint wh-tip">${ed?'Setting targets. Tap Done when finished.':`Lowest now: <b style="color:var(--ink)">${esc(low.name)}</b>. Start there.`}</div></div></div></section>`;
 }
 function tTodos(){
