@@ -612,6 +612,9 @@ svg text.link{cursor:pointer}svg text.link:hover{fill:var(--cyanT)}
 .vfreq select{width:auto;min-height:30px;padding:3px 26px 3px 10px;font-size:12.5px;font-weight:700;border-radius:99px}
 .hm-list{display:flex;flex-direction:column;gap:12px}.hm-h{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}.hm-h i{width:9px;height:9px;border-radius:3px;flex:none}.hm-h .mute{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
 svg.hm{display:block}svg.hm .e{fill:rgba(148,163,184,.13)}html.light svg.hm .e{fill:rgba(15,40,60,.08)}svg.hm-mon text{font-size:8px;fill:var(--mute);font-weight:600}
+.debt{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--chip)}
+.debt-n{gap:7px;font-size:14px;color:var(--text);background:none;border:0;padding:0;cursor:pointer;min-width:0}.debt-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.debt-n .ic:last-child{opacity:.45}
+.debt-p{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--limeT)}.debt-p small{font-size:12px;font-weight:600;color:var(--mute)}
 .hist-row{display:grid;grid-template-columns:120px minmax(60px,1fr) auto;gap:12px;align-items:center;font-size:13px;padding:9px 12px;border-radius:12px;background:var(--chip)}
 @media(max-width:560px){.hist-row{grid-template-columns:1fr 80px}.hist-row>span{grid-column:1/-1}}
 .spark{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}
@@ -710,6 +713,8 @@ const I={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  scale:'<path d="M12 3v18M5 21h14M5 7h14"/><path d="m5 7-3 7h6L5 7Zm14 0-3 7h6l-3-7Z"/>',
+ car:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/><path d="M5 11h14"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
  dollar:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
  inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6l2-8Z"/>',
  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
@@ -847,7 +852,7 @@ function normalize(raw){
   s.tabs.forEach(t=>{if(t.kind!=='builtin'){t.kind=t.kind==='checklist'?'checklist':'note';if(!isObj(s.notes[t.id]))s.notes[t.id]={text:'',items:[]};if(!Array.isArray(s.notes[t.id].items))s.notes[t.id].items=[];if(typeof s.notes[t.id].text!=='string')s.notes[t.id].text='';}});
   if(!s.tabs.some(t=>t.id===s.activeTab)) s.activeTab=s.tabs[0]?.id||'overview';
   const fixArr=(arr,fn)=>Array.isArray(arr)?arr.filter(isObj).map(fn):[];
-  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'?'cc':'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
+  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'||/^debt:/.test(g.src||'')?g.src:'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
   if(!s.migSteps){s.goals.forEach(g=>{if(g.type==='slider'&&/leadership course/i.test(g.name)&&!g.steps.length){const k=Math.round(g.progress/100*8);g.type='steps';g.steps=Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<k}))}});s.migSteps=true}
   s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length;if(g.type==='steps'&&!g.steps.length)g.type='slider'});
   s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done}));
@@ -879,6 +884,8 @@ function normalize(raw){
   s.rotations=fixArr(s.rotations,r=>({id:r.id||uid(),name:String(r.name||'Rotation'),items:fixArr(r.items,x=>({id:x.id||uid(),text:String(x.text||''),date:typeof x.date==='string'?x.date:'',done:!!x.done}))}));
   if(!s.autoLinked){s.goals.forEach(g=>{if(g.type!=='slider')return;if(/shepherd/i.test(g.name)){g.type='auto';g.src='visits'}else if(/credit card/i.test(g.name)){g.type='auto';g.src='cc'}});s.autoLinked=true}
   s.cc.total=Math.max(0,Number(s.cc.total)||0);s.cc.log=(Array.isArray(s.cc.log)?s.cc.log:[]).filter(isObj).map(x=>({id:x.id||uid(),d:String(x.d||''),amt:Math.abs(Number(x.amt)||0),k:x.k==='inc'?'inc':'pay'})).slice(-40);s.cc.paid=clamp(Number(s.cc.paid)||0,0,s.cc.total);s.cc.income=Number(s.cc.income)||0;
+  if(!(isObj(raw)&&Array.isArray(raw.debts))){s.debts=[{id:'cc',name:'Credit card',kind:'card',total:s.cc.total,paid:s.cc.paid,mo:0,log:s.cc.log.filter(x=>x.k==='pay')}];s.cc.log=s.cc.log.filter(x=>x.k==='inc')}
+  s.debts=s.debts.filter(isObj).slice(0,12).map(d=>{const t=Math.max(0,Number(d.total)||0);return {id:String(d.id||uid()),name:String(d.name||'Debt').slice(0,40),kind:['card','car'].includes(d.kind)?d.kind:'other',total:t,paid:clamp(Number(d.paid)||0,0,t),mo:Math.max(0,Number(d.mo)||0),log:(Array.isArray(d.log)?d.log:[]).filter(isObj).map(x=>({id:x.id||uid(),d:String(x.d||''),amt:Math.abs(Number(x.amt)||0)})).slice(-40)}});
   return s;
 }
 function loadState(){
@@ -923,11 +930,13 @@ function famFresh(f){
   return {pct,text:`Last visit ${fmtDate(dkey(last))} · V${nr+1} ${when}`,col:pct>50?'#A3E635':pct>20?'#FBBF24':'#FB7185'};
 }
 function autoInfo(g){
-  if(g.src==='cc'){const c=state.cc;return {pct:c.total>0?clamp(Math.round(c.paid/c.total*100),0,100):0,label:c.total>0?`${money(c.paid)} of ${money(c.total)}`:'set your balance',src:'credit card payoff',go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'}}
+  if(g.src==='cc'||/^debt:/.test(g.src)){const c=debtOf(g.src);if(!c)return {pct:0,label:'debt removed',src:'debt payoff',go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'};return {pct:debtPct(c),label:c.total>0?`${money(c.paid)} of ${money(c.total)}`:'set the starting amount',src:`${c.name.toLowerCase()} payoff`,go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'}}
   const rs=roundStats();return {pct:rs.pct,label:`${rs.d}/${rs.n} this round`,src:`shepherding visits, round ${rs.r+1} (${rs.label})`,go:'data-tab="goals" data-filter="Spiritual" data-target="shep-card"'};
 }
 const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):isSteps(g)?stepsPct(g):g.progress;
-const trackOf=v=>v==='visits'||v==='cc'?{type:'auto',src:v}:{type:v==='count'?'count':v==='steps'?'steps':'slider'};
+const debtOf=src=>state.debts.find(d=>src==='cc'?d.id==='cc':'debt:'+d.id===src);
+const debtPct=c=>c.total>0?clamp(Math.round(c.paid/c.total*100),0,100):0;
+const trackOf=v=>v==='visits'||v==='cc'||/^debt:/.test(v)?{type:'auto',src:v}:{type:v==='count'?'count':v==='steps'?'steps':'slider'};
 const parseSteps=(txt,old=[])=>String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,40).map(t=>{const o=old.find(x=>x.t===t);return {t:t.slice(0,120),done:o?o.done:false}});
 function goalSteps(g,compact){const n=g.steps.length,d=g.steps.filter(x=>x.done).length,next=g.steps.find(x=>!x.done);
   const seg=`<div class="steps ${compact?'sm':''}" role="group" aria-label="${esc(g.name)}: ${d} of ${n} steps done">${g.steps.map((x,i)=>`<button class="stp ${x.done?'on':''} ${x===next?'nx':''}" data-act="goalStep" data-id="${g.id}" data-i="${i}" aria-pressed="${x.done}" title="${esc(x.t)}${x.done?' · done':''}" aria-label="${esc(x.t)}${x.done?': done':''}"></button>`).join('')}</div>`;
@@ -1457,15 +1466,17 @@ function rSleepGym(){
    <div class="row between"><b style="font-size:13.5px">Weekly gym</b><span class="row" style="gap:8px"><span class="mute" style="font-size:12.5px">${done}/7 sessions</span><button class="btn sm" data-act="editGym">${ic('edit','sm')}Edit routine</button></span></div>
    <div class="gym">${state.gym.map((g,i)=>`<button data-act="gym" data-i="${i}" aria-pressed="${g.done}"><span class="ck ${g.done?'on':''} lime${P('gym'+i)}">${CK}</span>${g.d}<span class="faint" style="font-weight:600;font-size:10px">${esc(g.l)}</span></button>`).join('')}</div></section>`;
 }
+function debtEta(c){const left=c.total-c.paid;if(left<=0)return 'Paid off';if(!(c.mo>0))return 'Add a monthly payment to see the payoff date';const n=Math.ceil(left/c.mo),d=new Date();d.setMonth(d.getMonth()+n);return `${n} payment${n===1?'':'s'} left · paid off ~${MON[d.getMonth()]} ${d.getFullYear()}`}
 function rCC(){
-  const c=state.cc,pct=c.total>0?clamp(c.paid/c.total*100,0,100):0;
-  return `<section class="glass card" id="cc-card"><div class="card-h"><h3>${ic('dollar')}CC payoff &amp; extra income</h3><span class="badge b-lime">${Math.round(pct)}% paid</span></div>
-   <div class="row between wrap"><div><div class="big-num">${money(c.total-c.paid)}</div><div class="mute" style="font-size:12.5px">remaining of ${money(c.total)}</div></div>
-    <div style="text-align:right"><div class="big-num" style="color:var(--emT);font-size:24px">${money(c.income)}</div><div class="mute" style="font-size:12.5px">extra income earned</div></div></div>
-   <div class="meter" style="height:14px"><i style="width:${pct}%;background:linear-gradient(90deg,#10B981,#A3E635)"></i></div>
-   <div class="mute" style="font-size:12.5px">Paid ${money(c.paid)} of ${money(c.total)}</div>
-   <div class="row wrap"><button class="btn lime" data-act="ccPay">${ic('dollar','sm')}Log a payment</button><button class="btn" data-act="ccIncome">${ic('plus','sm')}Log extra income</button><button class="btn" data-act="ccEdit" style="margin-left:auto">${ic('edit','sm')}Edit numbers</button></div>
-   ${c.log.length?`<div class="stack" style="gap:4px"><div class="faint" style="font-size:12px;font-weight:700">Recent</div>${c.log.slice(-5).reverse().map(x=>`<div class="row between" style="font-size:13px;padding:5px 8px;border-radius:10px;background:var(--chip)"><span>${x.k==='pay'?'Payment':'Extra income'} <span class="faint">· ${esc(fmtDate(x.d))}</span></span><span class="row" style="gap:8px"><b style="color:${x.k==='pay'?'var(--limeT)':'var(--emT)'}">${money(x.amt)}</b><button class="mini-x" data-act="ccUndo" data-id="${x.id}" aria-label="Remove this entry" title="Remove (undoes it)">${ic('x','sm')}</button></span></div>`).join('')}</div>`:''}</section>`;
+  const D=state.debts,T=D.reduce((a,d)=>a+d.total,0),P=D.reduce((a,d)=>a+d.paid,0),pct=T>0?Math.round(P/T*100):0,c=state.cc;
+  const log=[...D.flatMap(d=>d.log.map(x=>({...x,k:'pay',n:d.name,did:d.id}))),...c.log.map(x=>({...x,n:'Extra income'}))].sort((a,b)=>(a.d<b.d?-1:a.d>b.d?1:0)).slice(-5).reverse();
+  return `<section class="glass card" id="cc-card"><div class="card-h"><h3>${ic('dollar')}Debt payoff &amp; extra income</h3><span class="badge b-lime">${pct}% paid overall</span></div>
+   <div class="stack" style="gap:10px">${D.map(d=>{const p=debtPct(d);return `<div class="debt">
+     <div class="row between" style="gap:10px"><button class="row link debt-n" data-act="debtEdit" data-id="${esc(d.id)}" title="Edit ${esc(d.name)}">${ic(d.kind==='car'?'car':d.kind==='card'?'card':'dollar','sm')}<b>${esc(d.name)}</b>${ic('edit','sm')}</button><span class="debt-p">${p}%<small> paid</small></span></div>
+     <div class="meter" style="height:12px"><i style="width:${p}%;background:linear-gradient(90deg,#10B981,#A3E635)"></i></div>
+     <div class="row between wrap" style="gap:8px"><div class="mute" style="font-size:12.5px"><b style="color:var(--text)">${money(d.total-d.paid)}</b> left of ${money(d.total)} · ${esc(debtEta(d))}</div>${d.paid<d.total||!d.total?`<button class="btn lime sm" data-act="debtPay" data-id="${esc(d.id)}">${ic('dollar','sm')}Log payment</button>`:`<span class="badge b-lime">Paid off</span>`}</div></div>`}).join('')||'<div class="mute">No debts yet. Add one to track it.</div>'}</div>
+   <div class="row wrap" style="gap:8px"><button class="btn" data-act="debtAdd">${ic('plus','sm')}Add a debt</button><span style="margin-left:auto;text-align:right"><b style="color:var(--emT)">${money(c.income)}</b> <span class="mute" style="font-size:12.5px">extra income</span></span><button class="btn" data-act="ccIncome">${ic('plus','sm')}Income</button></div>
+   ${log.length?`<div class="stack" style="gap:4px"><div class="faint" style="font-size:12px;font-weight:700">Recent</div>${log.map(x=>`<div class="row between" style="font-size:13px;padding:5px 8px;border-radius:10px;background:var(--chip)"><span>${esc(x.n)} <span class="faint">· ${esc(fmtDate(x.d))}</span></span><span class="row" style="gap:8px"><b style="color:${x.k==='pay'?'var(--limeT)':'var(--emT)'}">${money(x.amt)}</b><button class="mini-x" data-act="ccUndo" data-id="${x.id}" ${x.did?`data-did="${esc(x.did)}"`:''} aria-label="Remove this entry" title="Remove (undoes it)">${ic('x','sm')}</button></span></div>`).join('')}</div>`:''}</section>`;
 }
 function rChain(){
   const n=state.chain.filter(Boolean).length;let streak=0;for(const x of state.chain){if(x)streak++;else break}
@@ -1918,7 +1929,7 @@ $('#import-file').addEventListener('change',e=>{
 
 /* ================= actions ================= */
 const byId=(arr,id)=>arr.find(x=>x.id===id);
-const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['steps','Checklist of steps'],['count','Weekly counter (+1 each time)'],['slider','Percent you set (− / + in 5% steps)'],['visits','Auto: shepherding visits'],['cc','Auto: credit card payoff']],full:false});
+const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['steps','Checklist of steps'],['count','Weekly counter (+1 each time)'],['slider','Percent you set (− / + in 5% steps)'],['visits','Auto: shepherding visits'],...state.debts.map(d=>['debt:'+d.id,`Auto: ${d.name} payoff`])],full:false});
 const A={
   menu(){ui.menu=!ui.menu},
   moreSheet(){ui.more=!ui.more},
@@ -1985,10 +1996,22 @@ const A={
     onOk:v=>{if(!v.title.trim())return false;state.talks.push({id:uid(),title:v.title.trim(),date:v.date,loc:v.loc.trim(),type:v.type,delivered:false,prepared:false});save();render();toast('Talk added')}});return 'skip'},
   gym(el){const g=state.gym[+el.dataset.i];g.done=!g.done;pop='gym'+el.dataset.i},
   ccIncome(){openModal({title:'Log extra income',fields:[{key:'amt',label:'Amount ($)',type:'number',value:'100',min:0,step:'any',required:true}],okText:'Log income',onOk:v=>{const a=Math.round(Number(v.amt)*100)/100;if(!(a>0)){toast('Enter an amount',true);return false}state.cc.income+=a;state.cc.log.push({id:uid(),d:dkey(new Date()),amt:a,k:'inc'});save();render();toast(`${money(a)} extra income logged`)}});return 'skip'},
-  ccEdit(){const c=state.cc;openModal({title:'Edit card numbers',text:'Change these if a number is off. Your payment list stays as it is.',fields:[{key:'total',label:'Starting balance ($)',type:'number',value:String(c.total),min:0,step:'any',full:false},{key:'paid',label:'Paid so far ($)',type:'number',value:String(c.paid),min:0,step:'any',full:false},{key:'income',label:'Extra income so far ($)',type:'number',value:String(c.income),min:0,step:'any'}],okText:'Save',onOk:v=>{const t=Math.max(0,Number(v.total)||0);c.total=t;c.paid=clamp(Number(v.paid)||0,0,t);c.income=Math.max(0,Number(v.income)||0);recordHistory();save();render();toast('Card numbers updated')}});return 'skip'},
-  ccUndo(el){const c=state.cc,i=c.log.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=c.log[i];c.log.splice(i,1);if(x.k==='pay')c.paid=Math.max(0,c.paid-x.amt);else c.income=Math.max(0,c.income-x.amt);recordHistory();toast(`Removed ${x.k==='pay'?'payment':'income'} of ${money(x.amt)}`)},
-  ccPay(){const c=state.cc;if(c.total<=0){A.ccEdit();return 'skip'}if(c.paid>=c.total){toast('Card is fully paid off');return}
-    openModal({title:'Log a payment',text:`${money(c.total-c.paid)} left on the card.`,fields:[{key:'amt',label:'Amount paid ($)',type:'number',value:String(Math.min(100,c.total-c.paid)),min:0,step:'any',required:true}],okText:'Log payment',onOk:v=>{const a=Math.min(c.total-c.paid,Math.round(Number(v.amt)*100)/100);if(!(a>0)){toast('Enter an amount',true);return false}c.paid+=a;c.log.push({id:uid(),d:dkey(new Date()),amt:a,k:'pay'});recordHistory();save();render();toast(c.paid>=c.total?'Card paid off':`Paid ${money(a)} · ${money(c.total-c.paid)} left`)}});return 'skip'},
+  ccUndo(el){if(el.dataset.did){const d=state.debts.find(x=>x.id===el.dataset.did);if(!d)return;const i=d.log.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=d.log[i];d.log.splice(i,1);d.paid=Math.max(0,d.paid-x.amt);recordHistory();toast(`Removed ${d.name} payment of ${money(x.amt)}`);return}
+    const c=state.cc,i=c.log.findIndex(x=>x.id===el.dataset.id);if(i<0)return;const x=c.log[i];c.log.splice(i,1);c.income=Math.max(0,c.income-x.amt);recordHistory();toast(`Removed income of ${money(x.amt)}`)},
+  debtAdd(){openModal({title:'Add a debt',text:'Enter what you started with and what you owe today. Progress is the share of the starting amount paid off.',fields:[{key:'name',label:'Name',value:'Car loan',required:true},{key:'kind',label:'Type',type:'select',value:'car',options:[['car','Car loan'],['card','Credit card'],['other','Other loan']],full:false},
+      {key:'total',label:'Starting amount ($)',type:'number',value:'',min:0,step:'any',full:false,required:true},{key:'bal',label:'Owed today ($)',type:'number',value:'',min:0,step:'any',full:false},{key:'mo',label:'Monthly payment ($)',type:'number',value:'',min:0,step:'any',full:false},
+      {key:'goal',label:'Add a Finance goal for it',type:'select',value:'yes',options:[['yes','Yes'],['no','No']],full:false}],okText:'Add debt',
+    onOk:v=>{const name=v.name.trim(),t=Math.max(0,Number(v.total)||0);if(!name){toast('Name the debt',true);return false}if(!(t>0)){toast('Enter the starting amount',true);return false}
+      const bal=v.bal===''?t:clamp(Number(v.bal)||0,0,t),d={id:uid(),name,kind:v.kind,total:t,paid:Math.round((t-bal)*100)/100,mo:Math.max(0,Number(v.mo)||0),log:[]};state.debts.push(d);
+      if(v.goal==='yes')state.goals.push({id:uid(),name:`Pay off ${name.toLowerCase()}`,area:'Finance',progress:0,type:'auto',src:'debt:'+d.id,steps:[],target:7,count:0,days:Array(7).fill(false)});
+      recordHistory();save();render();toast(`${name} added · ${debtPct(d)}% paid`)}});return 'skip'},
+  debtEdit(el){const d=state.debts.find(x=>x.id===el.dataset.id);if(!d)return 'skip';openModal({title:`Edit ${d.name}`,text:'If interest makes the numbers drift, set "Owed today" from your statement.',fields:[{key:'name',label:'Name',value:d.name,required:true},{key:'kind',label:'Type',type:'select',value:d.kind,options:[['car','Car loan'],['card','Credit card'],['other','Other loan']],full:false},
+      {key:'total',label:'Starting amount ($)',type:'number',value:String(d.total),min:0,step:'any',full:false},{key:'bal',label:'Owed today ($)',type:'number',value:String(Math.round((d.total-d.paid)*100)/100),min:0,step:'any',full:false},{key:'mo',label:'Monthly payment ($)',type:'number',value:d.mo?String(d.mo):'',min:0,step:'any',full:false}],
+    extra:delBtn(()=>{state.debts=state.debts.filter(x=>x!==d);recordHistory()},`${d.name} removed`),okText:'Save',
+    onOk:v=>{if(!v.name.trim())return false;const t=Math.max(0,Number(v.total)||0),bal=clamp(Number(v.bal)||0,0,t);Object.assign(d,{name:v.name.trim(),kind:v.kind,total:t,paid:Math.round((t-bal)*100)/100,mo:Math.max(0,Number(v.mo)||0)});recordHistory();save();render();toast(`${d.name} updated · ${debtPct(d)}% paid`)}});return 'skip'},
+  debtPay(el){const d=state.debts.find(x=>x.id===el.dataset.id);if(!d)return 'skip';if(d.total<=0){A.debtEdit(el);return 'skip'}if(d.paid>=d.total){toast(`${d.name} is paid off`);return}const left=d.total-d.paid;
+    openModal({title:`Log a ${d.name} payment`,text:`${money(left)} left · ${debtPct(d)}% paid.`,fields:[{key:'amt',label:'Amount paid ($)',type:'number',value:String(Math.min(d.mo||100,left)),min:0,step:'any',required:true}],okText:'Log payment',
+      onOk:v=>{const a=Math.min(left,Math.round(Number(v.amt)*100)/100);if(!(a>0)){toast('Enter an amount',true);return false}d.paid+=a;d.log.push({id:uid(),d:dkey(new Date()),amt:a});recordHistory();save();render();toast(d.paid>=d.total?`${d.name} paid off`:`Paid ${money(a)} · ${debtPct(d)}% paid · ${money(d.total-d.paid)} left`)}});return 'skip'},
   chain(el){const i=+el.dataset.i;state.chain[i]=!state.chain[i];pop='ch'+i},
   addEvent(){eventModal(null);return 'skip'},
   weekNav(el){ui.calTop=null;const v=+el.dataset.v;ui.weekOff=v===0?0:clamp((ui.weekOff||0)+v,-26,52);const ws=viewWeek();
@@ -2039,7 +2062,7 @@ function freshStart(){
   const d=defaults(),s={...d};
   ['tabs','activeTab','theme','title','subtitle','notes','sleep','awake','trendRange','plannerView','alertMode','rotations'].forEach(k=>s[k]=state[k]);
   Object.assign(s,{goals:[],history:{},wheel:d.wheel.map(w=>({name:w.name,cur:5,tgt:5})),wheelEdit:true,wheelSnaps:[],todos:[],inbox:[],events:[],stepper:[],families:[],talks:[],habits:[],
-    gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},chain:Array(12).fill(false),
+    gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},debts:[],chain:Array(12).fill(false),
     progress:{week:1,areas:AREAS.map((a,i)=>({name:a,mode:'checklist',open:i===0,tactics:[]}))},
     reflect:{steps:d.reflect.steps,energy:3,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekAcc:{top3:0},sample:false});
   s.today={...d.today,widgets:state.today.widgets};
@@ -2052,7 +2075,7 @@ function editItem(kind,el){
     openModal({title:'Edit to-do',fields:[txt('Next action',t.text),{key:'pri',label:'Priority',type:'select',value:t.pri,options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Minutes',type:'number',value:t.dur,min:5,step:5,full:false},{key:'due',label:'Due date',type:'date',value:t.due,full:false},{key:'time',label:'Time',type:'time',value:t.time,full:false}],
       extra:delBtn(()=>{state.todos=state.todos.filter(x=>x!==t)},'To-do deleted'),onOk:v=>{if(!v.text.trim())return false;Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});fin('To-do updated')}})}
   else if(kind==='goal'){const g=byId(state.goals,d.id);if(!g)return;
-    openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?g.src:g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
+    openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?(g.src==='cc'?'debt:cc':g.src):g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
       extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;const tr=trackOf(v.track),steps=parseSteps(v.steps,g.steps||[]);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});recordHistory();fin('Goal updated')}})}
   else if(kind==='inbox'){const x=byId(state.inbox,d.id);if(!x)return;
     openModal({title:'Edit captured item',fields:[txt('Item',x.text)],extra:delBtn(()=>{state.inbox=state.inbox.filter(i=>i!==x)}),onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
