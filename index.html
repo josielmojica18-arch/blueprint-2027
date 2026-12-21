@@ -907,6 +907,10 @@ function setVisitN(n){const N=+n;if(![1,2,3,4,6,12].includes(N)||N===VN())return
   state.families.forEach(f=>{const o=(f.months[0]||0)%L,done=Array(N).fill(false),dates=Array(N).fill('');
     f.done.forEach((x,r)=>{if(!x)return;const d=parseD(f.dates[r]),m=d?d.getMonth():f.months[r],k=Math.floor(m/L);if(!done[k]){done[k]=true;dates[k]=f.dates[r]||''}});
     f.months=[...Array(N).keys()].map(k=>k*L+o);f.done=done;f.dates=dates});state.visitN=N}
+/* after a visit moves, push later unvisited rounds so they keep at least half a round's gap */
+function respace(f,r){const gap=Math.max(1,Math.ceil(VL()/2)),out=[];let prev=f.months[r];
+  for(let k=r+1;k<VN();k++){const d=f.done[k]&&parseD(f.dates[k]);if(f.done[k]){prev=d?d.getMonth():f.months[k];continue}
+    const want=Math.min(11,prev+gap);if(f.months[k]<want){f.months[k]=want;out.push(`V${k+1} → ${MON[want]}`)}prev=f.months[k]}return out}
 function roundStats(r=roundIdx()){const n=state.families.length,d=state.families.filter(f=>f.done[r]).length;return {r,d,n,pct:n?Math.round(d/n*100):0,label:roundRange(r)}}
 function visitDate(f,r){if(!f.done[r])return null;let d=parseD(f.dates[r]);if(!d){const now=new Date();d=new Date(now.getFullYear(),f.months[r],1);if(d>now)d=new Date(now.getFullYear()-1,f.months[r],1)}return d}
 function famFresh(f){
@@ -2136,7 +2140,7 @@ document.addEventListener('change',e=>{
 (()=>{let drag=null;
   const end=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;d.ghost&&d.ghost.remove();document.querySelectorAll('.mcard.drop').forEach(x=>x.classList.remove('drop'));d.el.classList.remove('dragging');
     if(d.moved)window._bpDragT=Date.now();if(cancel||!d.moved)return;const t=document.elementFromPoint(e.clientX,e.clientY),card=t&&t.closest('.mcard');if(!card)return;const m=+card.id.slice(3),f=byId(state.families,d.fid);
-    if(!f||isNaN(m)||f.months[d.r]===m)return;f.months[d.r]=m;save();render();toast(`${f.name} · V${d.r+1} moved to ${MONF[m]}`);d.blockClick=true;setTimeout(()=>{},0)};
+    if(!f||isNaN(m)||f.months[d.r]===m)return;f.months[d.r]=m;const sh=respace(f,d.r);save();render();toast(`${f.name} · V${d.r+1} moved to ${MONF[m]}`+(sh.length?` · ${sh.join(', ')}`:''));d.blockClick=true;setTimeout(()=>{},0)};
   document.addEventListener('pointerdown',e=>{const row=e.target.closest&&e.target.closest('.visit-mini[data-fid]');if(!row||e.target.closest('[data-act]')&&!e.target.closest('.vgrip'))return;if(e.pointerType!=='mouse'&&!e.target.closest('.vgrip'))return;
     drag={el:row,fid:row.dataset.fid,r:+row.dataset.r,x:e.clientX,y:e.clientY,moved:false,ghost:null};});
   document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.className+=' vghost';Object.assign(g.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'});drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;document.body.appendChild(g);drag.ghost=g;drag.el.classList.add('dragging')}
