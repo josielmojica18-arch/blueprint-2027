@@ -880,7 +880,7 @@ function loadState(){
   try{return normalize(raw)}catch(e){console.error(e);return defaults()}
 }
 let saveTimer=null;
-function save(touch=true){if(touch){if(state&&state.goals)recordHistory();localVer++;if(sync.enabled){sync.dirty=true;saveSync();schedulePush()}}clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}},150)}
+function save(touch=true){if(touch){if(state&&state.goals)recordHistory();localVer++;try{gpushSoon()}catch(e){}if(sync.enabled){sync.dirty=true;saveSync();schedulePush()}}clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}},150)}
 function setPath(path,val){const ks=path.split('.');let o=state;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(o==null)return}o[ks[ks.length-1]]=val}
 function getPath(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],state)}
 
@@ -2177,8 +2177,9 @@ function setSync(status,msg='',code=''){syncUI.status=status;syncUI.msg=msg;sync
 
 /* ================= Standalone mode: talks to Google directly (outside Claude) ================= */
 const GAUTH='blueprint2027.gauth',GSCOPES='https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.readonly';
-let gauth={clientId:'',token:'',exp:0,ever:false};
-try{const g=JSON.parse(localStorage.getItem(GAUTH)||'null');if(isObj(g))gauth={clientId:String(g.clientId||''),token:String(g.token||''),exp:Number(g.exp)||0,ever:!!g.ever}}catch(e){}
+const GWSCOPE='https://www.googleapis.com/auth/calendar.app.created';
+let gauth={clientId:'',token:'',exp:0,ever:false,write:false,wantWrite:false};
+try{const g=JSON.parse(localStorage.getItem(GAUTH)||'null');if(isObj(g))gauth={clientId:String(g.clientId||''),token:String(g.token||''),exp:Number(g.exp)||0,ever:!!g.ever,write:!!g.write,wantWrite:!!g.wantWrite}}catch(e){}
 function saveGauth(){try{localStorage.setItem(GAUTH,JSON.stringify(gauth))}catch(e){}}
 const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
 let STANDALONE=false,gReturn='';
@@ -2187,7 +2188,7 @@ const tokenOk=()=>!!gauth.token&&Date.now()<gauth.exp;
 (function(){const h=location.hash||'';if(!/access_token=|error=/.test(h))return;const q=new URLSearchParams(h.slice(1));let st='';try{st=sessionStorage.getItem('bpOAuth')||''}catch(e){}
   if(q.get('access_token')&&q.get('state')&&q.get('state')===st){const sc=q.get('scope')||GSCOPES;
     if(!/auth\/drive(\s|$)/.test(sc)){gauth.token='';gauth.ever=false;saveGauth();gReturn='noscope'}
-    else{gauth.token=q.get('access_token');gauth.exp=Date.now()+((Number(q.get('expires_in'))||3600)-120)*1000;gauth.ever=true;saveGauth();gReturn='ok'}}
+    else{gauth.write=/calendar\.app\.created/.test(sc);gauth.token=q.get('access_token');gauth.exp=Date.now()+((Number(q.get('expires_in'))||3600)-120)*1000;gauth.ever=true;saveGauth();gReturn='ok'}}
   else if(q.get('error'))gReturn=q.get('error');
   try{sessionStorage.removeItem('bpOAuth')}catch(e){}
   history.replaceState(null,'',location.pathname+location.search)})();
@@ -2195,8 +2196,8 @@ function gSignIn(silent){
   if(!gauth.clientId){openGoogleSetup();return}
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   const st=uid()+uid();try{sessionStorage.setItem('bpOAuth',st)}catch(e){}
-  const u=new URLSearchParams({client_id:gauth.clientId,redirect_uri:redirectUri(),response_type:'token',scope:GSCOPES,include_granted_scopes:'true',state:st});
-  if(silent)u.set('prompt','none');else if(!gauth.ever)u.set('prompt','consent');
+  const u=new URLSearchParams({client_id:gauth.clientId,redirect_uri:redirectUri(),response_type:'token',scope:GSCOPES+(gauth.wantWrite||gauth.write?' '+GWSCOPE:''),include_granted_scopes:'true',state:st});
+  if(silent)u.set('prompt','none');else if(!gauth.ever||(gauth.wantWrite&&!gauth.write))u.set('prompt','consent');
   location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+u);
 }
 async function gFetch(url,opt={}){
@@ -2204,6 +2205,7 @@ async function gFetch(url,opt={}){
   if(!tokenOk())throw {code:'needs_reauth'};
   let r;try{r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+gauth.token}})}catch(e){throw {code:'server_unavailable',message:'No connection to Google.'}}
   if(r.status===401){gauth.token='';saveGauth();throw {code:'needs_reauth'}}
+  if(!r.ok&&opt.allow&&opt.allow.includes(r.status))return r;
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
     if(r.status===403){const api=/calendar/.test(url)?'Google Calendar API':'Google Drive API';
       if(/insufficient|scope/i.test(m)){gauth.token='';gauth.ever=false;saveGauth();throw {code:'needs_reauth',message:'Google did not give Blueprint permission for '+(api==='Google Drive API'?'Drive':'Calendar')+'. Tap to sign in again and tick every box on Google’s permission screen.'}}
@@ -2213,6 +2215,39 @@ async function gFetch(url,opt={}){
   return r;
 }
 const DAPI='https://www.googleapis.com/drive/v3/files';
+/* ---------- send scheduled to-dos to a "Blueprint" Google calendar (standalone only) ---------- */
+const GPKEY='blueprint2027.gpush';let gpush={on:false,calId:'',last:0,err:''};
+try{const g=JSON.parse(localStorage.getItem(GPKEY)||'null');if(isObj(g))gpush={on:!!g.on,calId:String(g.calId||''),last:+g.last||0,err:String(g.err||'')}}catch(e){}
+function saveGpush(){try{localStorage.setItem(GPKEY,JSON.stringify(gpush))}catch(e){}}
+const gpushReady=()=>STANDALONE&&gpush.on&&gauth.write&&tokenOk();
+let gpushT=null,gpushBusy=false,gpushAgain=false;
+function gpushSoon(ms){if(!gpush.on)return;clearTimeout(gpushT);gpushT=setTimeout(()=>gpushSync(),ms==null?3000:ms)}
+const bpEid=id=>'bp'+[...String(id)].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}})();
+function bpLocal(dk,min){const d=parseD(dk);d.setMinutes(min);return dkey(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':00'}
+async function gpushCal(){const CAPI='https://www.googleapis.com/calendar/v3';
+  if(gpush.calId){const r=await gFetch(CAPI+'/calendars/'+encodeURIComponent(gpush.calId),{allow:[404,403]});if(r.ok)return gpush.calId;gpush.calId=''}
+  let ct='',found='';for(let n=0;n<5&&!found;n++){const q=new URLSearchParams({minAccessRole:'owner',maxResults:'250'});if(ct)q.set('pageToken',ct);const l=await (await gFetch(CAPI+'/users/me/calendarList?'+q)).json();const c=(l.items||[]).find(x=>x.summary==='Blueprint'&&!x.primary);if(c)found=c.id;ct=l.nextPageToken||'';if(!ct)break}
+  if(!found){const c=await (await gFetch(CAPI+'/calendars',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({summary:'Blueprint',description:'To-dos scheduled in Blueprint 2027. Managed by the app.',timeZone:TZ})})).json();found=c.id}
+  gpush.calId=found;saveGpush();return found}
+async function gpushSync(){if(!gpushReady())return;if(gpushBusy){gpushAgain=true;return}gpushBusy=true;const CAPI='https://www.googleapis.com/calendar/v3';let added=0,changed=0,removed=0;
+  try{const cal=await gpushCal(),base=CAPI+'/calendars/'+encodeURIComponent(cal)+'/events',t0=new Date(),from=addDays(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),-7),to=addDays(from,100),fk=dkey(from),tk=dkey(to);
+    const want={};state.todos.filter(t=>!t.done&&t.due&&t.time&&t.due>=fk&&t.due<tk).forEach(t=>{const st=toMin(t.time),en=st+Math.max(5,Number(t.dur)||30);want[bpEid(t.id)]={summary:t.text,description:'From Blueprint · '+({high:'High',med:'Med',low:'Low'}[t.pri]||'')+' priority',start:{dateTime:bpLocal(t.due,st),timeZone:TZ},end:{dateTime:bpLocal(t.due,en),timeZone:TZ},reminders:{useDefault:false,overrides:[{method:'popup',minutes:10}]},status:'confirmed'}});
+    let have=[],pt='';for(let n=0;n<10;n++){const q=new URLSearchParams({timeMin:from.toISOString(),timeMax:to.toISOString(),singleEvents:'true',maxResults:'2500'});if(pt)q.set('pageToken',pt);const j=await (await gFetch(base+'?'+q)).json();have=have.concat(j.items||[]);pt=j.nextPageToken||'';if(!pt)break}
+    const byId={};have.forEach(e=>{if(e&&e.id)byId[e.id]=e});
+    const ms=x=>new Date(x.dateTime).getTime();
+    for(const [id,w] of Object.entries(want)){const e=byId[id],wS=new Date(w.start.dateTime).getTime(),wE=new Date(w.end.dateTime).getTime();
+      if(e){if(e.summary===w.summary&&e.start&&e.end&&ms(e.start)===wS&&ms(e.end)===wE)continue;await gFetch(base+'/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(w)});changed++;continue}
+      const r=await gFetch(base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,...w})},);if(r.status===409){await gFetch(base+'/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(w)})}added++}
+    for(const e of have){if(/^bp[0-9a-f]+$/.test(e.id)&&!want[e.id]&&e.status!=='cancelled'){await gFetch(base+'/'+e.id,{method:'DELETE',allow:[404,410]});removed++}}
+    gpush.last=Date.now();gpush.err='';saveGpush();
+    if(gpush.first&&(added||changed)){delete gpush.first;saveGpush();toast(`Sent ${added+changed} to-do${added+changed===1?'':'s'} to your Blueprint calendar`)}
+  }catch(e){gpush.err=gErrMsg(e);saveGpush();if(e&&e.code==='needs_reauth'){gauth.write=false;saveGauth()}}
+  finally{gpushBusy=false;if(gpushAgain){gpushAgain=false;gpushSoon(500)}}}
+function gpushTurnOn(){if(!STANDALONE)return;gpush.on=true;gpush.first=true;saveGpush();
+  if(gauth.write&&tokenOk()){gpushSync();toast('Sending scheduled to-dos to Google Calendar');return}
+  gauth.wantWrite=true;saveGauth();toast('Google will ask once to let Blueprint add its own calendar');setTimeout(()=>gSignIn(false),900)}
+setInterval(()=>{if(document.visibilityState==='visible')gpushSoon(0)},10*60*1000);
 const gDirect={async callTool(server,tool,i){
   if(server===DRIVE){
     if(tool==='search_files'){const u=new URLSearchParams({q:i.query,pageSize:String(i.pageSize||10),fields:'files(id,name,modifiedTime,appProperties)',spaces:'drive'});if(i.orderBy)u.set('orderBy',i.orderBy);
@@ -2227,7 +2262,7 @@ const gDirect={async callTool(server,tool,i){
   if(server===GCAL&&tool==='list_events'){const u=new URLSearchParams({timeMin:new Date(i.startTime).toISOString(),timeMax:new Date(i.endTime).toISOString(),singleEvents:'true',orderBy:'startTime',maxResults:String(Math.min(250,i.pageSize||250))});
     const CAPI='https://www.googleapis.com/calendar/v3';let cals=[],ct='';
     try{for(let n=0;n<5;n++){const q=new URLSearchParams({minAccessRole:'reader',maxResults:'250'});if(ct)q.set('pageToken',ct);const l=await (await gFetch(CAPI+'/users/me/calendarList?'+q)).json();cals=cals.concat(l.items||[]);ct=l.nextPageToken||'';if(!ct)break}}catch(e){cals=[]}
-    cals=cals.filter(c=>c&&c.id&&!c.deleted&&!c.hidden&&(c.primary||c.selected!==false));if(!cals.some(c=>c.primary))cals.unshift({id:'primary',primary:true});cals.sort((a,b)=>(b.primary?1:0)-(a.primary?1:0));
+    cals=cals.filter(c=>c&&c.id&&!c.deleted&&!c.hidden&&(c.primary||c.selected!==false)&&c.id!==gpush.calId&&!(c.summary==='Blueprint'&&c.accessRole==='owner'&&!c.primary));if(!cals.some(c=>c.primary))cals.unshift({id:'primary',primary:true});cals.sort((a,b)=>(b.primary?1:0)-(a.primary?1:0));
     const lists=await Promise.all(cals.map(async(c,k)=>{let items=[],pt='';try{for(let n=0;n<4;n++){const q=new URLSearchParams(u);if(pt)q.set('pageToken',pt);const j=await (await gFetch(CAPI+'/calendars/'+encodeURIComponent(c.id)+'/events?'+q)).json();items=items.concat(j.items||[]);pt=j.nextPageToken||'';if(!pt)break}}catch(e){if(c.primary)throw e}return items.map(e=>Object.assign(e,{_cal:c.summaryOverride||c.summary||'',_k:k,_calColor:c.backgroundColor||''}))}));
     const seen=new Set(),ids=new Set(),out=[];
     lists.flat().forEach(e=>{if(!e||e.status==='cancelled')return;const st=e.start&&(e.start.dateTime||e.start.date)||'',key=(e.iCalUID||e.id)+'|'+(st?new Date(st).getTime():'');if(seen.has(key))return;seen.add(key);if(ids.has(e.id))e.id=e.id+'_'+e._k;ids.add(e.id);out.push(e)});
@@ -2245,13 +2280,13 @@ function openGoogleSetup(){
   if(!inClaude()&&/^https?:$/.test(location.protocol)){STANDALONE=true;mcpApi=gDirect}
   mcpChecked=true;
   if(STANDALONE){
-    if(gReturn==='ok'){toast('Signed in to Google');if(!sync.enabled){sync.enabled=true;saveSync()}}
+    if(gReturn==='ok'){toast('Signed in to Google');if(!sync.enabled){sync.enabled=true;saveSync()}if(gauth.wantWrite&&!gauth.write&&gpush.on){gpush.on=false;saveGpush();setTimeout(()=>toast('Google did not allow Blueprint to add events. Tick the calendar box when you sign in.',true),2800)}if(gauth.write){gauth.wantWrite=false;saveGauth()}}
     else if(gReturn&&gReturn!=='ok'){setSync('error',gReturn==='noscope'?'Google did not give Blueprint access to Drive. Tap to sign in again and tick every box on Google’s permission screen.':gReturn==='access_denied'?'Google sign-in was cancelled. Tap to try again.':'Google needs you to sign in again. Tap to sign in.','needs_reauth')}
     let last=0;try{last=+sessionStorage.getItem('bpBounce')||0}catch(e){}
     if(gauth.clientId&&gauth.ever&&!tokenOk()&&!gReturn&&(sync.enabled||gcal.enabled)&&Date.now()-last>5*60*1000){try{sessionStorage.setItem('bpBounce',String(Date.now()))}catch(e){}gSignIn(true);return}
     if(!gauth.clientId||!tokenOk()){if(!gReturn||gReturn==='ok')setSync(gauth.clientId?'error':'off',gauth.clientId?'Signed out of Google. Tap to sign in again.':'',gauth.clientId?'needs_reauth':'');refreshChrome();return}
   }
-  updateSyncPill();if(mcpApi&&sync.enabled)syncNow('load');if(mcpApi&&gcal.enabled)gcalFetch('load');else refreshChrome()})();
+  updateSyncPill();if(STANDALONE)gpushSoon(2500);if(mcpApi&&sync.enabled)syncNow('load');if(mcpApi&&gcal.enabled)gcalFetch('load');else refreshChrome()})();
 const callDrive=(tool,input)=>mcpApi.callTool(DRIVE,tool,input,{cache:false});
 function payloadOf(res){
   if(res&&isObj(res.payload))return res.payload;
@@ -2484,8 +2519,9 @@ async function openGcal(){
     if(gcal.notify){gcal.notify=false;saveGcal();toast('Desktop alerts off');return}
     try{let st=await desk.permissions.state('notifications');if(st==='prompt')st=(await desk.permissions.request(['notifications'])).notifications;
       if(st==='granted'){gcal.notify=true;saveGcal();toast('Desktop alerts on for new conflicts')}else if(st==='denied'){toast('Notifications are blocked for this app. Allow them in its Permissions.',true);desk.permissions.manage().catch(()=>{})}else toast('Desktop alerts are not available here',true)}catch(e){toast('Desktop alerts are not available here',true)}}});
+  if(STANDALONE)extra.push({label:gpush.on?'Send to-dos: on':'Send to-dos: off',icon:'upload',fn:()=>{if(gpush.on){gpush.on=false;saveGpush();toast('Stopped sending to-dos. The Blueprint calendar stays in Google until you delete it there.')}else gpushTurnOn()}});
   const al=state.allowOverlap||[];if(al.length)extra.push({label:`Flag all overlaps again (${al.length})`,icon:'restore',fn:()=>{state.allowOverlap=[];state.ignoredConflicts={};save();render();toast('All overlaps are flagged again')}});
-  openModal({title:'Google Calendar',text:`${status} Events are read-only here: tap one to open it in Google Calendar. Overlaps with your planner blocks and timed to-dos are flagged in red.${al.length?` Always allowed: ${al.join(', ')}.`:''}`,okText:'Refresh now',extra,onOk:()=>{gcalFetch('click')}});
+  openModal({title:'Google Calendar',text:`${status} ${STANDALONE?(gpush.on?(gpush.err?`Sending to-dos failed: ${gpush.err} `:`Scheduled to-dos are sent to a calendar called Blueprint${gpush.last?` (last sent ${ago(gpush.last)})`:''}, so Google can remind you 10 minutes before. `):'Turn on Send to-dos to copy every to-do with a time into a calendar called Blueprint, so Google can remind you. '):''}Events are read-only here: tap one to open it in Google Calendar. Overlaps with your planner blocks and timed to-dos are flagged in red.${al.length?` Always allowed: ${al.join(', ')}.`:''}`,okText:'Refresh now',extra,onOk:()=>{gcalFetch('click')}});
 }
 setInterval(()=>{if(document.visibilityState==='visible')gcalFetch('poll')},10*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-gcal.fetched>5*60*1000)gcalFetch('show')});
