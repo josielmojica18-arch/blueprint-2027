@@ -688,6 +688,25 @@ details.past summary{cursor:pointer;font-size:13.5px}
  .btn{min-height:44px}
  .mini-x{width:38px;height:38px}
 }
+/* quick add as a popover on iPad and desktop */
+@media(min-width:721px){
+ .sheet-bg{display:block;position:fixed;inset:0;z-index:55;background:rgba(3,6,8,.28);animation:fadeIn .2s ease}
+ .q-sheet{display:block;position:fixed;z-index:56;width:380px;max-height:min(660px,84vh);overflow:auto;padding:12px;border-radius:24px;background:var(--glassSolid);border:1px solid var(--line2);box-shadow:var(--rim),0 24px 60px rgba(0,0,0,.5);right:16px;top:calc(84px + env(safe-area-inset-top));animation:menuIn .22s ease}
+ .q-sheet .grabber{display:none}
+ .q-sheet h4{font-size:12.5px;color:var(--mute);font-weight:700;padding:8px 10px 4px;margin:0}
+ .q-sheet .sheet-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;font-weight:600;font-size:15px;min-height:48px;text-align:left}
+ .q-sheet .sheet-item:hover,.q-sheet .sheet-item:active{background:var(--chip)}
+ .q-sheet .sheet-item .grow{flex:1}
+ .q-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 2px 6px}
+ .q-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;border-radius:16px;background:var(--chip);font-size:12.5px;font-weight:700;color:var(--text)}
+ .q-tile:hover{background:var(--line2)}
+ .q-tile .ico{width:24px;height:24px;color:var(--cyanT)}
+ .q-meta{font-size:12.5px;color:var(--mute);font-weight:600}
+ .q-row .hdot{width:40px;height:40px}
+}
+@media(min-width:1100px){.q-sheet{left:calc(110px + env(safe-area-inset-left));right:auto;top:auto;bottom:calc(12px + var(--sab))}}
+/* bigger small buttons for fingers on iPad too */
+@media(hover:none) and (min-width:721px){.mini-x{width:36px;height:36px}}
 /* press feedback the moment a finger lands */
 @media(hover:none){
  button,.btn,[role=button],a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1127,7 +1146,7 @@ function rHeader(){
    <div class="tabs-wrap"><nav class="tabs" id="tabs"><span class="nav-ribbon" id="ribbon"></span>${tabs}</nav></div>
    <div class="top-actions">
      <button class="icon-btn" data-act="theme" aria-label="Toggle theme">${ic(state.theme==='light'?'moon':'sun')}</button>
-     <button class="btn pri d-add" data-act="addGoal">${ic('plus')}<span class="addgoal-label">Add Goal</span></button>
+     <button class="btn pri d-add" data-act="quick" aria-expanded="${!!ui.quick}" title="Quick add">${ic('plus')}<span class="addgoal-label">Add</span></button>
      <button class="ph-add" data-act="quick" aria-label="Quick add" aria-expanded="${!!ui.quick}">${ic('plus')}</button>
    </div></header>`;
 }
@@ -2264,7 +2283,7 @@ document.addEventListener('change',e=>{
   document.addEventListener('pointerup',e=>end(e));document.addEventListener('pointercancel',e=>end(e,true));
 })();
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(modalCfg)closeModal();else if(ui.menu||ui.more){ui.menu=false;ui.more=false;render()}else if(ui.full){exitFull();render()}}
+  if(e.key==='Escape'){if(modalCfg)closeModal();else if(ui.menu||ui.more||ui.quick){ui.menu=false;ui.more=false;ui.quick=false;render()}else if(ui.full){exitFull();render()}}
   if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.ce){e.preventDefault();e.target.blur()}
   if((e.key==='Enter'||e.key===' ')&&!modalCfg&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.act&&e.target.tagName!=='BUTTON'){e.preventDefault();e.target.click()}
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ev')&&e.target.dataset.ev){e.preventDefault();const ev=byId(state.events,e.target.dataset.ev);ev&&eventModal(ev)}
