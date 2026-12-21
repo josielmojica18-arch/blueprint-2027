@@ -910,7 +910,7 @@ const pacePct=g=>clamp(Math.round(g.count/Math.max(1e-9,g.target*(todayIdx()+1)/
 const isAuto=g=>g.type==='auto';
 /* visits: N rounds a year (default 3: V1 Jan–Apr, V2 May–Aug, V3 Sep–Dec) */
 const VN=()=>state.visitN||3,VL=()=>12/VN(),VR=()=>[...Array(VN()).keys()];
-const roundIdx=(d=new Date())=>Math.floor(d.getMonth()/VL());
+const PLAN0=new Date(2027,0,1),roundIdx=(d=new Date())=>d<PLAN0?0:Math.floor(d.getMonth()/VL());
 const roundRange=r=>VL()===1?MON[r]:`${MON[r*VL()]}–${MON[r*VL()+VL()-1]}`;
 function setVisitN(n){const N=+n;if(![1,2,3,4,6,12].includes(N)||N===VN())return;const L=12/N;
   state.families.forEach(f=>{const o=(f.months[0]||0)%L,done=Array(N).fill(false),dates=Array(N).fill('');
@@ -941,8 +941,9 @@ function autoStatus(g){const G='var(--limeT)',C='var(--cyanT)',Y='var(--med, #FB
     const mk=dkey(new Date()).slice(0,7),paid=d.log.some(x=>String(x.d).slice(0,7)===mk);if(!(d.mo>0))return [paid?'Paid this month':'Set a monthly payment',paid?C:Y];
     const n=Math.ceil((d.total-d.paid)/d.mo),e=new Date();e.setMonth(e.getMonth()+n);return [`${paid?'Paid':'Due'} this month · ~${MON[e.getMonth()]} '${String(e.getFullYear()).slice(2)}`,paid?C:Y]}
   const rs=roundStats();if(!rs.n)return ['Add families',Y];if(rs.d>=rs.n)return ['Round complete',G];
-  const now=new Date(),L=VL(),y=now.getFullYear(),a=new Date(y,rs.r*L,1),b=new Date(y,rs.r*L+L,1),f=clamp((now-a)/(b-a),0,1),due=Math.floor(rs.n*f);
-  return rs.d>=due?[`On pace · ${rs.n-rs.d} to go`,C]:[`${due-rs.d} behind pace`,Y]}
+  const now=new Date();if(now<PLAN0)return ['Starts Jan 1',C];
+  const late=state.families.filter(f=>!f.done[rs.r]&&f.months[rs.r]<now.getMonth()).length;
+  return late?[`${late} behind pace`,Y]:[`On pace · ${rs.n-rs.d} to go`,C]}
 function autoBar(g){const a=autoInfo(g);
   if(g.src==='visits'){const rs=roundStats();if(rs.n&&rs.n<=14)return `<div class="steps sm abar" aria-label="${rs.d} of ${rs.n} families visited">${Array.from({length:rs.n},(_,i)=>`<span class="stp ${i<rs.d?'on':''} ${i===rs.d?'nx':''}"></span>`).join('')}</div>`}
   return `<div class="meter abar" style="height:10px" aria-label="${a.pct}% done"><i style="width:${a.pct}%;background:linear-gradient(90deg,#10B981,#A3E635)"></i></div>`}
