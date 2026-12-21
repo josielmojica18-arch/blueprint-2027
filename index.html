@@ -650,6 +650,50 @@ details.past summary{cursor:pointer;font-size:13.5px}
  .sheet-item .x{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(251,113,133,.2);color:var(--red)}
  .sheet hr{border:0;border-top:1px solid var(--line);margin:6px 8px}
 }
+/* ===== phone: native-feeling shell ===== */
+.ph-title,.ph-add,.m-grab{display:none}
+@media(max-width:720px){
+ header.top{position:sticky;top:0;width:100%;margin:0;border-radius:0;border:0;border-bottom:1px solid var(--line);box-shadow:none;flex-wrap:nowrap;gap:10px;
+   padding:calc(6px + env(safe-area-inset-top)) 14px 6px;min-height:calc(50px + env(safe-area-inset-top));background:var(--glassSolid);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+ header.top .brand{gap:10px;min-width:0;flex:1}
+ header.top .brand-btn{width:34px;height:34px;border-radius:10px}
+ header.top .brand-btn .ico{width:19px;height:19px}
+ header.top .titles{display:none}
+ .ph-title{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ header.top .top-actions{margin-left:auto;gap:6px}
+ header.top .top-actions .icon-btn,header.top .d-add{display:none}
+ .ph-add{display:grid;place-items:center;width:44px;height:44px;margin:-5px -6px -5px 0;border-radius:50%;color:var(--cyanT)}
+ .ph-add .ico{width:26px;height:26px;stroke-width:2.2}
+ .ph-add[aria-expanded="true"] .ico{transform:rotate(45deg)}
+ main{padding-top:12px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .bnav{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none;padding:3px 6px calc(3px + env(safe-area-inset-bottom))}
+ .bn{min-height:49px;border-radius:12px;font-size:10px;font-weight:600;background:none!important}
+ .bn .ico{width:24px;height:24px}
+ #toasts{bottom:calc(74px + env(safe-area-inset-bottom))}
+ .sheet{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:6px 10px calc(14px + env(safe-area-inset-bottom));max-height:86vh;animation:sheetUp .34s cubic-bezier(.2,.9,.25,1)}
+ @keyframes sheetUp{from{transform:translateY(100%)}}
+ .q-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 4px 8px}
+ .q-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;border-radius:18px;background:var(--chip);font-size:12.5px;font-weight:700;color:var(--text)}
+ .q-tile .ico{width:24px;height:24px;color:var(--cyanT)}
+ .q-meta{font-size:12.5px;color:var(--mute);font-weight:600}
+ .q-row{min-height:52px;padding-top:4px;padding-bottom:4px}
+ .q-row .hdot{width:40px;height:40px}
+ /* forms become bottom sheets */
+ .modal-bg{place-items:end stretch;padding:0}
+ .modal{width:100%;max-height:90vh;border-radius:24px 24px 0 0;padding:6px 18px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .34s cubic-bezier(.2,.9,.25,1)}
+ .m-grab{display:block;margin:2px auto 0}
+ .modal input,.modal select,.modal textarea{font-size:16px!important;min-height:46px}
+ .modal .row.wrap>.btn{flex:1 1 auto;min-height:50px;justify-content:center}
+ /* 44pt targets */
+ .btn{min-height:44px}
+ .mini-x{width:38px;height:38px}
+}
+/* press feedback the moment a finger lands */
+@media(hover:none){
+ button,.btn,[role=button],a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ button:active:not(:disabled),.btn:active,[role=button]:active{transform:scale(.95);filter:brightness(1.15);transition:transform 0s,filter 0s}
+ .sheet-item:active,.q-tile:active{background:var(--line2)}
+}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
 </head>
@@ -1066,7 +1110,7 @@ function rHeader(){
   return `<header class="top">
    <div class="brand">
      <button class="brand-btn" data-act="menu" aria-label="Open menu${syncState()==='error'?' (sync needs attention)':''}" aria-expanded="${ui.menu}">${ic('layers')}${dotHTML()}</button>
-     <div class="titles"><span class="t-main" contenteditable="true" spellcheck="false" data-ce="title">${esc(state.title)}</span><span class="t-sub" contenteditable="true" spellcheck="false" data-ce="subtitle">${esc(state.subtitle)}</span></div>
+     <span class="ph-title">${esc((state.tabs.find(t=>t.id===state.activeTab)||{}).name||'')}</span><div class="titles"><span class="t-main" contenteditable="true" spellcheck="false" data-ce="title">${esc(state.title)}</span><span class="t-sub" contenteditable="true" spellcheck="false" data-ce="subtitle">${esc(state.subtitle)}</span></div>
      ${ui.menu?`<div class="menu glass" role="menu">
        ${state.activeTab==='today'?`<button data-act="tdCustom">${ic('sliders')}${state.today.drawer?'Close Today layout':'Customize Today layout'}</button><hr>`:state.activeTab==='overview'?`<button data-act="ovCustomM">${ic('sliders')}${ui.ovCustom?'Close Overview layout':'Customize Overview'}</button><hr>`:''}
        <button data-act="addTab">${ic('plus')}Add Custom Tab</button>
@@ -1083,7 +1127,8 @@ function rHeader(){
    <div class="tabs-wrap"><nav class="tabs" id="tabs"><span class="nav-ribbon" id="ribbon"></span>${tabs}</nav></div>
    <div class="top-actions">
      <button class="icon-btn" data-act="theme" aria-label="Toggle theme">${ic(state.theme==='light'?'moon':'sun')}</button>
-     <button class="btn pri" data-act="addGoal">${ic('plus')}<span class="addgoal-label">Add Goal</span></button>
+     <button class="btn pri d-add" data-act="addGoal">${ic('plus')}<span class="addgoal-label">Add Goal</span></button>
+     <button class="ph-add" data-act="quick" aria-label="Quick add" aria-expanded="${!!ui.quick}">${ic('plus')}</button>
    </div></header>`;
 }
 
@@ -1744,11 +1789,22 @@ function rCustom(t){
 /* ================= phone bottom tab bar ================= */
 const tabIcon=t=>t.kind==='builtin'?t.icon:t.kind==='checklist'?'checklist':'note';
 const shortName=t=>t.id==='goals'?'Goals':t.name;
+function rQuick(){const ti=todayIdx(),rs=roundStats(),D=state.debts.filter(d=>d.total>0&&d.paid<d.total),cg=state.goals.filter(isCount);
+  const tile=(act,icon,label,extra='')=>`<button class="q-tile" data-act="${act}" data-qclose="1" ${extra}>${ic(icon)}<span>${label}</span></button>`;
+  return `<div class="sheet-bg" data-act="quick"></div><div class="sheet glass q-sheet" role="dialog" aria-label="Quick add"><div class="grabber"></div>
+   <div class="q-grid">${tile('todoNew','checklist','To-do')}${tile('quickThought','pen','Thought')}${tile('addEvent','calendar','Event')}${tile('addGoal','target','Goal')}</div>
+   <h4>Log</h4>
+   ${D.map(d=>`<button class="sheet-item" data-act="debtPay" data-id="${esc(d.id)}" data-qclose="1">${ic(d.kind==='car'?'car':d.kind==='card'?'card':'dollar')}<span class="grow">${esc(d.name)} payment</span><span class="q-meta">${debtPct(d)}% paid</span></button>`).join('')}
+   <button class="sheet-item" data-act="ccIncome" data-qclose="1">${ic('plus')}<span class="grow">Extra income</span></button>
+   ${state.families.length?`<button class="sheet-item" data-act="visitLog" data-qclose="1">${ic('users')}<span class="grow">Shepherding visit</span><span class="q-meta">${rs.d}/${rs.n} · V${rs.r+1}</span></button>`:''}
+   ${state.habits.length||cg.length?`<h4>Today</h4>${state.habits.map(h=>`<div class="sheet-item q-row"><span class="grow">${esc(h.name)}</span><button class="hdot v${h.days[ti]}${P('h'+h.id+ti)}" data-act="habit" data-id="${h.id}" data-d="${ti}" aria-label="Cycle ${esc(h.name)} for today">${h.days[ti]===1?ic('check'):''}</button></div>`).join('')}
+     ${cg.map(g=>`<div class="sheet-item q-row"><span class="grow">${esc(g.name)} <span class="q-meta">${g.count}/${g.target}</span></span><button class="hdot ${g.days[ti]?'v1':'v0'}${P('gd'+g.id)}" data-act="goalDay" data-id="${g.id}" data-i="${ti}" aria-label="Mark ${esc(g.name)} done today">${g.days[ti]?ic('check'):''}</button></div>`).join('')}`:''}</div>`}
 function rBottomNav(){
   const tabs=state.tabs,many=tabs.length>5,main=many?tabs.slice(0,4):tabs,rest=many?tabs.slice(4):[];
   const moreOn=rest.some(t=>t.id===state.activeTab);
   const nav=`<nav class="bnav" aria-label="Sections">${main.map(t=>`<button class="bn ${t.id===state.activeTab?'on':''}" data-act="tab" data-id="${esc(t.id)}" ${t.id===state.activeTab?'aria-current="page"':''}>${ic(tabIcon(t))}<span>${esc(shortName(t))}</span></button>`).join('')}
     ${many?`<button class="bn ${moreOn||ui.more?'on':''}" data-act="moreSheet" aria-expanded="${!!ui.more}">${ic(moreOn&&!ui.more?tabIcon(rest.find(t=>t.id===state.activeTab)):'more')}<span>${moreOn&&!ui.more?esc(shortName(rest.find(t=>t.id===state.activeTab))):'More'}</span></button>`:''}</nav>`;
+  if(ui.quick) return nav+rQuick();
   if(!ui.more) return nav;
   return nav+`<div class="sheet-bg" data-act="moreSheet"></div><div class="sheet glass" role="dialog" aria-label="More sections"><div class="grabber"></div>
     ${rest.length?`<h4>More sections</h4>`:''}${rest.map(t=>`<button class="sheet-item ${t.id===state.activeTab?'on':''}" data-act="tab" data-id="${esc(t.id)}">${ic(tabIcon(t))}<span class="grow">${esc(t.name)}</span>${ui.editTabs&&t.kind!=='builtin'?`<span class="x" data-act="removeTab" data-id="${esc(t.id)}" role="button" aria-label="Remove ${esc(t.name)}">${ic('x','sm')}</span>`:ic('arrowR','sm')}</button>`).join('')}
@@ -1861,7 +1917,10 @@ function positionRibbon(){
 }
 
 /* ================= toast & modal ================= */
-function toast(msg,err){
+/* haptics: a short tick only when something was actually saved (Android vibrate; iOS 17.4+ switch-input trick) */
+const haptic=(()=>{let lab;return ()=>{try{if(!matchMedia('(hover:none)').matches)return;if(navigator.vibrate){navigator.vibrate(10);return}
+  if(!lab){lab=document.createElement('label');lab.setAttribute('aria-hidden','true');lab.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.tabIndex=-1;i.setAttribute('switch','');lab.appendChild(i);document.body.appendChild(lab)}lab.click()}catch(e){}}})();
+function toast(msg,err){if(!err)haptic();
   const el=document.createElement('div');el.className='glass toast'+(err?' err':'');el.innerHTML=ic(err?'alert':'check')+`<span>${esc(msg)}</span>`;
   $('#toasts').appendChild(el);setTimeout(()=>{el.style.transition='opacity .3s,transform .3s';el.style.opacity='0';el.style.transform='translateY(10px)';setTimeout(()=>el.remove(),320)},2600);
 }
@@ -1881,7 +1940,7 @@ function renderModal(){
     else input=`<input id="${id}" name="${f.key}" type="${f.type||'text'}" value="${esc(v)}" ${f.required?'required':''} ${f.min!=null?`min="${f.min}"`:''} ${f.step?`step="${f.step}"`:''}>`;
     return `<label class="${f.full===false?'':'full'}" for="${id}">${esc(f.label)}${input}</label>`;
   };
-  root.innerHTML=`<div class="modal-bg" data-modal-bg="1"><form class="glass modal" id="modal-form" role="dialog" aria-modal="true" aria-label="${esc(c.title)}">
+  root.innerHTML=`<div class="modal-bg" data-modal-bg="1"><form class="glass modal" id="modal-form" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><div class="grabber m-grab" aria-hidden="true"></div>
     <div class="row between"><h3 style="font-size:17px">${esc(c.title)}</h3><button type="button" class="mini-x" data-modal="cancel" aria-label="Close">${ic('x','sm')}</button></div>
     ${c.text?`<p class="mute" style="margin:0;font-size:14px">${esc(c.text)}</p>`:''}
     ${c.fields?`<div class="fgrid">${c.fields.map(field).join('')}</div>`:''}
@@ -1946,7 +2005,12 @@ const byId=(arr,id)=>arr.find(x=>x.id===id);
 const TRACK=v=>({key:'track',label:'Track it with',type:'select',value:v,options:[['steps','Checklist of steps'],['count','Weekly counter (+1 each time)'],['slider','Percent you set (− / + in 5% steps)'],['visits','Auto: shepherding visits'],...state.debts.map(d=>['debt:'+d.id,`Auto: ${d.name} payoff`])],full:false});
 const A={
   menu(){ui.menu=!ui.menu},
-  moreSheet(){ui.more=!ui.more},
+  moreSheet(){ui.more=!ui.more;ui.quick=false},
+  quick(){ui.quick=!ui.quick;ui.more=false;ui.menu=false},
+  quickThought(){openModal({title:'New thought',fields:[{key:'text',label:'Thought',value:'',required:true}],okText:'Add to brain dump',onOk:v=>{const t=v.text.trim();if(!t)return false;state.inbox.unshift({id:uid(),text:t});save();render();toast('Added to brain dump')}});return 'skip'},
+  visitLog(){const rs=roundStats(),left=state.families.filter(f=>!f.done[rs.r]);if(!left.length){toast(`Round ${rs.r+1} is complete`);return 'skip'}
+    openModal({title:`Log a visit · V${rs.r+1}`,text:`${rs.label} round · ${rs.d}/${rs.n} done`,fields:[{key:'fid',label:'Family',type:'select',value:left[0].id,options:left.map(f=>[f.id,f.name])},{key:'date',label:'Date',type:'date',value:dkey(new Date())}],okText:'Log visit',
+      onOk:v=>{const f=byId(state.families,v.fid);if(!f)return false;f.done[rs.r]=true;f.dates[rs.r]=v.date||dkey(new Date());recordHistory();save();render();const n=roundStats(rs.r);toast(`${f.name} · V${rs.r+1} logged · ${n.d}/${n.n}`)}});return 'skip'},
   installApp(){installApp();ui.menu=false;render();return 'skip'},
   syncOpen(){if(ui.menu){ui.menu=false;render()}openSync();return 'skip'},
   gcalSettings(){if(ui.menu){ui.menu=false;render()}openGcal();return 'skip'},
@@ -1986,7 +2050,7 @@ const A={
   todoNew(){openModal({title:'New next action',fields:[{key:'text',label:'Action',value:'',required:true},{key:'pri',label:'Priority',type:'select',value:'med',options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Length',type:'select',value:'30',options:[15,30,45,60,90,120].map(d=>[String(d),d+' min']),full:false},{key:'due',label:'Due',type:'date',value:dkey(new Date()),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false}],okText:'Add',
     onOk:v=>{const text=v.text.trim();if(!text)return false;const id=uid();state.todos.push({id,text,pri:v.pri,due:v.due||'',time:v.time||'',dur:+v.dur||30,done:false});save();render();toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
-  goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length;pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
+  goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length;pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count!==g.target)haptic();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
   goalStep(el){const g=byId(state.goals,el.dataset.id);if(!g||!isSteps(g))return;const x=g.steps[+el.dataset.i];if(!x)return;x.done=!x.done;recordHistory();if(x.done)toast(g.steps.every(y=>y.done)?`${g.name}: all steps done`:`Done: ${x.t}`)},
   goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
   awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
@@ -2043,7 +2107,7 @@ const A={
     ui.schedUndo=undo.length?undo:null;ui.schedAt=Date.now();save();render();toast(ok?`Scheduled ${ok} to-do${ok===1?'':'s'}${late?` · ${late} after due date`:''}${miss?` · ${miss} didn't fit`:''}`:'No open time found',!ok);return 'skip'},
   schedUndo(){(ui.schedUndo||[]).forEach(p=>{const t=byId(state.todos,p.id);if(t){t.due=p.due;t.time=p.time}});ui.schedUndo=null;save();render();toast('Scheduling undone');return 'skip'},
   habR(el){ui.habR=el.dataset.v},
-  habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;pop='h'+h.id+d}},
+  habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;if(h.days[d]===1)haptic();pop='h'+h.id+d}},
   addHabit(){openModal({title:'Add habit',fields:[{key:'name',label:'Habit',value:'',required:true}],okText:'Add',onOk:v=>{if(!v.name.trim())return false;state.habits.push({id:uid(),name:v.name.trim(),days:[0,0,0,0,0,0,0]});save();render()}});return 'skip'},
   delHabit(el){const h=byId(state.habits,el.dataset.id);if(!h)return;confirmBox('Delete habit?',`“${h.name}” and its week will be removed.`,'Delete',()=>{state.habits=state.habits.filter(x=>x!==h);save();render()});return 'skip'},
   areaOpen(el){const a=state.progress.areas[+el.dataset.i];a.open=!a.open},
@@ -2139,6 +2203,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
   if(!el){if(ui.menu&&!e.target.closest('.menu')){ui.menu=false;render()}return}
   const fn=A[el.dataset.act];if(!fn)return;
+  if(el.dataset.qclose&&ui.quick){ui.quick=false;render()}
   const r=fn(el,e);
   if(r==='skip')return;
   if(el.dataset.act!=='menu'&&!el.closest('.menu'))ui.menu=false;
@@ -2184,6 +2249,18 @@ document.addEventListener('change',e=>{
     e.preventDefault();drag.ghost.style.left=(e.clientX-drag.ox)+'px';drag.ghost.style.top=(e.clientY-drag.oy)+'px';
     const t=document.elementFromPoint(e.clientX,e.clientY),card=t&&t.closest('.mcard');document.querySelectorAll('.mcard.drop').forEach(x=>{if(x!==card)x.classList.remove('drop')});card&&card.classList.add('drop')},{passive:false});
   document.addEventListener('click',e=>{if(Date.now()-(window._bpDragT||0)<350){e.stopPropagation();e.preventDefault()}},true);
+/* phone sheets follow the finger down and dismiss past a threshold */
+(()=>{let st=null;
+  document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('.sheet,.modal');if(!sh||innerWidth>720||e.target.closest('input,select,textarea,[contenteditable]')){st=null;return}
+    st={sh,y:e.touches[0].clientY,x:e.touches[0].clientX,t:Date.now(),dy:0,on:false}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;const dy=e.touches[0].clientY-st.y,dx=e.touches[0].clientX-st.x;
+    if(!st.on){if(dy>6&&dy>Math.abs(dx)&&st.sh.scrollTop<=0){st.on=true;st.t=Date.now();st.sh.style.animation='none';st.sh.style.transition='none'}else if(Math.abs(dy)>6||Math.abs(dx)>6){st=null;return}else return}
+    e.preventDefault();st.dy=Math.max(0,dy-6);st.sh.style.transform=`translateY(${st.dy}px)`},{passive:false});
+  const end=()=>{if(!st||!st.on){st=null;return}const {sh,dy,t}=st;st=null;const v=dy/Math.max(1,Date.now()-t);
+    if(dy>110||(v>.5&&dy>30)){sh.style.transition='transform .2s ease-in';sh.style.transform='translateY(110%)';setTimeout(()=>{if(sh.classList.contains('modal'))closeModal();else{ui.more=false;ui.quick=false;render()}},190)}
+    else{sh.style.transition='transform .28s cubic-bezier(.2,.9,.25,1)';sh.style.transform=''}};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+})();
   document.addEventListener('pointerup',e=>end(e));document.addEventListener('pointercancel',e=>end(e,true));
 })();
 document.addEventListener('keydown',e=>{
