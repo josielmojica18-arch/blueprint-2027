@@ -604,6 +604,8 @@ svg text.link{cursor:pointer}svg text.link:hover{fill:var(--cyanT)}
 @media(max-width:560px){.load{flex-wrap:wrap;row-gap:6px;padding:8px 8px 10px 12px}.load>b{display:none}.load-n{flex:1;white-space:normal}.load-bar{order:3;flex-basis:100%}}
 .load-w{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:5px;padding:1px 5px;margin-right:6px}
 .mini-x.sched{color:var(--cyanT)}
+.t3l .t3t{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.t3l.done .t3t{text-decoration:line-through;opacity:.6}
+.t3g .t3in::placeholder{color:var(--ink);opacity:.5;font-style:italic}.t3pin{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px dashed var(--line2);background:none;color:var(--mute);border-radius:50%;cursor:pointer;padding:0}.t3pin .ico{width:13px;height:13px}.t3pin:hover{color:var(--cyanT);border-color:var(--cyanT)}
 .hm-list{display:flex;flex-direction:column;gap:12px}.hm-h{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}.hm-h i{width:9px;height:9px;border-radius:3px;flex:none}.hm-h .mute{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
 svg.hm{display:block}svg.hm .e{fill:rgba(148,163,184,.13)}html.light svg.hm .e{fill:rgba(15,40,60,.08)}svg.hm-mon text{font-size:8px;fill:var(--mute);font-weight:600}
 .hist-row{display:grid;grid-template-columns:120px minmax(60px,1fr) auto;gap:12px;align-items:center;font-size:13px;padding:9px 12px;border-radius:12px;background:var(--chip)}
@@ -858,7 +860,7 @@ function normalize(raw){
   s.progress.week=clamp(Number(s.progress.week)||1,1,12);
   s.reflect.steps=fixArr(s.reflect.steps,x=>({id:x.id||uid(),text:String(x.text||''),done:!!x.done}));
   s.stepper=fixArr(s.stepper,x=>({id:x.id||uid(),text:String(x.text||''),done:!!x.done}));
-  s.today.top3=Array.from({length:3},(_,i)=>({t:String(s.today.top3?.[i]?.t||''),d:!!s.today.top3?.[i]?.d}));
+  s.today.top3=Array.from({length:3},(_,i)=>({t:String(s.today.top3?.[i]?.t||''),d:!!s.today.top3?.[i]?.d,tid:String(s.today.top3?.[i]?.tid||'')}));
   s.gym=Array.from({length:7},(_,i)=>({d:DAYS[i],l:String(s.gym?.[i]?.l||''),done:!!s.gym?.[i]?.done}));
   s.selDay=clamp(Number(s.selDay)||0,0,6);
   s.awake=clamp(Number(s.awake)||16,8,20);
@@ -927,12 +929,17 @@ function histAt(d){for(let i=0;i<420;i++){const v=state.history[dkey(addDays(d,-
 function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))}
 function weekLabel(k){const a=parseD(k);if(!a)return k;const b=addDays(a,6);return `${MON[a.getMonth()]} ${a.getDate()} – ${a.getMonth()===b.getMonth()?'':MON[b.getMonth()]+' '}${b.getDate()}`}
 /* new day: finished Top 3 clear, unfinished carry over. new week: archive habits, gym, Top 3, reset + reflection, then start fresh */
+/* Top 3: slots linked to a to-do mirror it; empty slots suggest today's most important to-dos */
+function syncTop3(){(state.today.top3||[]).forEach(x=>{if(!x.tid)return;const t=byId(state.todos,x.tid);if(!t){x.tid='';return}x.t=t.text;x.d=!!t.done})}
+function top3Suggest(){const tk=dkey(new Date()),used=new Set(state.today.top3.map(x=>x.tid).filter(Boolean)),pr={high:0,med:1,low:2};
+  const c=state.todos.filter(t=>!t.done&&!used.has(t.id)&&t.due&&t.due<=tk).sort((a,b)=>(pr[a.pri]??1)-(pr[b.pri]??1)||(a.due<tk?-1:0)-(b.due<tk?-1:0)||((a.time?toMin(a.time):9999)-(b.time?toMin(b.time):9999)));
+  const out=[];let k=0;state.today.top3.forEach((x,i)=>{out[i]=!x.t.trim()&&!x.tid?c[k++]||null:null});return out}
 function rollover(){
   const now=new Date(),wk=dkey(weekStart(now)),day=dkey(now);let res=false;
-  if(state.today.day!==day){
+  if(state.today.day!==day){syncTop3();
     state.weekAcc.top3+=state.today.top3.filter(x=>x.d&&x.t.trim()).length;
     const left=state.today.top3.filter(x=>!x.d&&x.t.trim());
-    state.today.top3=[0,1,2].map(i=>left[i]||{t:'',d:false});
+    state.today.top3=[0,1,2].map(i=>left[i]||{t:'',d:false,tid:''});
     state.today.day=day;res='day';
   }
   if(state.weekKey!==wk){
@@ -1552,8 +1559,11 @@ function rToday(){
      <div class="timeline" data-fit="110" data-fo="3">${evs.map(e=>{const c=ITEM_COLOR(e),isC=cf.has(e.kind+e.id);return `<div class="tl ${e.start<=nm&&e.end>nm?'now':e.end<=nm?'past':''}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${e.kind==='gc'?'gc':''} ${isC?'conflict':''}" ${act(e)} style="border-left-color:${c}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}">${esc(e.title)}${isC?'<em class="cf">Conflict</em>':''}<div class="faint" style="font-size:12px;font-weight:500">Until ${fmt12(e.end)} · ${fmtH((e.end-e.start)/60)}${e.free?' · free':''}</div></button></div>`}).join('')||`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
      ${gcal.enabled&&gcal.fetched?`<div class="faint" style="font-size:12px;margin-top:8px">Includes Google Calendar · updated ${esc(ago(gcal.fetched))}</div>`:''}</section>`,
    top3:`<section class="glass card tb tb-top3"><div class="card-h"><h3>${ic('star')}Top 3 priorities</h3><span class="badge b-lime">${state.today.top3.filter(x=>x.d).length}/3</span></div>
-     ${state.today.top3.map((x,i)=>`<div class="li ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<input type="text" value="${esc(x.t)}" data-bind="today.top3.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" id="t3-${i}" class="t3in" style="background:transparent;border:0;${x.d?'text-decoration:line-through;opacity:.6':''}"></div>`).join('')}
-     <div class="faint" style="font-size:12px">Tomorrow, finished priorities clear and unfinished ones carry over.</div></section>`,
+     ${(syncTop3(),0)||''}${(()=>{const sg=top3Suggest();return state.today.top3.map((x,i)=>{const g=sg[i];
+       if(x.tid)return `<div class="li t3l ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<span class="t3t ed" data-act="edit" data-kind="todo" data-id="${esc(x.tid)}" role="button" tabindex="0" title="Edit to-do">${esc(x.t)}</span><button class="mini-x" data-act="top3Clear" data-i="${i}" aria-label="Clear priority ${i+1}" title="Clear this slot">${ic('x','sm')}</button></div>`;
+       if(g)return `<div class="li t3g">${ck(false,'top3Take',`data-i="${i}" data-id="${esc(g.id)}"`,'t3'+i,'lime')}<input type="text" value="" data-bind="today.top3.${i}.t" placeholder="${esc(g.text)}" aria-label="Priority ${i+1}, suggested: ${esc(g.text)}" id="t3-${i}" class="t3in" style="background:transparent;border:0"><button class="t3pin" data-act="top3Pin" data-i="${i}" data-id="${esc(g.id)}" title="Keep this suggestion" aria-label="Keep suggestion">${ic('plus','sm')}</button></div>`;
+       return `<div class="li ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<input type="text" value="${esc(x.t)}" data-bind="today.top3.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" id="t3-${i}" class="t3in" style="background:transparent;border:0;${x.d?'text-decoration:line-through;opacity:.6':''}"></div>`}).join('')})()}
+     <div class="faint" style="font-size:12px">Faded = suggested from today's to-dos. Check to finish, + to keep, or type your own.</div></section>`,
    habits:`<section class="glass card tb tb-habits"><div class="card-h"><h3>${ic('habits')}Habits checklist</h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix" title="Open the week matrix">Week${ic('arrowR','sm')}</button></div>
      <div class="stack" style="gap:8px" data-fit="100" data-fo="2">${state.habits.map(h=>`<div class="li"><button class="hdot v${h.days[ti]}${P('h'+h.id+ti)}" data-act="habit" data-id="${h.id}" data-d="${ti}" aria-label="Cycle ${esc(h.name)}">${h.days[ti]===1?ic('check'):''}</button><span class="txt">${esc(h.name)}</span><span class="mute" style="font-size:12px">${h.days[ti]===1?'Done':h.days[ti]===2?'Low-energy':''}</span></div>`).join('')||'<div class="empty">No habits yet.</div>'}</div></section>`,
    todo:`<section class="glass card tb tb-todo"><div class="card-h"><h3>${ic('checklist')}To-do list</h3><span class="badge b-cyan">${state.todos.filter(t=>!t.done).length} open</span></div>
@@ -1966,7 +1976,10 @@ const A={
   weekNav(el){const v=+el.dataset.v;ui.weekOff=v===0?0:clamp((ui.weekOff||0)+v,-26,52);const ws=viewWeek();
     if(gcal.enabled&&mcpApi&&(!gcal.from||dkey(ws)<gcal.from||dkey(addDays(ws,7))>gcal.to))setTimeout(()=>gcalFetch('nav'),0)},
   editEvent(el){const e=byId(state.events,el.dataset.id);if(e)eventModal(e);return 'skip'},
-  top3(el){const x=state.today.top3[+el.dataset.i];x.d=!x.d;pop='t3'+el.dataset.i},
+  top3(el){const x=state.today.top3[+el.dataset.i];if(x.tid){const t=byId(state.todos,x.tid);if(t){t.done=!t.done;x.d=t.done;if(t.done)toast('To-do done')}}else x.d=!x.d;pop='t3'+el.dataset.i},
+  top3Take(el){const x=state.today.top3[+el.dataset.i],t=byId(state.todos,el.dataset.id);if(!t)return;t.done=true;Object.assign(x,{t:t.text,d:true,tid:t.id});pop='t3'+el.dataset.i;toast('To-do done')},
+  top3Pin(el){const x=state.today.top3[+el.dataset.i],t=byId(state.todos,el.dataset.id);if(!t)return;Object.assign(x,{t:t.text,d:false,tid:t.id})},
+  top3Clear(el){Object.assign(state.today.top3[+el.dataset.i],{t:'',d:false,tid:''})},
   schedTodo(el){const t=byId(state.todos,el.dataset.id);if(!t)return 'skip';const prev={id:t.id,due:t.due,time:t.time},r=placeTodo(t);
     if(!r){toast('No open time in the next 2 weeks for this one',true);return 'skip'}ui.schedUndo=[prev];ui.schedAt=Date.now();save();render();toast(`Scheduled ${DAYS[(r.d.getDay()+6)%7]} ${fmt12(r.st)}${r.late?' · after its due date':''}`);return 'skip'},
   planWeek(){const pr={high:0,med:1,low:2},list=state.todos.filter(t=>!t.done&&!t.time).sort((a,b)=>(pr[a.pri]??1)-(pr[b.pri]??1)||(a.due||'9999').localeCompare(b.due||'9999'));
