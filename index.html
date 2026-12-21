@@ -435,7 +435,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .gm-v{font-size:22px;font-weight:800;line-height:1.15}.gm-v small{font-size:12px;color:var(--mute);font-weight:600;margin-left:2px}
 .gm-c{margin-top:auto;display:flex;flex-direction:column;gap:6px;min-width:0}
 .gm-add{align-items:center;justify-content:center;gap:6px;border-style:dashed;background:transparent;color:var(--mute);font-weight:700;font-size:13px}.gm-add:hover{color:var(--ink);border-color:var(--line2)}
-.gm-pace{font-size:11px;font-weight:700}
+.gm-pace{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm .days7{gap:4px;flex-wrap:nowrap}.gm .d7{width:26px;height:26px;flex:none}
 .gm .counter{align-self:flex-start}
 .gm-link{font-size:12.5px;padding:0;text-align:left}
@@ -933,6 +933,14 @@ function autoInfo(g){
   if(g.src==='cc'||/^debt:/.test(g.src)){const c=debtOf(g.src);if(!c)return {pct:0,label:'debt removed',src:'debt payoff',go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'};return {pct:debtPct(c),label:c.total>0?`${money(c.paid)} of ${money(c.total)}`:'set the starting amount',src:`${c.name.toLowerCase()} payoff`,go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'}}
   const rs=roundStats();return {pct:rs.pct,label:`${rs.d}/${rs.n} this round`,src:`shepherding visits, round ${rs.r+1} (${rs.label})`,go:'data-tab="goals" data-filter="Spiritual" data-target="shep-card"'};
 }
+/* status line for auto goals: [text,color] */
+function autoStatus(g){const G='var(--limeT)',C='var(--cyanT)',Y='var(--med, #FBBF24)';
+  if(g.src==='cc'||/^debt:/.test(g.src)){const d=debtOf(g.src);if(!d)return ['Relink it in Edit goal',Y];if(d.total<=0)return ['Set the starting amount',Y];if(d.paid>=d.total)return ['Paid off',G];
+    const mk=dkey(new Date()).slice(0,7),paid=d.log.some(x=>String(x.d).slice(0,7)===mk);if(!(d.mo>0))return [paid?'Paid this month':'Set a monthly payment',paid?C:Y];
+    const n=Math.ceil((d.total-d.paid)/d.mo),e=new Date();e.setMonth(e.getMonth()+n);return [`${paid?'Paid':'Due'} this month · ~${MON[e.getMonth()]} '${String(e.getFullYear()).slice(2)}`,paid?C:Y]}
+  const rs=roundStats();if(!rs.n)return ['Add families',Y];if(rs.d>=rs.n)return ['Round complete',G];
+  const now=new Date(),L=VL(),y=now.getFullYear(),a=new Date(y,rs.r*L,1),b=new Date(y,rs.r*L+L,1),f=clamp((now-a)/(b-a),0,1),due=Math.floor(rs.n*f);
+  return rs.d>=due?[`On pace · ${rs.n-rs.d} to go`,C]:[`${due-rs.d} behind pace`,Y]}
 const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):isSteps(g)?stepsPct(g):g.progress;
 const debtOf=src=>state.debts.find(d=>src==='cc'?d.id==='cc':'debt:'+d.id===src);
 const debtPct=c=>c.total>0?clamp(Math.round(c.paid/c.total*100),0,100):0;
@@ -1317,7 +1325,7 @@ function goalSpark(){
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${spline(idx.map(i=>[xs(i),ys(pts[i])]))}" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/></svg>`}
 function goalMini(g){
   let val,ctl;
-  if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button>`}
+  if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button><span class="gm-pace" style="color:${autoStatus(g)[1]}">${esc(autoStatus(g)[0])}</span>`}
   else if(isCount(g)){val=`${g.count}<small>/${g.target} this week</small>`;ctl=`${goalCounter(g)}<span class="gm-pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>`}
   else if(isSteps(g)){const d=g.steps.filter(x=>x.done).length;val=`${d}<small>/${g.steps.length} steps</small>`;ctl=goalSteps(g)}
   else{val=`${g.progress}<small>%</small>`;ctl=goalPctStep(g)}
@@ -1494,7 +1502,7 @@ function rGoals(){
     <button class="btn" data-act="addGoal">${ic('plus','sm')}Add goal</button></div>
    <div class="goal-cards" id="goal-cards">${gl.map(g=>{const ai=state.progress.areas.findIndex(a=>a.name===g.area);return `<div class="glass gc" id="gc-${g.id}"><div class="row between"><span class="badge">${g.area}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button></div>
      <b class="ed" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>${ai>=0?`<button class="row between link" style="padding:2px 4px;margin:-2px -4px" data-act="go" data-tab="progress" data-area="${ai}" data-target="area-${ai}" title="See ${g.area} weekly tactics">`:'<div class="row between">'}${isAuto(g)?`<span class="pct" style="color:var(--limeT)">${autoInfo(g).pct}%</span>${ring(autoInfo(g).pct,COLORS.lime,42,5)}`:isCount(g)?`<span class="pct" style="color:var(--limeT)">${g.count}<span class="faint" style="font-size:15px">/${g.target} this week</span></span>${ring(weekPct(g),COLORS.lime,42,5)}`:isSteps(g)?`<span class="pct" style="color:var(--limeT)">${g.steps.filter(x=>x.done).length}<span class="faint" style="font-size:15px">/${g.steps.length} steps</span></span>${ring(stepsPct(g),COLORS.lime,42,5)}`:`<span class="pct" style="color:var(--limeT)">${g.progress}%</span>${ring(g.progress,COLORS.lime,42,5)}`}${ai>=0?'</button>':'</div>'}
-     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
+     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button><span class="pace" style="color:${autoStatus(g)[1]}">${esc(autoStatus(g)[0])}</span>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
    <div class="grid2 mason" style="align-items:start">${W.filter(w=>show(w[0])).map(w=>w[1]).join('')}</div></div>`;
 }
 
