@@ -307,7 +307,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 @media(max-width:720px){.hide-sm{display:none}}
 .ev.once::after{content:'1×';position:absolute;top:3px;right:5px;font-size:9.5px;font-weight:800;opacity:.75}
 .ev.gc{cursor:pointer;touch-action:auto}
-.ev.gc,.ev.td{display:block;padding-right:18px}.ev.td{cursor:pointer;touch-action:auto;border-color:#A3E63599;background:repeating-linear-gradient(135deg,rgba(163,230,53,.16) 0 4px,rgba(163,230,53,.06) 4px 8px)}.ev.td .gmark{position:absolute;top:5px;right:5px;display:block;line-height:0;opacity:.7}.ev.td .gmark svg{width:10px;height:10px}.ev.short .et,.ev.short small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.short .cf{display:none}.ev.gc .gmark{position:absolute;top:5px;right:5px;display:block;line-height:0;opacity:.7}.ev.gc .gmark svg{width:10px;height:10px}
+.ev.gc,.ev.tdo{display:block;padding-right:18px}.ev.tdo{cursor:pointer;touch-action:auto;border-color:#A3E63599;background:repeating-linear-gradient(135deg,rgba(163,230,53,.16) 0 4px,rgba(163,230,53,.06) 4px 8px)}.ev.tdo .gmark{position:absolute;top:5px;right:5px;display:block;line-height:0;opacity:.7}.ev.tdo .gmark svg{width:10px;height:10px}.ev.short .et,.ev.short small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.short .cf{display:none}.ev.gc .gmark{position:absolute;top:5px;right:5px;display:block;line-height:0;opacity:.7}.ev.gc .gmark svg{width:10px;height:10px}
 .ev.conflict{box-shadow:inset 3px 0 0 var(--red),0 0 0 1.5px rgba(248,113,113,.7)}
 .cf{display:inline-block;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
 .ev .cf{display:inline-block;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:1px}
@@ -598,6 +598,12 @@ svg text.link{cursor:pointer}svg text.link:hover{fill:var(--cyanT)}
 .flash{outline:2px solid var(--cyan)!important;outline-offset:3px;transition:outline-color 1.2s}
 .banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;font-size:13.5px}
 .banner .ico{color:var(--cyanT);flex:none}.banner>.grow{flex:1 1 220px;min-width:0}
+.load{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--chip);margin-bottom:10px;font-size:12.5px;min-height:38px}
+.load b{flex:none}.load-bar{flex:1;min-width:40px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.load-bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+.load-n{flex:none;color:var(--mute);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.load .btn{flex:none;white-space:nowrap}
+@media(max-width:560px){.load{flex-wrap:wrap;row-gap:6px;padding:8px 8px 10px 12px}.load>b{display:none}.load-n{flex:1;white-space:normal}.load-bar{order:3;flex-basis:100%}}
+.load-w{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:5px;padding:1px 5px;margin-right:6px}
+.mini-x.sched{color:var(--cyanT)}
 .hm-list{display:flex;flex-direction:column;gap:12px}.hm-h{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}.hm-h i{width:9px;height:9px;border-radius:3px;flex:none}.hm-h .mute{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
 svg.hm{display:block}svg.hm .e{fill:rgba(148,163,184,.13)}html.light svg.hm .e{fill:rgba(15,40,60,.08)}svg.hm-mon text{font-size:8px;fill:var(--mute);font-weight:600}
 .hist-row{display:grid;grid-template-columns:120px minmax(60px,1fr) auto;gap:12px;align-items:center;font-size:13px;padding:9px 12px;border-radius:12px;background:var(--chip)}
@@ -1134,12 +1140,36 @@ function rWheel(){
       <div class="row"><input type="range" min="0" max="10" value="${x.cur}" data-bind="wheel.${i}.cur" data-live="wc${i}" data-rerender="1" aria-label="${esc(x.name)} current"><input type="range" min="0" max="10" value="${x.tgt}" data-bind="wheel.${i}.tgt" data-live="wt${i}" data-rerender="1" style="accent-color:#C084FC" aria-label="${esc(x.name)} target"></div></div>`).join('')}</div>`:''}
   </section>`;
 }
+
+/* ---------- workload: free gaps, load meter, auto-scheduling ---------- */
+function dayGaps(d,from){const base=new Date(d.getFullYear(),d.getMonth(),d.getDate()),wake=toMin(state.sleep.wake);let bed=toMin(state.sleep.bed);if(bed<=wake)bed+=1440;bed=Math.min(bed,1440);
+  let s0=Math.max(wake,from||0);if(s0>=bed)return [];
+  const iv=dayItems(base).filter(x=>!x.free&&x.end>s0&&x.start<bed).map(x=>[Math.max(x.start,s0),Math.min(x.end,bed)]).sort((a,b)=>a[0]-b[0]),g=[];let c=s0;
+  iv.forEach(([a,b])=>{if(a>c)g.push([c,a]);c=Math.max(c,b)});if(bed>c)g.push([c,bed]);return g}
+function nowMin(){const n=new Date();return n.getHours()*60+n.getMinutes()}
+function loadInfo(){const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),end=addDays(weekStart(t0),6),ek=dkey(end);let free=0;
+  for(let d=new Date(today);d<=end;d=addDays(d,1)){const from=dkey(d)===dkey(today)?nowMin():0;free+=dayGaps(d,from).reduce((a,[x,y])=>a+(y-x),0)}
+  const tk=dkey(today),list=state.todos.filter(t=>!t.done&&!t.time&&(!t.due||t.due<=ek)),load=list.reduce((a,t)=>a+(Number(t.dur)||30),0);
+  return {free,load,n:list.length,pct:free?Math.round(load/free*100):(load?999:0),end:ek,tk}}
+function hm(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`}
+function rLoad(){const L=loadInfo(),c=L.pct>=100?'var(--red)':L.pct>=70?'#FBBF24':'#A3E635',w=L.n?Math.max(3,Math.min(100,L.pct)):0,un=ui.schedUndo&&Date.now()-(ui.schedAt||0)<180000;
+  return `<div class="load" title="Unscheduled to-dos due by Sunday compared with your free time through Sunday${L.pct>=999?' · no free time left':L.n?' · '+L.pct+'% of free time':''}"><b>Load</b><div class="load-bar"><i style="width:${w}%;background:${c}"></i></div>
+    <span class="load-n">${L.pct>=100?'<em class="load-w">Over</em>':''}${L.n?`${hm(L.load)} to fit`:'All timed'} · ${hm(L.free)} free</span>
+    ${un?`<button class="btn sm" data-act="schedUndo" title="Undo scheduling">${ic('restore','sm')}Undo</button>`:''}${L.n?`<button class="btn sm pri" data-act="planWeek" title="Give every to-do a time this week">${ic('calendar','sm')}Fit week</button>`:''}</div>`}
+function findSlot(t,cap,used){const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),dur=Math.max(5,Number(t.dur)||30),tk=dkey(today),hard=addDays(today,14),days=[];
+  const dated=t.due&&t.due>=tk,due=dated?parseD(t.due):null;
+  if(dated){days.push(due);for(let d=new Date(today);d<due;d=addDays(d,1))days.push(d);for(let d=addDays(due,1);d<=hard;d=addDays(d,1))days.push(d)}
+  else for(let d=new Date(today);d<=hard;d=addDays(d,1))days.push(d);
+  const pass=capped=>{for(const d of days){const dk=dkey(d);if(capped&&cap&&!dated&&(used[dk]||0)+dur>cap)continue;const from=Math.max(toMin(state.sleep.wake)+30,dk===tk?Math.ceil((nowMin()+5)/15)*15:0);
+    for(const [x,y] of dayGaps(d,from)){const st=Math.ceil(x/15)*15;if(y-st>=dur)return {d,st,late:dated&&dk>t.due}}}return null};
+  return pass(true)||(cap?pass(false):null)}
+function placeTodo(t,cap,used){const r=findSlot(t,cap,used);if(!r)return null;const dk=dkey(r.d);if(used)used[dk]=(used[dk]||0)+(Number(t.dur)||30);t.due=dk;t.time=String(Math.floor(r.st/60)).padStart(2,'0')+':'+String(r.st%60).padStart(2,'0');return r}
 function todoItem(t){
   const dl=[t.due?`${ic('calendar','sm')}${fmtDate(t.due)}`:'',t.time?fmt12(toMin(t.time)):'',`${ic('clock','sm')}${t.dur}m`].filter(Boolean);
   const overdue=!t.done&&t.due&&t.due<dkey(new Date());
   return `<div class="li ${t.done?'done':''}">${ck(t.done,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}
    <div class="txt"><div class="txt-main ed" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.text)}</div><div class="meta"><span class="badge b-${t.pri}">${t.pri.toUpperCase()}</span>${dl.map(x=>`<span class="row" style="gap:3px">${x}</span>`).join('')}${overdue?'<span style="color:var(--red);font-weight:700">Overdue</span>':''}</div></div>
-   <button class="mini-x" data-act="delTodo" data-id="${t.id}" aria-label="Delete to-do">${ic('x','sm')}</button></div>`;
+   ${!t.done&&!t.time?`<button class="mini-x sched" data-act="schedTodo" data-id="${t.id}" aria-label="Find a time for this to-do" title="Find a time">${ic('clock','sm')}</button>`:''}<button class="mini-x" data-act="delTodo" data-id="${t.id}" aria-label="Delete to-do">${ic('x','sm')}</button></div>`;
 }
 function sortedTodos(){const o={high:0,med:1,low:2};return [...state.todos].sort((a,b)=>(a.done-b.done)||(o[a.pri]-o[b.pri])||String(a.due||'9').localeCompare(String(b.due||'9')))}
 function rTodoForm(idp){
@@ -1150,7 +1180,7 @@ function rTodoForm(idp){
 function rTodos(){
   const open=state.todos.filter(t=>!t.done).length;
   return `<section class="glass card" id="todo-card"><div class="card-h"><h3>${ic('checklist')}Priority to-do <span class="mute" style="font-weight:600">· next actions</span></h3><span class="badge b-cyan">${open} open</span></div>
-   <div class="stack" style="gap:7px">${sortedTodos().map(todoItem).join('')||'<div class="empty">All clear. Add your next action below.</div>'}</div>${rTodoForm('ov')}</section>`;
+   ${rLoad()}<div class="stack" style="gap:7px">${sortedTodos().map(todoItem).join('')||'<div class="empty">All clear. Add your next action below.</div>'}</div>${rTodoForm('ov')}</section>`;
 }
 function rInbox(){
   return `<section class="glass card" id="inbox-card"><div class="card-h"><h3>${ic('inbox')}Quick capture inbox</h3>
@@ -1302,8 +1332,8 @@ function tTodos(){
   const open=sortedTodos().filter(t=>!t.done),today=dkey(new Date());
   return `<section class="glass bt bt-todo" id="todo-card">
    <div class="bt-h"><h3>${ic('checklist')}To-do</h3><span class="row" style="gap:6px"><span class="badge b-cyan">${open.length}</span><button class="btn sm pri" data-act="todoNew" aria-label="Add a to-do">${ic('plus','sm')}</button></span></div>
-   <div class="td-list">${open.map(t=>`<div class="td">${ck(false,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="td-t"><span class="ed" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
-     <small><i class="pd pd-${t.pri}"></i>${t.due?fmtDate(t.due):'No date'}${t.time?' · '+fmt12(toMin(t.time)):''}${t.due&&t.due<today?' · <b style="color:var(--red)">Overdue</b>':''}</small></div></div>`).join('')||'<div class="empty">All clear. Tap + to add your next action.</div>'}</div></section>`;
+   ${rLoad()}<div class="td-list">${open.map(t=>`<div class="td">${ck(false,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="td-t"><span class="ed" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
+     <small><i class="pd pd-${t.pri}"></i>${t.due?fmtDate(t.due):'No date'}${t.time?' · '+fmt12(toMin(t.time)):''}${t.due&&t.due<today?' · <b style="color:var(--red)">Overdue</b>':''}</small></div>${t.time?'':`<button class="mini-x sched" data-act="schedTodo" data-id="${t.id}" aria-label="Find a time for this to-do" title="Find a time">${ic('clock','sm')}</button>`}</div>`).join('')||'<div class="empty">All clear. Tap + to add your next action.</div>'}</div></section>`;
 }
 function weekStrip(){
   const wi=wakeInfo(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -1454,7 +1484,7 @@ function rHourly(){
     return `<div class="cal-col ${i===ti?'today':''}" data-day="${i}" style="height:${body}px">${gridLines}
      ${items.map(x=>{const top=(Math.max(x.start,CAL.S*60)-CAL.S*60)*CAL.H/60,h=Math.max(18,(Math.min(x.end,CAL.E*60)-Math.max(x.start,CAL.S*60))*CAL.H/60);if(x.end<=CAL.S*60||x.start>=CAL.E*60)return '';
        const pos=`top:${top}px;height:${h}px;left:calc(4px + (100% - 8px) * ${x.lane} / ${x.lanes});right:auto;width:calc((100% - 8px) / ${x.lanes} - ${x.lanes>1?2:0}px)`,isC=cf.has(x.kind+x.id),tag=isC?(x.lanes>1?'<em class="cf" title="Conflict">!</em>':'<em class="cf">Conflict</em>'):'',tm=`<small>${fmt12(x.start)} – ${fmt12(x.end)}</small>`;
-       if(x.kind==='todo')return `<div class="ev td ${isC?'conflict':''} ${h<46?'short':''}" id="td-${esc(x.id)}" data-act="edit" data-kind="todo" data-id="${esc(x.id)}" role="button" tabindex="0" title="To-do · tap to edit" style="${pos};color:var(--ink)"><span class="gmark">${ic('checklist')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
+       if(x.kind==='todo')return `<div class="ev tdo ${isC?'conflict':''} ${h<46?'short':''}" id="td-${esc(x.id)}" data-act="edit" data-kind="todo" data-id="${esc(x.id)}" role="button" tabindex="0" title="To-do · tap to edit" style="${pos};color:var(--ink)"><span class="gmark">${ic('checklist')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
        if(x.kind==='gc')return `<div class="ev gc ${isC?'conflict':''} ${h<46?'short':''}" id="gc-${esc(x.id)}" data-act="gcalEvent" data-gid="${esc(x.id)}" role="button" tabindex="0" title="Google Calendar${x.cal?' · '+esc(x.cal):''} · tap for details" style="${pos};background:${gcCol(x)}2e;border-color:${gcCol(x)}aa;color:var(--ink)"><span class="gmark">${ic('calendar')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
        const c=COLORS[x.color];return `<div class="ev ${isC?'conflict':''} ${x.once?'once':''} ${h<46?'short':''}" id="ev-${x.id}" data-ev="${x.id}" style="${pos};background:${c}2e;border-color:${c}88;color:var(--ink)" tabindex="0" title="${x.once?'One-time block':'Repeats every week'}"><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`}).join('')}
      ${i===ti&&nm>=CAL.S*60&&nm<=CAL.E*60?`<div class="now-line" style="top:${(nm-CAL.S*60)*CAL.H/60}px"></div>`:''}</div>`}).join('');
@@ -1527,7 +1557,7 @@ function rToday(){
    habits:`<section class="glass card tb tb-habits"><div class="card-h"><h3>${ic('habits')}Habits checklist</h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix" title="Open the week matrix">Week${ic('arrowR','sm')}</button></div>
      <div class="stack" style="gap:8px" data-fit="100" data-fo="2">${state.habits.map(h=>`<div class="li"><button class="hdot v${h.days[ti]}${P('h'+h.id+ti)}" data-act="habit" data-id="${h.id}" data-d="${ti}" aria-label="Cycle ${esc(h.name)}">${h.days[ti]===1?ic('check'):''}</button><span class="txt">${esc(h.name)}</span><span class="mute" style="font-size:12px">${h.days[ti]===1?'Done':h.days[ti]===2?'Low-energy':''}</span></div>`).join('')||'<div class="empty">No habits yet.</div>'}</div></section>`,
    todo:`<section class="glass card tb tb-todo"><div class="card-h"><h3>${ic('checklist')}To-do list</h3><span class="badge b-cyan">${state.todos.filter(t=>!t.done).length} open</span></div>
-     <div class="stack" style="gap:7px" data-fit="110" data-fo="1">${sortedTodos().map(todoItem).join('')||'<div class="empty">Nothing to do.</div>'}</div>${rTodoForm('td')}</section>`,
+     ${rLoad()}<div class="stack" style="gap:7px" data-fit="110" data-fo="1">${sortedTodos().map(todoItem).join('')||'<div class="empty">Nothing to do.</div>'}</div>${rTodoForm('td')}</section>`,
    dump:`<section class="glass card fillcard tb tb-dump"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
      <textarea data-bind="brainDump" placeholder="Everything on your mind before bed…" style="min-height:160px;flex:1" aria-label="Brain dump" id="bd-today" data-fit="70" data-fo="1">${esc(state.brainDump)}</textarea></section>`
   };
@@ -1937,6 +1967,13 @@ const A={
     if(gcal.enabled&&mcpApi&&(!gcal.from||dkey(ws)<gcal.from||dkey(addDays(ws,7))>gcal.to))setTimeout(()=>gcalFetch('nav'),0)},
   editEvent(el){const e=byId(state.events,el.dataset.id);if(e)eventModal(e);return 'skip'},
   top3(el){const x=state.today.top3[+el.dataset.i];x.d=!x.d;pop='t3'+el.dataset.i},
+  schedTodo(el){const t=byId(state.todos,el.dataset.id);if(!t)return 'skip';const prev={id:t.id,due:t.due,time:t.time},r=placeTodo(t);
+    if(!r){toast('No open time in the next 2 weeks for this one',true);return 'skip'}ui.schedUndo=[prev];ui.schedAt=Date.now();save();render();toast(`Scheduled ${DAYS[(r.d.getDay()+6)%7]} ${fmt12(r.st)}${r.late?' · after its due date':''}`);return 'skip'},
+  planWeek(){const pr={high:0,med:1,low:2},list=state.todos.filter(t=>!t.done&&!t.time).sort((a,b)=>(pr[a.pri]??1)-(pr[b.pri]??1)||(a.due||'9999').localeCompare(b.due||'9999'));
+    const tk=dkey(new Date()),dl=Math.max(1,Math.round((addDays(weekStart(),7)-new Date(new Date().toDateString()))/864e5)),ud=list.filter(t=>!t.due||t.due<tk).reduce((a,t)=>a+(Number(t.dur)||30),0),cap=Math.max(60,Math.ceil(ud/dl/15)*15+30),used={};
+    const undo=[];let ok=0,late=0,miss=0;list.forEach(t=>{const prev={id:t.id,due:t.due,time:t.time},r=placeTodo(t,cap,used);if(r){undo.push(prev);ok++;if(r.late)late++}else miss++});
+    ui.schedUndo=undo.length?undo:null;ui.schedAt=Date.now();save();render();toast(ok?`Scheduled ${ok} to-do${ok===1?'':'s'}${late?` · ${late} after due date`:''}${miss?` · ${miss} didn't fit`:''}`:'No open time found',!ok);return 'skip'},
+  schedUndo(){(ui.schedUndo||[]).forEach(p=>{const t=byId(state.todos,p.id);if(t){t.due=p.due;t.time=p.time}});ui.schedUndo=null;save();render();toast('Scheduling undone');return 'skip'},
   habR(el){ui.habR=el.dataset.v},
   habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;pop='h'+h.id+d}},
   addHabit(){openModal({title:'Add habit',fields:[{key:'name',label:'Habit',value:'',required:true}],okText:'Add',onOk:v=>{if(!v.name.trim())return false;state.habits.push({id:uid(),name:v.name.trim(),days:[0,0,0,0,0,0,0]});save();render()}});return 'skip'},
