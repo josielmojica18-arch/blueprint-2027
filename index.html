@@ -598,6 +598,8 @@ svg text.link{cursor:pointer}svg text.link:hover{fill:var(--cyanT)}
 .flash{outline:2px solid var(--cyan)!important;outline-offset:3px;transition:outline-color 1.2s}
 .banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;font-size:13.5px}
 .banner .ico{color:var(--cyanT);flex:none}.banner>.grow{flex:1 1 220px;min-width:0}
+.hm-list{display:flex;flex-direction:column;gap:12px}.hm-h{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}.hm-h i{width:9px;height:9px;border-radius:3px;flex:none}.hm-h .mute{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
+svg.hm{display:block}svg.hm .e{fill:rgba(148,163,184,.13)}html.light svg.hm .e{fill:rgba(15,40,60,.08)}svg.hm-mon text{font-size:8px;fill:var(--mute);font-weight:600}
 .hist-row{display:grid;grid-template-columns:120px minmax(60px,1fr) auto;gap:12px;align-items:center;font-size:13px;padding:9px 12px;border-radius:12px;background:var(--chip)}
 @media(max-width:560px){.hist-row{grid-template-columns:1fr 80px}.hist-row>span{grid-column:1/-1}}
 .spark{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}
@@ -1541,9 +1543,25 @@ function rToday(){
 /* ================= HABITS ================= */
 function spark(id){const ws=state.weekHistory.slice(-6).map(w=>{const h=w.habits.find(x=>x.id===id);return h?h.score:null});if(!ws.some(v=>v!=null))return '<span class="faint" style="font-size:11.5px">—</span>';
   return `<span class="spark" title="Last ${ws.length} weeks: ${ws.map(v=>v==null?'–':v+'%').join(', ')}">${ws.map(v=>`<i style="height:${v==null?2:Math.max(2,v/100*18)}px;background:${v==null?'var(--line2)':v>=85?'#A3E635':'#22D3EE'}"></i>`).join('')}</span>`}
+const HM_COL=['#FBBF24','#2DD4BF','#60A5FA','#A78BFA','#F472B6','#A3E635','#22D3EE','#FB923C'];
+function habRPills(){const v=ui.habR==='past'?'past':'heat';return `<div class="pills"><button class="pill ${v==='heat'?'on':''}" data-act="habR" data-v="heat">Heatmap</button><button class="pill ${v==='past'?'on':''}" data-act="habR" data-v="past">Past weeks</button></div>`}
+function rHeatmap(){
+  const N=52,ws0=weekStart(),start=addDays(ws0,-(N-1)*7),today=new Date(),tk=dkey(today),byW={};state.weekHistory.forEach(w=>{byW[w.week]=w});
+  const P=10,C=8,Wd=N*P,Ht=7*P;
+  const mon=[];for(let i=0;i<N;i++){const d=addDays(start,i*7),pd=i?addDays(start,(i-1)*7):null;if((!pd&&addDays(d,21).getMonth()===d.getMonth())||(pd&&pd.getMonth()!==d.getMonth()))mon.push(`<text x="${i*P}" y="9">${MON[d.getMonth()]}</text>`)}
+  const rows=state.habits.map((h,hi)=>{const col=HM_COL[hi%HM_COL.length];let cells='',done=0,flat=[];
+    for(let i=0;i<N;i++){const wk=addDays(start,i*7),k=dkey(wk),cur=k===dkey(ws0),wh=byW[k],hh=cur?h:wh&&(wh.habits.find(x=>x.id===h.id)||wh.habits.find(x=>x.name===h.name));
+      for(let d=0;d<7;d++){const day=addDays(wk,d),dk=dkey(day);if(dk>tk)continue;const v=hh&&Array.isArray(hh.days)?+hh.days[d]||0:0;flat.push(v);if(v)done++;
+        cells+=`<rect x="${i*P}" y="${d*P}" width="${C}" height="${C}" rx="2" ${v?`fill="${col}" fill-opacity="${v===1?1:.45}"`:'class="e"'}${dk===tk?` stroke="var(--ink)" stroke-width="1.2"`:''}><title>${esc(h.name)} · ${DAYF[d]} ${fmtDate(dk)}: ${v===1?'done':v===2?'low-energy':'not done'}</title></rect>`}}
+    let st=0;for(let j=flat.length-1;j>=0;j--){if(flat[j])st++;else if(j===flat.length-1)continue;else break}
+    return `<div class="hm-row"><div class="hm-h"><i style="background:${col}"></i><b>${esc(h.name)}</b><span class="mute">${done} day${done===1?'':'s'}${st>1?` · ${st}-day streak`:''}</span></div><svg class="hm" viewBox="-1 -1 ${Wd+1} ${Ht+1}" width="100%" role="img" aria-label="${esc(h.name)} heatmap, last 52 weeks">${cells}</svg></div>`}).join('');
+  return `<section class="glass card" id="habit-heat"><div class="card-h"><h3>${ic('grid')}Habit heatmap</h3>${habRPills()}</div>
+   <svg class="hm hm-mon" viewBox="-1 0 ${Wd+1} 12" width="100%" aria-hidden="true">${mon.join('')}</svg>
+   <div class="hm-list" data-fit="120" data-fo="-1">${rows||'<div class="empty">No habits yet.</div>'}</div>
+   <div class="faint" style="font-size:12px;margin-top:8px">Last 52 weeks · one square per day · bright = done, soft = low-energy. Older weeks fill in as each Monday saves the week.</div></section>`}
 function rWeekHistory(){
   const wh=[...state.weekHistory].reverse().slice(0,12);
-  return `<section class="glass card" id="week-history"><div class="card-h"><h3>${ic('restore')}Past weeks</h3><span class="mute" style="font-size:12px">Saved automatically each Monday</span></div>
+  return `<section class="glass card" id="week-history"><div class="card-h"><h3>${ic('restore')}Past weeks</h3>${habRPills()}</div><div class="faint" style="font-size:12px;margin:-4px 0 10px">Saved automatically each Monday</div>
    ${wh.length?`<div class="stack" style="gap:6px">${wh.map(w=>`<div class="hist-row"><b>${weekLabel(w.week)}</b><div class="meter"><i style="width:${w.habitAvg}%;background:${SC(w.habitAvg)}"></i></div><span class="mute">Habits <b style="color:var(--ink)">${w.habitAvg}%</b> · Gym ${w.gym}/7 · Top 3 done ${w.top3} · Reset ${w.reset[0]}/${w.reset[1]}</span></div>`).join('')}</div>`:'<div class="empty">When a new week starts on Monday, this week’s habits, gym days, Top 3 and weekly reset are saved here, and they start fresh.</div>'}</section>`;
 }
 function rHabitTrend(){
@@ -1570,7 +1588,7 @@ function rHabits(){
    <div style="overflow-x:auto" data-fit="150"><table class="htable"><thead><tr><th>Habit</th>${DAYS.map((d,i)=>`<th style="${i===ti?'color:var(--cyanT)':''}">${d}</th>`).join('')}<th>Score</th><th>Past wks</th><th></th></tr></thead>
    <tbody>${state.habits.map(h=>{const s=habitScore(h);return `<tr><td><span class="ed" data-act="edit" data-kind="habit" data-id="${h.id}" role="button" tabindex="0" title="Rename">${esc(h.name)}</span></td>${h.days.map((v,d)=>`<td><button class="hdot v${v}${P('h'+h.id+d)}" data-act="habit" data-id="${h.id}" data-d="${d}" aria-label="${esc(h.name)} ${DAYF[d]}: ${v===1?'done':v===2?'low-energy':'not done'}">${v===1?ic('check'):''}</button></td>`).join('')}
      <td><span class="score" style="color:${s>=85?'var(--limeT)':s>=50?'var(--cyanT)':'var(--mute)'}">${s}%</span></td><td>${spark(h.id)}</td><td><button class="mini-x" data-act="delHabit" data-id="${h.id}" aria-label="Delete habit">${ic('x','sm')}</button></td></tr>`}).join('')}</tbody></table></div>
-   ${state.habits.length?'':'<div class="empty">No habits yet.</div>'}</section><div class="grid2 mason">${rHabitTrend()}${rWeekHistory()}</div></div>`;
+   ${state.habits.length?'':'<div class="empty">No habits yet.</div>'}</section><div class="grid2 mason">${rHabitTrend()}${ui.habR==="past"?rWeekHistory():rHeatmap()}</div></div>`;
 }
 
 /* ================= PROGRESS ================= */
@@ -1919,6 +1937,7 @@ const A={
     if(gcal.enabled&&mcpApi&&(!gcal.from||dkey(ws)<gcal.from||dkey(addDays(ws,7))>gcal.to))setTimeout(()=>gcalFetch('nav'),0)},
   editEvent(el){const e=byId(state.events,el.dataset.id);if(e)eventModal(e);return 'skip'},
   top3(el){const x=state.today.top3[+el.dataset.i];x.d=!x.d;pop='t3'+el.dataset.i},
+  habR(el){ui.habR=el.dataset.v},
   habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;pop='h'+h.id+d}},
   addHabit(){openModal({title:'Add habit',fields:[{key:'name',label:'Habit',value:'',required:true}],okText:'Add',onOk:v=>{if(!v.name.trim())return false;state.habits.push({id:uid(),name:v.name.trim(),days:[0,0,0,0,0,0,0]});save();render()}});return 'skip'},
   delHabit(el){const h=byId(state.habits,el.dataset.id);if(!h)return;confirmBox('Delete habit?',`“${h.name}” and its week will be removed.`,'Delete',()=>{state.habits=state.habits.filter(x=>x!==h);save();render()});return 'skip'},
