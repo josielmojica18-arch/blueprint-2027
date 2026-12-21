@@ -432,7 +432,7 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .gm-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
 .gm-h .glink{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:left;padding:0}
 .gm-a{font-size:10.5px;color:var(--faint);font-weight:600;flex:none}
-.gm-v{font-size:22px;font-weight:800;line-height:1.15}.gm-v small{font-size:12px;color:var(--mute);font-weight:600;margin-left:2px}
+.gm-v{font-size:22px;font-weight:800;line-height:1.15;display:flex;align-items:baseline;min-width:0;white-space:pre}.gm-v small{font-size:12px;color:var(--mute);font-weight:600;margin-left:2px}
 .gm-c{margin-top:auto;display:flex;flex-direction:column;gap:6px;min-width:0}
 .gm-add{align-items:center;justify-content:center;gap:6px;border-style:dashed;background:transparent;color:var(--mute);font-weight:700;font-size:13px}.gm-add:hover{color:var(--ink);border-color:var(--line2)}
 .gm-pace{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -612,6 +612,8 @@ svg text.link{cursor:pointer}svg text.link:hover{fill:var(--cyanT)}
 .vfreq select{width:auto;min-height:30px;padding:3px 26px 3px 10px;font-size:12.5px;font-weight:700;border-radius:99px}
 .hm-list{display:flex;flex-direction:column;gap:12px}.hm-h{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:5px}.hm-h i{width:9px;height:9px;border-radius:3px;flex:none}.hm-h .mute{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums}
 svg.hm{display:block}svg.hm .e{fill:rgba(148,163,184,.13)}html.light svg.hm .e{fill:rgba(15,40,60,.08)}svg.hm-mon text{font-size:8px;fill:var(--mute);font-weight:600}
+.gm-st{margin-left:auto;align-self:center;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-left:8px}
+.abar{width:100%;pointer-events:none}.abar.steps .stp{cursor:default}
 .debt{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--chip)}
 .debt-n{gap:7px;font-size:14px;color:var(--text);background:none;border:0;padding:0;cursor:pointer;min-width:0}.debt-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.debt-n .ic:last-child{opacity:.45}
 .debt-p{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--limeT)}.debt-p small{font-size:12px;font-weight:600;color:var(--mute)}
@@ -941,6 +943,9 @@ function autoStatus(g){const G='var(--limeT)',C='var(--cyanT)',Y='var(--med, #FB
   const rs=roundStats();if(!rs.n)return ['Add families',Y];if(rs.d>=rs.n)return ['Round complete',G];
   const now=new Date(),L=VL(),y=now.getFullYear(),a=new Date(y,rs.r*L,1),b=new Date(y,rs.r*L+L,1),f=clamp((now-a)/(b-a),0,1),due=Math.floor(rs.n*f);
   return rs.d>=due?[`On pace · ${rs.n-rs.d} to go`,C]:[`${due-rs.d} behind pace`,Y]}
+function autoBar(g){const a=autoInfo(g);
+  if(g.src==='visits'){const rs=roundStats();if(rs.n&&rs.n<=14)return `<div class="steps sm abar" aria-label="${rs.d} of ${rs.n} families visited">${Array.from({length:rs.n},(_,i)=>`<span class="stp ${i<rs.d?'on':''} ${i===rs.d?'nx':''}"></span>`).join('')}</div>`}
+  return `<div class="meter abar" style="height:10px" aria-label="${a.pct}% done"><i style="width:${a.pct}%;background:linear-gradient(90deg,#10B981,#A3E635)"></i></div>`}
 const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):isSteps(g)?stepsPct(g):g.progress;
 const debtOf=src=>state.debts.find(d=>src==='cc'?d.id==='cc':'debt:'+d.id===src);
 const debtPct=c=>c.total>0?clamp(Math.round(c.paid/c.total*100),0,100):0;
@@ -1325,7 +1330,7 @@ function goalSpark(){
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${spline(idx.map(i=>[xs(i),ys(pts[i])]))}" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/></svg>`}
 function goalMini(g){
   let val,ctl;
-  if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button><span class="gm-pace" style="color:${autoStatus(g)[1]}">${esc(autoStatus(g)[0])}</span>`}
+  if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`${autoBar(g)}<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button>`;const st=autoStatus(g);val+=`<span class="gm-st" style="color:${st[1]}">${esc(st[0])}</span>`}
   else if(isCount(g)){val=`${g.count}<small>/${g.target} this week</small>`;ctl=`${goalCounter(g)}<span class="gm-pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>`}
   else if(isSteps(g)){const d=g.steps.filter(x=>x.done).length;val=`${d}<small>/${g.steps.length} steps</small>`;ctl=goalSteps(g)}
   else{val=`${g.progress}<small>%</small>`;ctl=goalPctStep(g)}
@@ -1502,7 +1507,7 @@ function rGoals(){
     <button class="btn" data-act="addGoal">${ic('plus','sm')}Add goal</button></div>
    <div class="goal-cards" id="goal-cards">${gl.map(g=>{const ai=state.progress.areas.findIndex(a=>a.name===g.area);return `<div class="glass gc" id="gc-${g.id}"><div class="row between"><span class="badge">${g.area}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button></div>
      <b class="ed" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>${ai>=0?`<button class="row between link" style="padding:2px 4px;margin:-2px -4px" data-act="go" data-tab="progress" data-area="${ai}" data-target="area-${ai}" title="See ${g.area} weekly tactics">`:'<div class="row between">'}${isAuto(g)?`<span class="pct" style="color:var(--limeT)">${autoInfo(g).pct}%</span>${ring(autoInfo(g).pct,COLORS.lime,42,5)}`:isCount(g)?`<span class="pct" style="color:var(--limeT)">${g.count}<span class="faint" style="font-size:15px">/${g.target} this week</span></span>${ring(weekPct(g),COLORS.lime,42,5)}`:isSteps(g)?`<span class="pct" style="color:var(--limeT)">${g.steps.filter(x=>x.done).length}<span class="faint" style="font-size:15px">/${g.steps.length} steps</span></span>${ring(stepsPct(g),COLORS.lime,42,5)}`:`<span class="pct" style="color:var(--limeT)">${g.progress}%</span>${ring(g.progress,COLORS.lime,42,5)}`}${ai>=0?'</button>':'</div>'}
-     ${isAuto(g)?(a=>`<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button><span class="pace" style="color:${autoStatus(g)[1]}">${esc(autoStatus(g)[0])}</span>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
+     ${isAuto(g)?(a=>`${autoBar(g)}<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button><span class="pace" style="color:${autoStatus(g)[1]}">${esc(autoStatus(g)[0])}</span>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
    <div class="grid2 mason" style="align-items:start">${W.filter(w=>show(w[0])).map(w=>w[1]).join('')}</div></div>`;
 }
 
