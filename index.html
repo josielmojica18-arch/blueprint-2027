@@ -851,6 +851,17 @@ html.light .gc-v>.behind{color:#8A5A00}
 .rb-past .rb-scroll{display:flex;flex-direction:column;gap:7px}.pwk{display:grid;gap:2px;flex:none;text-align:left;background:var(--sf2);border-radius:12px;padding:10px 12px;width:100%;min-width:0}.pwk b{font-size:13.5px;font-weight:600}.pwk span{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pwk .none{color:var(--faint)}.pwk small{font-size:12px;color:var(--mute)}
 @media(max-width:720px){.tbento.rb{grid-template-areas:"week" "energy" "weekly" "reset" "cycle" "past"}.rb textarea{min-height:140px}.rb .energy button{max-width:none;height:50px}.rw{min-height:44px}}
 .gtools>.gt:first-child{grid-column:span 2}
+/* people */
+.tbento.pp{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.pp .tb-people{grid-row:1/3}.pp .tb{display:flex;flex-direction:column;gap:10px}.pp-l{display:flex;flex-direction:column;gap:6px;min-height:0}.pp.plfit .pp-l{flex:1;overflow-y:auto;overscroll-behavior:contain}.pp-l>*{flex:none}
+.ppl{display:flex;align-items:center;gap:12px;background:var(--sf2);border-radius:14px;padding:7px 12px 7px 8px;min-height:60px}.pp-m{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;min-height:44px}.pp-a{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sf3);font-size:14px;font-weight:700;color:var(--ink)}.pp-t{min-width:0}.pp-t b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-t small{display:block;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-s{font-size:13px;color:var(--mute);white-space:nowrap}.pp-s.due{color:var(--acT);font-weight:600}.ppl .btn{flex:none}
+.pp-w{display:flex;gap:6px}.pp-w span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.pp-w em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);height:16px}.pp-w u{display:block;position:relative;width:100%;height:76px;border-radius:6px;background:var(--sf2);overflow:hidden}.pp-w i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:color-mix(in srgb,var(--ac) 50%,var(--sf3))}.pp-w .now i{background:var(--ac)}
+.pp-d{display:flex;justify-content:space-between;gap:12px;text-align:left;background:var(--sf2);border-radius:12px;padding:9px 13px;width:100%}.pp-d span{min-width:0}.pp-d span+span{text-align:right;flex:none}.pp-d b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-d small{font-size:12.5px;color:var(--mute)}.pp-d.soon span+span small{color:var(--acT);font-weight:600}
+.pp-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--ac);color:var(--acInk);font-size:11.5px;font-weight:700}
+.pp-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:72px 24px}.pp-empty>.ico{width:34px;height:34px;color:var(--acT)}.pp-empty h3{margin:0;font-size:20px}.pp-empty p{margin:0 0 8px;max-width:420px;color:var(--mute);line-height:1.5}
+.td-ppl{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--acT);text-align:left;padding:0 2px;min-width:0;width:100%}.td-ppl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1099px){.tbento.pp{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.pp .tb-people{grid-row:auto}}
+@media(max-width:720px){.ppl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;padding:9px 12px 10px 9px}.pp-m{grid-column:1/3}.ppl .ck{grid-column:3;grid-row:1}.pp-s{grid-column:1;grid-row:2;padding-left:52px;align-self:center;white-space:normal}.ppl .btn{grid-column:2/4;grid-row:2;min-height:36px}.pp-empty{padding:44px 20px}.td-ppl{grid-column:2}#plan-pills .pill{padding-left:10px;padding-right:10px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1126,7 +1137,7 @@ function defaults(){
     cc:{total:6000,paid:1900,income:400},
     chain:[true,true,true,false,false,false,false,false,false,false,false,false],
     rotations:[],
-    plannerView:'hourly',
+    plannerView:'hourly',people:[],
     today:{day:dkey(new Date()),widgets:{plan:true,top3:true,habits:true,todo:true,dump:true},drawer:false,top3:[{t:'Finish talk outline',d:false},{t:'Gym session',d:false},{t:'Call one family',d:false}]},
     habits:[
       {id:uid(),name:'Bible reading',days:[1,1,2,1,0,0,0]},
@@ -1174,7 +1185,8 @@ function normalize(raw){
   s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'||/^debt:/.test(g.src||'')?g.src:'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
   if(!s.migSteps){s.goals.forEach(g=>{if(g.type==='slider'&&/leadership course/i.test(g.name)&&!g.steps.length){const k=Math.round(g.progress/100*8);g.type='steps';g.steps=Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<k}))}});s.migSteps=true}
   s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length;if(g.type==='steps'&&!g.steps.length)g.type='slider'});
-  s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done}));
+  s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done,...(t.pid?{pid:String(t.pid)}:{})}));
+  {const D=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'';s.people=fixArr(s.people,p=>({id:p.id||uid(),name:String(p.name||'Someone').slice(0,60),group:PGROUPS.includes(p.group)?p.group:'Other',every:PEVERY.some(e=>e[0]===+p.every)?+p.every:30,added:D(p.added)||dkey(new Date()),log:[...new Set((Array.isArray(p.log)?p.log:[]).filter(D))].sort().slice(-60),bday:D(p.bday),anniv:D(p.anniv)}))}
   s.inbox=fixArr(s.inbox,t=>({id:t.id||uid(),text:String(t.text||'')}));
   s.events=fixArr(s.events,e=>({id:e.id||uid(),day:clamp(Number(e.day)||0,0,6),start:Number(e.start)||540,end:Number(e.end)||600,title:String(e.title||'Block'),color:COLORS[e.color]?e.color:'cyan',date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:'',rep:['daily','weekdays'].includes(e.rep)?e.rep:''}));
   s.visitN=[1,2,3,4,6,12].includes(+s.visitN)?+s.visitN:3;{const N=s.visitN,L=12/N,R=[...Array(N).keys()];
@@ -1691,7 +1703,7 @@ function nxPaint(app,html){
     if(anim){const st=[...main.querySelectorAll('*')].map(x=>x.scrollTop),g=nxGhost(main,nxRect(main));[...g.querySelectorAll('*')].forEach((x,i)=>{if(st[i])x.scrollTop=st[i]});g.style.zIndex=5;
       g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}
     nxKids(app,tpl.content,cx);return ()=>{}}
-  if(['today','progress','reflect'].includes(state.activeTab)){const K='.tdx[data-k],.tl[data-k],.tactic[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
+  if((['today','progress','reflect'].includes(state.activeTab)||state.activeTab==='planner'&&state.plannerView==='people')){const K='.tdx[data-k],.tl[data-k],.tactic[data-k],.ppl[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
     nxKids(app,tpl.content,cx);
     return ()=>{const m=app.querySelector(':scope>main');sy.forEach(([c,y])=>{const f=y&&m.querySelector('.'+c+' [data-fit]');if(f)f.scrollTop=y});if(!anim)return;
       m.querySelectorAll(K).forEach(e=>{const a=was.get(e.dataset.k),b=e.getBoundingClientRect(),o={duration:360,easing:'cubic-bezier(.2,.9,.25,1)'};if(!a){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{...o,fill:'backwards'});return}
@@ -1995,6 +2007,34 @@ function rRotation(r){
      ${x.date?`<div class="meta"><span class="row" style="gap:3px">${ic('calendar','sm')}${fmtDate(x.date)}</span>${!x.done&&x.date<today?'<span style="color:var(--red);font-weight:700">Past due</span>':''}</div>`:''}</div></div>`).join('')||'<div class="empty">No entries yet. Add who or what is up next.</div>'}</div>
    <form class="qa qa3" data-form="rotItem" data-id="${r.id}"><input type="text" name="text" placeholder="Add an entry…" required aria-label="New entry for ${esc(r.name)}" id="ri-${r.id}"><input type="date" name="date" aria-label="Date (optional)" title="Date (optional)"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form></section>`;
 }
+/* ---------- people: who to keep up with, and when ---------- */
+const PGROUPS=['Family','Friends','Other'],PEVERY=[[7,'Every week'],[14,'Every 2 weeks'],[30,'Every month'],[61,'Every 2 months'],[91,'Every 3 months'],[182,'Twice a year'],[0,'Dates only, no reminders']];
+const dayDiff=k=>Math.round((parseD(k)-parseD(dkey(new Date())))/864e5);
+const inDays=n=>n===0?'today':n===1?'tomorrow':n<14?`in ${n} days`:n<60?`in ${Math.round(n/7)} weeks`:`in ${Math.round(n/30.4)} months`;
+const dayName=k=>{const d=parseD(k);return `${DAYS[(d.getDay()+6)%7]}, ${fmtDate(k)}`};
+function pplPlanned(p){return state.todos.find(t=>t.pid===p.id&&!t.done)}
+function pplInfo(p){const last=p.log[p.log.length-1]||'',due=p.every?dkey(addDays(parseD(last||p.added),p.every)):'',d=due?dayDiff(due):9999,plan=pplPlanned(p);return {p,last,due,d,plan,now:!!due&&d<=0&&!plan}}
+function pplDates(){const t=dkey(new Date()),out=[];state.people.forEach(p=>[['bday','Birthday'],['anniv','Anniversary']].forEach(([f,l])=>{if(!p[f])return;const m=p[f].slice(5),y=+t.slice(0,4),mk=Y=>{const [a,b]=m.split('-').map(Number);return dkey(new Date(Y,a-1,b))};let k=mk(y);if(k<t)k=mk(y+1);out.push({p,l,k,d:dayDiff(k)})}));return out.sort((a,b)=>a.d-b.d)}
+/* one line for the Today card: a date in the next week first, then who is due */
+function pplNudge(){const x=pplDates()[0];let t='';if(x&&x.d<=7)t=`${x.p.name}: ${x.l.toLowerCase()} ${x.d<2?inDays(x.d):'on '+DAYF[(parseD(x.k).getDay()+6)%7]}`;
+  else{const n=state.people.map(pplInfo).filter(i=>i.now);if(n.length)t=n.length===1?`Time to connect with ${n[0].p.name}`:`${n.length} people to connect with`}
+  return t?`<button class="td-ppl" data-act="go" data-tab="planner" data-view="people">${ic('users','sm')}<span>${esc(t)}</span></button>`:''}
+function rPeople(){
+  const fit=isFit(),L=state.people.map(pplInfo).sort((a,b)=>a.d-b.d||a.p.name.localeCompare(b.p.name)),tk=dkey(new Date()),dates=pplDates();
+  if(!L.length)return `<section class="glass card pp-empty">${ic('users')}<h3>Keep up with the people who matter</h3><p>Add someone and how often you want to connect. You will see who is next, and birthdays before they arrive.</p><button class="btn pri" data-act="pplAdd">${ic('plus','sm')}Add your first person</button></section>`;
+  const row=i=>{const p=i.p,done=i.last===tk,ev=(PEVERY.find(e=>e[0]===p.every)||PEVERY[2])[1];
+    const st=done?'Connected today':i.plan?`Planned ${i.plan.due?dayName(i.plan.due):''}${i.plan.time?', '+fmt12(toMin(i.plan.time)):''}`:!i.due?'':i.d<=0?'Time to connect':`Next ${inDays(i.d)}`;
+    return `<div class="ppl" data-k="pp-${p.id}"><button class="pp-m" data-act="pplEdit" data-id="${p.id}" aria-label="Edit ${esc(p.name)}"><span class="pp-a" aria-hidden="true">${esc(p.name.trim().split(/\s+/).filter((w,i)=>!i||!/^(and|y|&|de|la|del)$/i.test(w)).slice(0,2).map(w=>[...w][0]||'').join('').toUpperCase())}</span><span class="pp-t"><b>${esc(p.name)}</b><small>${p.group}${p.every?` · ${ev}`:''}${i.last&&!done?` · Last ${fmtDate(i.last)}`:''}</small></span></button>
+      <span class="pp-s ${i.now&&!done?'due':''}">${st}</span>
+      ${i.plan?`<button class="btn sm" data-act="edit" data-kind="todo" data-id="${i.plan.id}">${ic('edit','sm')}Change</button>`:`<button class="btn sm" data-act="pplPlan" data-id="${p.id}">${ic('calendar','sm')}Plan</button>`}
+      ${ck(done,'pplDone',`data-id="${p.id}" title="${done?'Undo':'Connected today'}"`,'pp'+p.id)}</div>`};
+  const A1=L.filter(i=>i.now||i.last===tk),B1=L.filter(i=>!A1.includes(i)&&i.p.every),C1=L.filter(i=>!A1.includes(i)&&!i.p.every),sec=(n,l)=>l.length?`<div class="td-g">${n}<span>${l.length}</span></div>${l.map(row).join('')}`:'';
+  const ws=weekStart(),W=Array.from({length:12},(_,i)=>{const a=dkey(addDays(ws,-7*(11-i))),b=dkey(addDays(ws,-7*(10-i)));return {a,n:state.people.reduce((s,p)=>s+p.log.filter(x=>x>=a&&x<b).length,0)}}),mx=Math.max(4,...W.map(w=>w.n)),mo=state.people.reduce((s,p)=>s+p.log.filter(x=>x.slice(0,7)===tk.slice(0,7)).length,0);
+  return `<div class="tbento pp ${fit?'plfit':''}" ${fit?`style="height:${Math.floor(VH()-PLTOP)}px"`:''}>
+   <section class="glass card tb tb-people"><div class="card-h"><h3>${ic('users')}People</h3></div><div class="pp-l" data-fit="100">${sec('Now',A1)||'<div class="td-g">Now</div><div class="td-none">You’re caught up with everyone.</div>'}${sec('Coming up',B1)}${sec('Dates only',C1)}</div></section>
+   <section class="glass card tb pp-c"><div class="card-h"><h3>${ic('heart')}Connections</h3><span class="td-c">${mo} this month</span></div><div class="pp-w" role="img" aria-label="Connections per week, last 12 weeks: ${W.map(w=>w.n).join(', ')}">${W.map((w,i)=>`<span class="${i===11?'now':''}" title="Week of ${fmtDate(w.a)}: ${w.n}"><em>${w.n||''}</em><u><i style="height:${w.n/mx*100}%"></i></u></span>`).join('')}</div><div class="rb-ends"><span>${fmtDate(W[0].a)}</span><span>This week</span></div></section>
+   <section class="glass card tb tb-dates"><div class="card-h"><h3>${ic('calendar')}Birthdays and dates</h3></div><div class="pp-l" data-fit="90">${dates.map(x=>`<button class="pp-d ${x.d<=7?'soon':''}" data-act="pplPlan" data-id="${x.p.id}" data-l="${x.l}" data-due="${x.k}" aria-label="Plan something for ${esc(x.p.name)}, ${x.l}"><span><b>${esc(x.p.name)}</b><small>${x.l}</small></span><span><b>${fmtDate(x.k)}</b><small>${inDays(x.d)}</small></span></button>`).join('')||'<div class="td-none">Tap a person to add a birthday or anniversary.</div>'}</div></section></div>`;
+}
 function rRotations(){
   const up=state.talks.filter(t=>!t.delivered).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const rs=roundStats(),fams=state.families.map(f=>({f,fr:famFresh(f)})).sort((a,b)=>a.fr.pct-b.fr.pct);
@@ -2010,12 +2050,12 @@ function rRotations(){
 }
 const PLTOP=80;
 function rPlanner(){
-  if(!['hourly','monthly','rotations'].includes(state.plannerView))state.plannerView='hourly';
+  if(!['hourly','monthly','rotations','people'].includes(state.plannerView))state.plannerView='hourly';
   const v=state.plannerView,gap=Math.max(1,Math.ceil(VL()/2));
   const side=v==='monthly'?(state.families.length?`<span class="pl-hint">Drag a visit to move it. Later visits keep ${gap===1?'a month':gap+' months'} apart.</span>`:'<span class="pl-hint">Add families in My Goals to plan visits here.</span>')
-    :v==='rotations'?`<button class="btn sm" data-act="addRotation">${ic('plus','sm')}Add rotation</button>`:'';
-  return `<div class="stack" style="gap:16px"><div class="pl-top"><div class="pills" id="plan-pills">${[['hourly','Week'],['monthly','2027'],['rotations','Rotations']].map(([k,l])=>`<button class="pill ${v===k?'on':''}" data-act="set" data-path="plannerView" data-v="${k}">${l}</button>`).join('')}</div>${side}</div>
-   ${v==='monthly'?rMonthly():v==='rotations'?rRotations():rHourly()}</div>`;
+    :v==='rotations'?`<button class="btn sm" data-act="addRotation">${ic('plus','sm')}Add rotation</button>`:v==='people'&&state.people.length?`<button class="btn sm" data-act="pplAdd">${ic('plus','sm')}Add person</button>`:'',due=state.people.filter(p=>pplInfo(p).now).length;
+  return `<div class="stack" style="gap:16px"><div class="pl-top"><div class="pills" id="plan-pills">${[['hourly','Week'],['monthly','2027'],['people','People'],['rotations','Rotations']].map(([k,l])=>`<button class="pill ${v===k?'on':''}" data-act="set" data-path="plannerView" data-v="${k}">${l}${k==='people'&&due?`<span class="pp-n" aria-label="${due} due">${due}</span>`:''}</button>`).join('')}</div>${side}</div>
+   ${v==='monthly'?rMonthly():v==='rotations'?rRotations():v==='people'?rPeople():rHourly()}</div>`;
 }
 
 /* ================= TODAY ================= */
@@ -2061,7 +2101,7 @@ function rToday(){
   const dn=new Date(),wi=wakeInfo(),N=tdNow(evs,nm);
   blocks.date=`<section class="glass card tb tb-date"><div class="td-day"><div class="td-dow">${DAYF[ti]}</div><div class="td-num">${dn.getDate()}</div><div class="td-mon">${MONF[dn.getMonth()]} ${dn.getFullYear()}</div></div>
      <button class="td-now" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${N.k}: ${esc(N.t)}. ${esc(N.s)}. Open the Planner"><span>${N.k}</span><b>${esc(N.t)}</b><small>${esc(N.s)}</small>${N.p==null?'':`<i class="meter"><i style="width:${Math.round(N.p)}%"></i></i>`}</button>
-     <div class="td-free">${hm(wi.free*60)} free before bed</div></section>`;
+     <div class="td-free">${hm(wi.free*60)} free before bed</div>${pplNudge()}</section>`;
   return `<div>${state.today.drawer?`<div class="glass drawer">${Object.keys(names).map(k=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="today.widgets.${k}" aria-pressed="${!!w[k]}">${names[k]}</button>`).join('')}<button class="btn sm pri" data-act="toggle" data-path="today.drawer">Done</button></div>`:''}
    ${(()=>{const vis=Object.keys(names).filter(k=>w[k]);return `<div class="tbento today-grid ${vis.length===5?'full':'loose'} ${pgFitOn()?'fit':''}">${blocks.date}${vis.map(k=>blocks[k]).join('')}</div>${vis.length?'':'<div class="empty">All cards hidden. Tap the logo, then Customize Today layout.</div>'}`})()}</div>`;
 }
@@ -2429,7 +2469,21 @@ const A={
   wheelAdj(el){const x=state.wheel[+el.dataset.i];if(!x)return;const k=el.dataset.k;x[k]=clamp(x[k]+(+el.dataset.d),0,10)},
   wheelSet(el){const x=state.wheel[+el.dataset.i];if(!x)return;const k=state.wheelEdit?'tgt':'cur',v=+el.dataset.v;x[k]=x[k]===v?v-1:v},
   wheelSnap(){state.wheelSnaps.push({date:dkey(new Date()),cur:state.wheel.map(w=>w.cur)});if(state.wheelSnaps.length>24)state.wheelSnaps.shift();toast('Wheel snapshot saved')},
-  toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;if(t.done)toast('To-do done')}},
+  toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;const q=t.pid&&byId(state.people,t.pid),k=dkey(new Date());if(q){if(t.done){if(!q.log.includes(k))q.log.push(k)}else q.log=q.log.filter(x=>x!==k)}if(t.done)toast(q?`Connected with ${q.name}`:'To-do done')}},
+  pplDone(el){const p=byId(state.people,el.dataset.id);if(!p)return 'skip';const k=dkey(new Date()),i=p.log.indexOf(k);pop='pp'+p.id;if(i>=0){p.log.splice(i,1);return}
+    const t=pplPlanned(p),hit=t&&t.due<=k?t:null;p.log.push(k);if(hit)hit.done=true;const f=pplInfo(p);
+    toast(`Connected with ${p.name}${f.due?`. Next around ${fmtDate(f.due)}`:''}`,false,()=>{const q=byId(state.people,p.id);if(q)q.log=q.log.filter(x=>x!==k);if(hit){const h=byId(state.todos,hit.id);if(h)h.done=false}save();render()})},
+  pplAdd(){return A.pplEdit({dataset:{}})},
+  pplEdit(el){const p=byId(state.people,el.dataset.id),last=p?p.log[p.log.length-1]||'':'';
+    openModal({title:p?p.name:'Add person',fields:[{key:'name',label:'Name',value:p?p.name:'',required:true},{key:'group',label:'Group',type:'select',value:p?p.group:'Family',options:PGROUPS.map(g=>[g,g]),full:false},{key:'every',label:'Connect',type:'select',value:String(p?p.every:30),options:PEVERY.map(e=>[String(e[0]),e[1]]),full:false},{key:'last',label:'Last time you connected (optional)',type:'date',value:last},{key:'bday',label:'Birthday (any year)',type:'date',value:p?p.bday:'',full:false},{key:'anniv',label:'Anniversary (any year)',type:'date',value:p?p.anniv:'',full:false}],okText:p?'Save':'Add person',
+      extra:p?[{label:'Remove',icon:'trash',cls:'danger',left:true,fn:()=>{const i=state.people.indexOf(p);state.people.splice(i,1);save();render();toast(`${p.name} removed`,false,()=>{if(!byId(state.people,p.id))state.people.splice(i,0,p);save();render()})}}]:[],
+      onOk:v=>{const name=v.name.trim();if(!name)return false;const tk=dkey(new Date());if(v.last>tk){toast('That last date is in the future',true);return false}
+        const q=p||{id:uid(),added:tk,log:[]};Object.assign(q,{name:name.slice(0,60),group:v.group,every:+v.every,bday:v.bday||'',anniv:v.anniv||''});
+        if(v.last!==last){q.log=v.last?[...q.log.filter(x=>x<v.last),v.last]:[]}
+        if(!p)state.people.push(q);save();render();toast(p?'Saved':`${q.name} added`)}});return 'skip'},
+  pplPlan(el){const p=byId(state.people,el.dataset.id);if(!p)return 'skip';const f=pplInfo(p),tk=dkey(new Date()),l=el.dataset.l;
+    openModal({title:`Plan time with ${p.name}`,text:'This adds a to-do. With a time, it also shows in your Planner. Check it off and they count as connected.',fields:[{key:'text',label:'What',value:l?`${l}: ${p.name}`:`Call ${p.name}`,required:true},{key:'due',label:'Date',type:'date',value:el.dataset.due||(f.due>tk?f.due:tk),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false},{key:'dur',label:'Minutes',type:'number',value:30,min:5,step:5,full:false}],okText:'Add to plan',
+      onOk:v=>{if(!v.text.trim())return false;if(!v.due){toast('Pick a date',true);return false}const id=uid();state.todos.push({id,text:v.text.trim(),pri:'med',due:v.due,time:v.time||'',dur:Math.max(5,Number(v.dur)||30),done:false,pid:p.id});save();render();toast(`Planned for ${dayName(v.due)}`);setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
   delTodo(el){const i=state.todos.findIndex(t=>t.id===el.dataset.id);if(i<0)return;const [t]=state.todos.splice(i,1);toast('To-do deleted',false,()=>{if(!byId(state.todos,t.id))state.todos.splice(i,0,t);save();render()})},
   uiFlip(el){ui[el.dataset.v]=!ui[el.dataset.v]},
   clearDone(){const gone=state.todos.filter(t=>t.done);if(!gone.length)return;state.todos=state.todos.filter(t=>!t.done);toast(`Cleared ${gone.length} finished to-do${gone.length===1?'':'s'}`,false,()=>{gone.forEach(t=>{if(!byId(state.todos,t.id))state.todos.push(t)});save();render()})},
@@ -2529,7 +2583,7 @@ const A={
 };
 function freshStart(){
   const d=defaults(),s={...d};
-  ['tabs','activeTab','theme','title','subtitle','notes','sleep','awake','trendRange','plannerView','alertMode','rotations'].forEach(k=>s[k]=state[k]);
+  ['tabs','activeTab','theme','title','subtitle','notes','sleep','awake','trendRange','plannerView','alertMode','rotations','people'].forEach(k=>s[k]=state[k]);
   Object.assign(s,{goals:[],history:{},wheel:d.wheel.map(w=>({name:w.name,cur:5,tgt:5})),wheelEdit:true,wheelSnaps:[],todos:[],inbox:[],events:[],stepper:[],families:[],talks:[],habits:[],
     gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},debts:[],chain:Array(12).fill(false),
     progress:{week:1,areas:AREAS.map((a,i)=>({name:a,mode:'checklist',open:i===0,tactics:[]}))},
