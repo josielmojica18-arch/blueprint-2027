@@ -982,6 +982,11 @@ html.light .wh-c .wc.on{fill:color-mix(in srgb,var(--ac) 82%,var(--acT))}
 html:not(.light) .pill-rb,html:not(.light) .pills:not(.rb-ready) .pill.on,html:not(.light) .nav-ribbon{background:linear-gradient(180deg,#4A575E,#323E44);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 1px 2px rgba(0,0,0,.5),0 5px 12px rgba(0,0,0,.42)}
 html:not(.light) .nav-ribbon{box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 4px 6px -3px rgba(0,0,0,.7)}
 html:not(.light) .pill.on,html:not(.light) .tab.on{color:#fff}
+/* progress: week bars that read clearly, empty or filled */
+.pg .pw-b,.pg .pa-b span{background:color-mix(in srgb,var(--ink) 15%,var(--sf))}.pg .pw.on .pw-b{background:color-mix(in srgb,var(--ink) 24%,var(--sf))}
+.pg .pw-b i,.pg .pa-b i{background:color-mix(in srgb,var(--ac) 74%,var(--sf))}
+.pg-line{border-top-color:color-mix(in srgb,var(--ink) 60%,transparent)}.pg-line span{color:var(--ink);background:var(--sf);border-radius:6px;padding:1px 6px;bottom:4px}.pg .pw small,.pg .pw:disabled b{color:var(--mute)}
+@media(min-width:721px){.pg .pa-b{height:32px;gap:4px}.pg .pa-b span{width:8px}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
 </head>
