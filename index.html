@@ -778,6 +778,35 @@ html.vdrag,html.vdrag *{cursor:grabbing!important;user-select:none;-webkit-user-
 .tw-h{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:16px;padding:14px 18px}.tw-h .row{gap:14px;text-align:left;padding:0}.tw-h small,.wcard small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.tw-n{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.tw-n i{font-style:normal;font-size:15px;color:var(--mute);font-weight:600}
 .wcard,.wcard.on{border-color:var(--line);box-shadow:none;justify-content:space-between}.wk-b{display:grid;gap:7px;text-align:left;font-size:12.5px;color:var(--mute);padding:0;width:100%}.wk-b b{color:var(--ink)}.wk-b .meter{height:6px;display:block}
 @media(max-width:720px){.pl-top{flex-wrap:wrap}.tw-h{grid-template-columns:1fr 1fr}.tw-h .row{grid-column:1/-1}.vgrip{padding:12px 8px;margin:-10px -4px -10px -8px}}
+/* my goals: one accent, one way to show each number */
+.gz{--lime:var(--ac);--limeT:var(--acT);--cyan:var(--ac);--cyanT:var(--acT);display:flex;flex-direction:column;gap:12px}
+.gz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;margin-bottom:4px}.gz-top .pills{width:fit-content;max-width:100%}
+.gz .grid2.solo{grid-template-columns:minmax(0,1fr)}.gz .mcol,.gz .grid2.mason.on{gap:12px}
+.gc{padding:13px 16px 14px;gap:2px;min-width:0}.gc-h{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:500;color:var(--mute);min-height:26px}.gc-h .mini-x{margin:-6px -8px -6px 0}
+.gc-t{font-size:15px;font-weight:600;line-height:1.3}
+.gc-v{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}.gc-v>b{font-size:32px;font-weight:800;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.gc-v small{font-size:13px;font-weight:600;letter-spacing:0;color:var(--mute);margin-left:3px}.gc-v>span{font-size:12.5px;font-weight:600;color:var(--mute);text-align:right}.gc-v>.behind{color:var(--med,#FBBF24)}
+html.light .gc-v>.behind{color:#8A5A00}
+.gc-c{margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px}.gc .meter{height:9px}.gc .meter i,.gt .meter i,.gz .debt .meter i{background:var(--ac)!important}.gc-n{font-size:12px;color:var(--mute)}
+.gc-src{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:500;color:var(--mute);padding:3px 0;text-align:left}.gc-src:hover{color:var(--ink)}
+.gz .stp{border:0;background:var(--sf3)}.gz .stp.on{background:var(--ac)}.gz .stp.nx{box-shadow:inset 0 0 0 1.5px var(--ac)}.gc .abar .stp{height:9px}
+.gz .d7{border:0;background:var(--sf3);width:30px;height:30px;font-size:11px;font-weight:700}.gz .d7.on{background:var(--ac);color:var(--acInk)}.gz .d7.today{box-shadow:0 0 0 2px var(--sf),0 0 0 3.5px var(--ac)}.gz .d7.miss{color:var(--late);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--late) 55%,transparent)}.gz .d7.fut{opacity:.6}
+.gz-all .goal-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.gc-add{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:22px;border:1px dashed var(--line2);color:var(--mute);font-weight:600;font-size:13.5px;min-height:52px}.gc-add:hover{color:var(--ink);background:var(--sf)}.gc-add.ph-only{display:none}
+.gz [data-act=talkPrep]{border:0;background:var(--sf3);color:var(--mute)}.gz [data-act=talkPrep].on{background:color-mix(in srgb,var(--ac) 20%,var(--sf));color:var(--acT)}
+.plfit #shep-card{gap:9px;padding-top:13px;padding-bottom:13px}.plfit .fam{padding:5px 10px}.plfit #shep-card .stack{gap:6px!important}.plfit .fam .vbtn{min-height:36px;padding-top:2px;padding-bottom:2px}.plfit .fam-e{height:36px}
+.gtools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gz-all.plfit .goal-cards{flex:1.25 1 auto;grid-auto-rows:minmax(min-content,1fr)}.gz-all.plfit .gtools{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr)}
+.gt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:13px 16px 14px;min-width:0;cursor:pointer;color:inherit;font-family:inherit;transition:background .2s,transform .35s var(--spring)}.gt:hover{background:var(--sf2)}.gt:active{transform:scale(.98)}
+.gt-h{display:flex;align-items:center;gap:8px;font-size:13.5px}.gt-h b{flex:1;font-weight:600}.gt-h .ico{color:var(--mute)}
+.gt-v{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap}.gt-v small{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--mute);margin-left:5px}
+.gt-n{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gt .meter{height:7px;margin-top:auto;display:block}.gt-n+*{margin-top:auto}
+.gt-p{display:flex;gap:4px}.gt-p i{flex:1;height:7px;border-radius:4px;background:var(--sf3)}.gt-p i.on{background:var(--ac)}.gt-k{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.fam{padding:8px 10px;border-radius:12px;background:var(--sf2)}.fam-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fam-n{flex:1 1 140px;min-width:0}.fam-n b{display:block;font-size:14px;font-weight:600;line-height:1.3}.fam-n span{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fam-n .late{color:var(--late)}
+.vbtn{border:0;background:var(--sf3);min-width:44px;min-height:38px;justify-content:center}.vbtn small{color:var(--mute)}.vbtn.on{background:var(--ac);color:var(--acInk)}.vbtn.on small{color:inherit;opacity:.75}
+.fam-e{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mute);position:relative}.fam-h.many .vr{order:2;flex:1 0 100%}.fam-e.on{background:var(--sf3);color:var(--ink)}.fam-e i{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.mo,.mo.sch,.mo.full{border:0;background:none;color:var(--faint);padding:5px 0;line-height:1.25;border-radius:9px}.mo small{display:block;font-size:10.5px;font-weight:600;min-height:13px}.mo.sch{background:var(--sf2);color:var(--ink)}.mo.sch small{color:var(--mute)}.mo.full{background:var(--ac);color:var(--acInk)}
+.gz .wk{border:0;background:var(--sf2);font-weight:700}.gz .wk.on{background:var(--ac);color:var(--acInk)}
+.gz .btn.lime{background:var(--ac);color:var(--acInk)}.gz .gym button{background:var(--sf2)}.gz .step-line{box-shadow:none}.gz .debt{background:var(--sf2)}
+.gz .badge{background:var(--sf2);border-color:transparent;color:var(--mute)}.gz .debt-p,.gc .gc-v b{color:var(--ink)}
+@media(max-width:720px){.gz-all .goal-cards{grid-template-columns:minmax(0,1fr)}.gc-add,.gc-add.ph-only{display:flex;grid-column:auto!important}.gtools{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gt{min-height:128px;padding:12px 13px}.gt-h>.ico:last-child{display:none}.gz-top .pills{overflow-x:auto;scrollbar-width:none}.gz-top .pill{flex:none}.gz-top .btn{display:none}.goal-cards{gap:10px}.gz .d7{width:34px;height:34px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1169,11 +1198,11 @@ function visitDate(f,r){if(!f.done[r])return null;let d=parseD(f.dates[r]);if(!d
 function famFresh(f){
   const now=new Date();let last=null,lr=-1;
   VR().forEach(r=>{const d=visitDate(f,r);if(d&&(!last||d>=last)){last=d;lr=r}});
-  if(!last){const m=f.months[0];return {pct:0,text:`No visit logged yet · V1 planned ${MON[m]}`,col:'var(--faint)'}}
+  if(!last){const m=f.months[0];return {pct:0,text:`No visit yet · V1 in ${MON[m]}`,col:'var(--faint)'}}
   const nr=(lr+1)%VN(),m=f.months[nr],due=new Date(last.getFullYear()+(nr===0?1:0),m,1);
   const pct=due>last?clamp(Math.round((1-(now-last)/(due-last))*100),0,100):0,days=Math.ceil((due-now)/864e5);
   const when=days<=0?'due now':days>45?`due ${MON[m]} · in ${Math.round(days/30.4)} mo`:`due ${MON[m]} 1 · in ${days} day${days===1?'':'s'}`;
-  return {pct,text:`Last visit ${fmtDate(dkey(last))} · V${nr+1} ${when}`,col:pct>50?'#A3E635':pct>20?'#FBBF24':'#FB7185'};
+  return {pct,text:`Last visit ${fmtDate(dkey(last))} · V${nr+1} ${when}`,due:days<=0,col:pct>50?'#A3E635':pct>20?'#FBBF24':'#FB7185'};
 }
 function autoInfo(g){
   if(g.src==='cc'||/^debt:/.test(g.src)){const c=debtOf(g.src);if(!c)return {pct:0,label:'debt removed',src:'debt payoff',go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'};return {pct:debtPct(c),label:c.total>0?`${money(c.paid)} of ${money(c.total)}`:'set the starting amount',src:`${c.name.toLowerCase()} payoff`,go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'}}
@@ -1771,38 +1800,36 @@ function stepperHTML(list,path){
 }
 function rShepherding(){
   const {d,t}=famStats();
-  const months=MI.map((m,i)=>{const v=monthVisits(i);return `<button class="mo ${v.sch?(v.done===v.sch?'full':'sch'):''}" data-act="go" data-tab="planner" data-view="monthly" data-target="mc-${i}" title="${MONF[i]}: ${v.done}/${v.sch} visits · open month">${m}</button>`}).join('');
-  const fams=state.families.map((f,fi)=>`<div class="fam"><div class="row between wrap"><b style="font-size:14px" class="ed" data-act="edit" data-kind="family" data-id="${f.id}" role="button" tabindex="0" title="Rename">${esc(f.name)}</b>
-     <div class="row" style="gap:6px"><div class="vr">${VR().map(r=>`<button class="vbtn ${f.done[r]?'on':''}${P('v'+f.id+r)}" data-act="famRound" data-id="${f.id}" data-r="${r}" aria-pressed="${f.done[r]}">V${r+1}<small>${MON[f.months[r]]}</small></button>`).join('')}</div>
-     <button class="btn sm" data-act="famNote" data-id="${f.id}">${f.noteOpen?'Hide':'Note'}</button></div></div>
-     ${(fr=>`<div class="fresh" title="100% right after a visit, 0% when the next visit is due"><div class="meter" style="height:6px"><i style="width:${fr.pct}%;background:${fr.col}"></i></div><b style="color:${fr.col}">${fr.pct}%</b><span class="mute">${fr.text}</span></div>`)(famFresh(f))}
+  const months=MI.map((m,i)=>{const v=monthVisits(i);return `<button class="mo ${v.sch?(v.done===v.sch?'full':'sch'):''}" aria-label="${MONF[i]}: ${v.done} of ${v.sch} visits done" data-act="go" data-tab="planner" data-view="monthly" data-target="mc-${i}" title="${MONF[i]}: ${v.done}/${v.sch} visits · open month">${m}<small>${v.sch?v.done+'/'+v.sch:''}</small></button>`}).join('');
+  const fams=state.families.map((f,fi)=>`<div class="fam"><div class="fam-h ${VN()>4?'many':''}"><div class="fam-n"><b class="ed" data-act="edit" data-kind="family" data-id="${f.id}" role="button" tabindex="0" title="Rename">${esc(f.name)}</b>${(fr=>`<span class="${fr.due?'late':''}">${esc(fr.text)}</span>`)(famFresh(f))}</div>
+     <div class="vr">${VR().map(r=>`<button class="vbtn ${f.done[r]?'on':''}${P('v'+f.id+r)}" data-act="famRound" data-id="${f.id}" data-r="${r}" aria-pressed="${f.done[r]}">V${r+1}<small>${MON[f.months[r]]}</small></button>`).join('')}</div>
+     <button class="fam-e ${f.noteOpen?'on':''}" data-act="famNote" data-id="${f.id}" aria-expanded="${!!f.noteOpen}" aria-label="${f.noteOpen?'Hide':'Show'} notes and months for ${esc(f.name)}" title="Notes and months">${ic('pen','sm')}${f.note&&!f.noteOpen?'<i></i>':''}</button></div>
      ${f.noteOpen?`<textarea data-bind="families.${fi}.note" placeholder="${state.notesLocal?'Private notes (kept on this device only)…':'Private notes, follow-ups…'}" aria-label="Visit notes for ${esc(f.name)}" id="fn-${f.id}">${esc(f.note)}</textarea>
        <button class="ilink" style="font-size:12px" data-act="notesLocal">${ic(state.notesLocal?'shield':'cloud','sm')}${state.notesLocal?'Notes stay on this device · tap to sync them':'Notes sync to Google Drive · tap to keep on this device'}</button>
      <div class="row wrap" style="gap:6px;font-size:12.5px"><span class="mute">Target months:</span>${VR().map(r=>`<select data-bind="families.${fi}.months.${r}" data-num="1" data-rerender="1" style="width:auto;min-height:34px;padding:4px 8px;font-size:14px" aria-label="V${r+1} month">${MON.map((m,i)=>`<option value="${i}" ${i===f.months[r]?'selected':''}>V${r+1} ${m}</option>`).join('')}</select>`).join('')}
       <button class="btn sm danger" data-act="delFamily" data-id="${f.id}">${ic('trash','sm')}Remove</button></div>
      ${f.done.some(Boolean)?`<div class="row wrap" style="gap:6px;font-size:12.5px"><span class="mute">Visit dates:</span>${VR().filter(r=>f.done[r]).map(r=>`<label class="row" style="gap:4px"><span class="faint">V${r+1}</span><input type="date" value="${esc(f.dates[r])}" data-bind="families.${fi}.dates.${r}" data-rerender="1" style="width:auto;min-height:34px;padding:4px 8px;font-size:14px" aria-label="V${r+1} visit date"></label>`).join('')}</div>`:''}`:''}</div>`).join('');
-  const rs=roundStats(),rc=rs.pct>=100?COLORS.lime:COLORS.cyan;
-  return `<section class="glass card" id="shep-card"><div class="card-h"><h3>${ic('users')}Shepherding visits</h3><label class="vfreq" title="How many times a year each family is visited"><select data-act-change="visitN" aria-label="Visits per year">${[1,2,3,4,6,12].map(n=>`<option value="${n}" ${n===VN()?'selected':''}>${n}× a year</option>`).join('')}</select></label><button class="badge b-cyan link" data-act="go" data-tab="planner" data-view="monthly" title="Open Monthly 2027">Year ${d} / ${t}${ic('arrowR','sm')}</button></div>
-   <div class="row" style="gap:14px">${ring(rs.pct,rc,64,7,rs.pct+'%')}<div class="stack" style="gap:2px"><b style="font-size:15px">Round ${rs.r+1} · ${rs.label} <span class="faint" style="font-weight:600">(V${rs.r+1})</span></b>
-    <span class="mute" style="font-size:13px">${rs.d} of ${rs.n} families visited this round</span><span class="faint" style="font-size:12px">Resets to 0 when the next round starts · ${MON[((rs.r+1)*VL())%12]} 1</span></div></div>
+  const rs=roundStats(),rc='var(--ac)';
+  return `<section class="glass card" id="shep-card"><div class="card-h"><h3>${ic('users')}Shepherding visits</h3><label class="vfreq" title="How many times a year each family is visited"><select data-act-change="visitN" aria-label="Visits per year">${[1,2,3,4,6,12].map(n=>`<option value="${n}" ${n===VN()?'selected':''}>${n}× a year</option>`).join('')}</select></label><button class="badge b-cyan link" data-act="go" data-tab="planner" data-view="monthly" title="Open 2027 in the Planner">Year ${d} / ${t}${ic('arrowR','sm')}</button></div>
+   <div class="row" style="gap:14px">${ring(rs.pct,rc,52,6,rs.pct+'%')}<div class="stack" style="gap:2px"><b style="font-size:15px">Round ${rs.r+1} · ${rs.label} <span class="faint" style="font-weight:600">(V${rs.r+1})</span></b>
+    <span class="mute" style="font-size:12.5px">${rs.d} of ${rs.n} families visited · next round ${MON[((rs.r+1)*VL())%12]} 1</span></div></div>
    <div class="months">${months}</div>
-   <div class="legend"><span><i style="background:#22D3EE"></i>Visit scheduled</span><span><i style="background:#A3E635"></i>Month complete</span></div>
-   <div class="row wrap"><button class="btn sm" data-act="autoBalance">${ic('scale','sm')}Auto-Balance</button><button class="btn sm" data-act="addFamily">${ic('plus','sm')}Add family</button></div>
-   <div class="stack" style="gap:8px">${fams||'<div class="empty">No families yet.</div>'}</div></section>`;
+   <div class="stack" style="gap:8px">${fams||'<div class="empty">No families yet.</div>'}</div>
+   <div class="row wrap"><button class="btn sm" data-act="addFamily">${ic('plus','sm')}Add family</button><button class="btn sm" data-act="autoBalance" title="Spread the visits evenly over the year">${ic('scale','sm')}Auto-balance</button></div></section>`;
 }
 function rTalks(){
-  const list=state.talks.filter(t=>state.talkFilter==='All'||t.type===state.talkFilter).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const list=state.talks.filter(t=>state.talkFilter==='All'||t.type===state.talkFilter).sort((a,b)=>(a.delivered?1:0)-(b.delivered?1:0)||String(a.date).localeCompare(String(b.date)));
   return `<section class="glass card" id="talks-card"><div class="card-h"><h3>${ic('mic')}Talks schedule</h3>
    <div class="pills">${['All','Public','Circuit'].map(f=>`<button class="pill ${state.talkFilter===f?'on':''}" data-act="set" data-path="talkFilter" data-v="${f}">${f}</button>`).join('')}</div></div>
    <div class="stack" style="gap:7px">${list.map(t=>`<div class="li ${t.delivered?'done':''}">${ck(t.delivered,'talkDone',`data-id="${t.id}"`,'tk'+t.id)}
      <div class="txt"><div class="txt-main ed" data-act="edit" data-kind="talk" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.title)}</div><div class="meta">${esc(fmtDate(t.date)||'No date')} · ${esc(t.loc||'—')} · ${t.type}</div></div>
      <button class="toggle-pill ${t.prepared?'on':''}" data-act="talkPrep" data-id="${t.id}">${t.prepared?'Prepared':'Outline'}</button>
      <button class="mini-x" data-act="delTalk" data-id="${t.id}" aria-label="Delete talk">${ic('x','sm')}</button></div>`).join('')||'<div class="empty">No talks in this filter.</div>'}</div>
-   <div class="row between wrap"><button class="btn sm" data-act="addTalk">${ic('plus','sm')}Add talk</button><button class="ilink" data-act="go" data-tab="planner" data-view="rotations">Open Rotations Hub${ic('arrowR','sm')}</button></div></section>`;
+   <div class="row between wrap"><button class="btn sm" data-act="addTalk">${ic('plus','sm')}Add talk</button><button class="ilink" data-act="go" data-tab="planner" data-view="rotations">Open Rotations${ic('arrowR','sm')}</button></div></section>`;
 }
 function rSleepGym(){
   const bed=toMin(state.sleep.bed),wake=toMin(state.sleep.wake),hrs=((wake-bed+1440)%1440)/60,done=state.gym.filter(g=>g.done).length;
-  return `<section class="glass card"><div class="card-h"><h3>${ic('moon')}Sleep anchor &amp; gym routine</h3><span class="badge ${hrs>=7?'b-lime':'b-med'}">${fmtH(hrs)} sleep</span></div>
+  return `<section class="glass card" id="gym-card"><div class="card-h"><h3>${ic('moon')}Sleep anchor &amp; gym routine</h3><span class="badge ${hrs>=7?'b-lime':'b-med'}">${fmtH(hrs)} sleep</span></div>
    <div class="grid2" style="gap:10px"><label class="stack" style="gap:4px;font-size:12.5px;font-weight:700" ><span class="mute">Bedtime</span><input type="time" value="${state.sleep.bed}" data-bind="sleep.bed" data-rerender="1" id="sl-bed"></label>
    <label class="stack" style="gap:4px;font-size:12.5px;font-weight:700"><span class="mute">Wake-up</span><input type="time" value="${state.sleep.wake}" data-bind="sleep.wake" data-rerender="1" id="sl-wake"></label></div>
    <div class="row between"><b style="font-size:13.5px">Weekly gym</b><span class="row" style="gap:8px"><span class="mute" style="font-size:12.5px">${done}/7 sessions</span><button class="btn sm" data-act="editGym">${ic('edit','sm')}Edit routine</button></span></div>
@@ -1822,22 +1849,45 @@ function rCC(){
 }
 function rChain(){
   const n=state.chain.filter(Boolean).length;let streak=0;for(const x of state.chain){if(x)streak++;else break}
-  return `<section class="glass card"><div class="card-h"><h3>${ic('chain')}Protected time 12-week chain</h3><button class="badge b-cyan link" data-act="go" data-tab="planner" data-view="twelve" title="Open 12-Week Year">${n}/12 · streak ${streak}${ic('arrowR','sm')}</button></div>
+  return `<section class="glass card" id="chain-card"><div class="card-h"><h3>${ic('chain')}Protected time</h3><button class="badge b-cyan link" data-act="go" data-tab="planner" data-view="twelve" title="Open 12 weeks">${n}/12 · streak ${streak}${ic('arrowR','sm')}</button></div>
    <div class="chain">${state.chain.map((on,i)=>`<button class="wk ${on?'on':''}${P('ch'+i)}" data-act="chain" data-i="${i}" aria-pressed="${on}">W${i+1}</button>`).join('')}</div>
-   <div class="faint" style="font-size:12.5px">Synced with Planner → 12-Week Year.</div></section>`;
+   <div class="faint" style="font-size:12.5px">Synced with Planner, 12 weeks.</div></section>`;
 }
+function goalCard(g){
+  const st=isAuto(g)?autoStatus(g):isCount(g)?paceText(g):null,a=isAuto(g)?autoInfo(g):null,behind=st&&/med/.test(st[1]);
+  const val=a?`${a.pct}<small>%</small>`:isCount(g)?`${g.count}<small>/${g.target} this week</small>`:isSteps(g)?`${g.steps.filter(x=>x.done).length}<small>/${g.steps.length} steps</small>`:`${g.progress}<small>%</small>`;
+  const ctl=a?`${autoBar(g)}<button class="gc-src" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}"><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`
+    :isCount(g)?`<div class="gcount">${goalCounter(g)}${goalWeeks(g)}</div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`
+    :`<div class="meter"><i style="width:${g.progress}%"></i></div><div class="gcount">${goalPctStep(g)}<span class="gc-n">Set by hand</span></div>`;
+  return `<div class="glass gc" id="gc-${g.id}"><div class="gc-h"><span>${esc(g.area)}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit ${esc(g.name)}">${ic('edit','sm')}</button></div>
+     <b class="ed gc-t" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>
+     <div class="gc-v"><b>${val}</b>${st?`<span class="${behind?'behind':''}">${esc(st[0])}</span>`:''}</div><div class="gc-c">${ctl}</div></div>`}
+/* All view: one tile per tool, its key number and what is next. Details live in the area tabs */
+function goalTools(){
+  const tile=(icon,name,area,target,val,small,next,bar)=>`<button class="glass gt" data-act="go" data-tab="goals" data-filter="${area}" data-target="${target}" aria-label="Open ${name}"><span class="gt-h">${ic(icon)}<b>${name}</b>${ic('arrowR','sm')}</span><span class="gt-v">${val}${small?`<small>${small}</small>`:''}</span><span class="gt-n">${next}</span>${bar||''}</button>`;
+  const pips=(n,d)=>n>0&&n<=14?`<span class="gt-p">${Array.from({length:n},(_,i)=>`<i class="${(typeof d==='function'?d(i):i<d)?'on':''}"></i>`).join('')}</span>`:'';
+  const bar=v=>`<span class="meter"><i style="width:${v}%"></i></span>`;
+  const rs=roundStats(),nf=state.families.filter(f=>!f.done[rs.r]).sort((a,b)=>a.months[rs.r]-b.months[rs.r])[0];
+  const up=state.talks.filter(t=>!t.delivered).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))),np=up.filter(t=>!t.prepared).length;
+  const hrs=((toMin(state.sleep.wake)-toMin(state.sleep.bed)+1440)%1440)/60,ti=todayIdx(),gy=state.gym[ti],gd=state.gym.filter(g=>g.done).length;
+  const T=state.debts.reduce((a,d)=>a+d.total,0),Pd=state.debts.reduce((a,d)=>a+d.paid,0);
+  const sd=state.stepper.filter(x=>x.done).length,sn=state.stepper.find(x=>!x.done),cd=state.chain.filter(Boolean).length,cn=state.chain.findIndex(x=>!x);
+  return `<div class="gtools">
+   ${tile('users','Shepherding','Spiritual','shep-card',rs.d,`/${rs.n} this round`,nf?`Next: ${esc(nf.name)}, ${MON[nf.months[rs.r]]}`:rs.n?'Round complete':'Add your first family',pips(rs.n,rs.d)||bar(rs.pct))}
+   ${tile('mic','Talks','Spiritual','talks-card',up.length?esc(fmtDate(up[0].date)||'No date'):'None',up.length?`${up.length} upcoming`:'',up.length?esc(up[0].title):'Add your next talk',up.length?pips(up.length,i=>up[i].prepared)+`<span class="gt-k">${np?`${np} still need${np===1?'s':''} preparing`:'All prepared'}</span>`:'')}
+   ${tile('moon','Sleep and gym','Health','gym-card',gd,`/7 gym days`,`Today: ${esc(gy.l||'Rest')} · ${fmtH(hrs)} sleep`,pips(7,i=>state.gym[i].done))}
+   ${tile('dollar','Debt payoff','Finance','cc-card',state.debts.length?money(T-Pd):'None',state.debts.length?'left':'',state.debts.length?`${money(Pd)} paid of ${money(T)}`:'Add a debt to track it',T?bar(clamp(Math.round(Pd/T*100),0,100)):'')}
+   ${tile('checklist','Execution steps','Growth','step-card',sd,`/${state.stepper.length} done`,sn?`Next: ${esc(sn.text)}`:state.stepper.length?'All steps done':'Add your first step',pips(state.stepper.length,i=>state.stepper[i].done))}
+   ${tile('chain','Protected time','Growth','chain-card',cd,'/12 weeks',cn<0?'Every week protected':`Next: week ${cn+1}`,pips(12,i=>state.chain[i]))}</div>`}
 function rGoals(){
-  const f=state.goalFilter,show=a=>f==='All'||f===a;
-  const gl=state.goals.filter(g=>show(g.area));
-  const W=[['Growth',`<section class="glass card"><div class="card-h"><h3>${ic('checklist')}Execution stepper</h3><span class="badge">${state.stepper.filter(s=>s.done).length}/${state.stepper.length}</span></div>${stepperHTML(state.stepper,'stepper')}</section>`],
-    ['Spiritual',rShepherding()],['Spiritual',rTalks()],['Health',rSleepGym()],['Finance',rCC()],['Growth',rChain()]];
-  return `<div class="stack" style="gap:16px">
-   <div class="row between wrap"><div class="pills">${['All',...AREAS].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a}</button>`).join('')}</div>
-    <button class="btn" data-act="addGoal">${ic('plus','sm')}Add goal</button></div>
-   <div class="goal-cards" id="goal-cards">${gl.map(g=>{const ai=state.progress.areas.findIndex(a=>a.name===g.area);return `<div class="glass gc" id="gc-${g.id}"><div class="row between"><span class="badge">${g.area}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit goal">${ic('edit','sm')}</button></div>
-     <b class="ed" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>${ai>=0?`<button class="row between link" style="padding:2px 4px;margin:-2px -4px" data-act="go" data-tab="progress" data-area="${ai}" data-target="area-${ai}" title="See ${g.area} weekly tactics">`:'<div class="row between">'}${isAuto(g)?`<span class="pct" style="color:var(--limeT)">${autoInfo(g).pct}%</span>${ring(autoInfo(g).pct,COLORS.lime,42,5)}`:isCount(g)?`<span class="pct" style="color:var(--limeT)">${g.count}<span class="faint" style="font-size:15px">/${g.target} this week</span></span>${ring(weekPct(g),COLORS.lime,42,5)}`:isSteps(g)?`<span class="pct" style="color:var(--limeT)">${g.steps.filter(x=>x.done).length}<span class="faint" style="font-size:15px">/${g.steps.length} steps</span></span>${ring(stepsPct(g),COLORS.lime,42,5)}`:`<span class="pct" style="color:var(--limeT)">${g.progress}%</span>${ring(g.progress,COLORS.lime,42,5)}`}${ai>=0?'</button>':'</div>'}
-     ${isAuto(g)?(a=>`${autoBar(g)}<button class="ilink" style="text-align:left" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}Auto · ${esc(a.label)}${ic('arrowR','sm')}</button><span class="pace" style="color:${autoStatus(g)[1]}">${esc(autoStatus(g)[0])}</span>`)(autoInfo(g)):isCount(g)?`<div class="gcount">${goalCounter(g)}<span class="row" style="gap:8px"><span class="pace" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>${goalWeeks(g)}</span></div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`:`<div class="gcount">${goalPctStep(g)}<span class="faint" style="font-size:12px">You set this one by hand</span></div>`}</div>`}).join('')||'<div class="empty">No goals in this area yet.</div>'}</div>
-   <div class="grid2 mason" style="align-items:start">${W.filter(w=>show(w[0])).map(w=>w[1]).join('')}</div></div>`;
+  const f=state.goalFilter,all=f==='All',gl=state.goals.filter(g=>all||g.area===f),fit=isFit();
+  const W=[['Growth',`<section class="glass card" id="step-card"><div class="card-h"><h3>${ic('checklist')}Execution steps</h3><span class="badge">${state.stepper.filter(s=>s.done).length}/${state.stepper.length}</span></div>${stepperHTML(state.stepper,'stepper')}</section>`],
+    ['Spiritual',rShepherding()],['Spiritual',rTalks()],['Health',rSleepGym()],['Finance',rCC()],['Growth',rChain()]].filter(w=>w[0]===f);
+  return `<div class="gz ${fit?'plfit':''} ${all?'gz-all':''}" ${fit&&all?`style="min-height:${Math.floor(VH()-PLTOP+56)}px"`:''}>
+   <div class="gz-top"><div class="pills" id="goal-pills">${['All',...AREAS].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a}</button>`).join('')}</div>
+    ${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</div>
+   <div class="goal-cards" id="goal-cards">${gl.map(goalCard).join('')||'<div class="empty">No goals in this area yet.</div>'}${all?`<button class="gc-add ${gl.length%3?'':'ph-only'}" style="grid-column:span ${3-gl.length%3}" data-act="addGoal">${ic('plus','sm')}Add goal</button>`:''}</div>
+   ${all?goalTools():`<div class="grid2 ${W.length>1?'mason':'solo'}">${W.map(w=>w[1]).join('')}</div>`}</div>`;
 }
 
 /* ================= PLANNER ================= */
@@ -2155,7 +2205,7 @@ function positionPills(){
 }
 /* two independent columns so short cards don't leave holes; keeps reading order left, right, left… */
 function balanceGoalCards(){
-  document.querySelectorAll('.goal-cards').forEach(g=>{const n=g.querySelectorAll(':scope>.gc').length;if(!n){g.style.gridTemplateColumns='';return}
+  document.querySelectorAll('.goal-cards').forEach(g=>{if(g.closest('.gz-all'))return;const n=g.querySelectorAll(':scope>.gc').length;if(!n){g.style.gridTemplateColumns='';return}
     const per=Math.max(1,Math.floor((g.clientWidth+12)/(210+12))),rows=Math.ceil(n/per),k=Math.ceil(n/rows);
     g.style.gridTemplateColumns=`repeat(${k},minmax(0,1fr))`});
 }
