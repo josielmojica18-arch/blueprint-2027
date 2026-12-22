@@ -268,7 +268,6 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .vbtn.on small{color:rgba(4,23,28,.7)}
 .toggle-pill{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2);color:var(--mute);min-height:30px;white-space:nowrap;transition:all .25s}
 .toggle-pill.on{background:rgba(34,211,238,.18);color:var(--cyanT);border-color:rgba(34,211,238,.5)}
-.chain{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .wk{padding:9px 0;border-radius:11px;font-weight:800;font-size:12.5px;background:var(--chip);border:1px solid var(--line);position:relative;transition:all .25s}
 .wk.on{background:linear-gradient(135deg,var(--cyan),var(--lime));color:#04171C;border-color:transparent}
 .st-Scheduled{background:rgba(255,255,255,.08)}
@@ -336,11 +335,6 @@ header.compact .t-sub,header.compact .addgoal-label,header.compact .sync-pill sp
 .rot-fam .sub{font-size:11.5px}
 @media(max-width:560px){.rot-fam{grid-template-columns:auto minmax(0,1fr) 40px}.rot-fam .meter{grid-column:2/-1;order:5}}
 .talk-mini{font-size:12.5px;padding:6px 8px;border-radius:10px;background:var(--chip)}
-.week-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:900px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.wcard{padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;transition:transform .2s}
-.wcard.on{border-color:rgba(163,230,53,.5);box-shadow:var(--rim),0 0 0 1px rgba(163,230,53,.25),var(--shadow)}
-.wcard.cur{outline:2px solid var(--cyan)}
 
 /* ===== Left rail (iPad landscape, desktop) ===== */
 @media(min-width:1100px){
@@ -774,7 +768,6 @@ main:has(.plfit){padding-bottom:12px}body:has(.plfit){min-height:0}
 .ev.nar .gmark{display:none}.ev.nar{padding-right:6px}
 html.vdrag,html.vdrag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .t-undo{border:0;background:var(--sf3);color:var(--acT);font:700 13px/1 Figtree,Inter,sans-serif;padding:9px 13px;border-radius:99px;cursor:pointer;pointer-events:auto;margin-left:4px}
-.tw{display:flex;flex-direction:column;gap:12px}.tw .week-grid{flex:1;grid-auto-rows:minmax(min-content,1fr)}
 .tw-h{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:16px;padding:14px 18px}.tw-h .row{gap:14px;text-align:left;padding:0}.tw-h small,.wcard small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.tw-n{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.tw-n i{font-style:normal;font-size:15px;color:var(--mute);font-weight:600}
 .wcard,.wcard.on{border-color:var(--line);box-shadow:none;justify-content:space-between}.wk-b{display:grid;gap:7px;text-align:left;font-size:12.5px;color:var(--mute);padding:0;width:100%}.wk-b b{color:var(--ink)}.wk-b .meter{height:6px;display:block}
 @media(max-width:720px){.pl-top{flex-wrap:wrap}.tw-h{grid-template-columns:1fr 1fr}.tw-h .row{grid-column:1/-1}.vgrip{padding:12px 8px;margin:-10px -4px -10px -8px}}
@@ -857,6 +850,7 @@ html.light .gc-v>.behind{color:#8A5A00}
 .rb .stepper{gap:2px}.rb .step-line{display:none}.rb .rb-scroll .qa{margin-top:8px}
 .rb-past .rb-scroll{display:flex;flex-direction:column;gap:7px}.pwk{display:grid;gap:2px;flex:none;text-align:left;background:var(--sf2);border-radius:12px;padding:10px 12px;width:100%;min-width:0}.pwk b{font-size:13.5px;font-weight:600}.pwk span{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pwk .none{color:var(--faint)}.pwk small{font-size:12px;color:var(--mute)}
 @media(max-width:720px){.tbento.rb{grid-template-areas:"week" "energy" "weekly" "reset" "cycle" "past"}.rb textarea{min-height:140px}.rb .energy button{max-width:none;height:50px}.rw{min-height:44px}}
+.gtools>.gt:first-child{grid-column:span 2}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1531,15 +1525,15 @@ function dayGaps(d,from){const base=new Date(d.getFullYear(),d.getMonth(),d.getD
   const iv=dayItems(base).filter(x=>!x.free&&x.end>s0&&x.start<bed).map(x=>[Math.max(x.start,s0),Math.min(x.end,bed)]).sort((a,b)=>a[0]-b[0]),g=[];let c=s0;
   iv.forEach(([a,b])=>{if(a>c)g.push([c,a]);c=Math.max(c,b)});if(bed>c)g.push([c,bed]);return g}
 function nowMin(){const n=new Date();return n.getHours()*60+n.getMinutes()}
-function loadInfo(){const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),end=addDays(weekStart(t0),6),ek=dkey(end);let free=0;
-  for(let d=new Date(today);d<=end;d=addDays(d,1)){const from=dkey(d)===dkey(today)?nowMin():0;free+=dayGaps(d,from).reduce((a,[x,y])=>a+(y-x),0)}
-  const tk=dkey(today),list=state.todos.filter(t=>!t.done&&!t.time&&(!t.due||t.due<=ek)),load=list.reduce((a,t)=>a+(Number(t.dur)||30),0);
-  return {free,load,n:list.length,pct:free?Math.round(load/free*100):(load?999:0),end:ek,tk}}
+/* today's load: untimed to-dos due today or overdue, against the open time left before bed */
+function dayTodos(){const tk=dkey(new Date());return state.todos.filter(t=>!t.done&&!t.time&&t.due&&t.due<=tk)}
+function loadInfo(){const free=dayGaps(new Date(),nowMin()).reduce((a,[x,y])=>a+(y-x),0),list=dayTodos(),load=list.reduce((a,t)=>a+(Number(t.dur)||30),0);
+  return {free,load,n:list.length,pct:free?Math.round(load/free*100):(load?999:0)}}
 function hm(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`}
 function rLoad(){const L=loadInfo(),c=L.pct>=100?'var(--red)':L.pct>=70?'#FBBF24':'var(--ac)',w=L.n?Math.max(3,Math.min(100,L.pct)):0,un=ui.schedUndo&&Date.now()-(ui.schedAt||0)<180000;
-  return `<div class="load" title="Unscheduled to-dos due by Sunday compared with your free time through Sunday${L.pct>=999?' · no free time left':L.n?' · '+L.pct+'% of free time':''}"><b>Load</b><div class="load-bar"><i style="width:${w}%;background:${c}"></i></div>
-    <span class="load-n">${L.pct>=100?'<em class="load-w">Over</em>':''}${L.n?`${hm(L.load)} to fit`:'All timed'} · ${hm(L.free)} free</span>
-    ${un?`<button class="btn sm" data-act="schedUndo" title="Undo scheduling">${ic('restore','sm')}Undo</button>`:''}${L.n?`<button class="btn sm pri" data-act="planWeek" title="Give every to-do a time this week">${ic('calendar','sm')}Fit week</button>`:''}</div>`}
+  return `<div class="load" title="To-dos due today without a time, compared with your free time before bed${L.pct>=999?' · no free time left':L.n?' · '+L.pct+'% of free time':''}"><b>Load today</b><div class="load-bar"><i style="width:${w}%;background:${c}"></i></div>
+    <span class="load-n">${L.pct>=100?'<em class="load-w">Over</em>':''}${L.n?`${hm(L.load)} to fit`:'Nothing to fit'} · ${hm(L.free)} free</span>
+    ${un?`<button class="btn sm" data-act="schedUndo" title="Undo scheduling">${ic('restore','sm')}Undo</button>`:''}${L.n?`<button class="btn sm pri" data-act="fitDay" title="Give today's to-dos a time">${ic('calendar','sm')}Fit today</button>`:''}</div>`}
 function findSlot(t,cap,used){const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),dur=Math.max(5,Number(t.dur)||30),tk=dkey(today),hard=addDays(today,14),days=[];
   const dated=t.due&&t.due>=tk,due=dated?parseD(t.due):null;
   if(dated){days.push(due);for(let d=new Date(today);d<due;d=addDays(d,1))days.push(d);for(let d=addDays(due,1);d<=hard;d=addDays(d,1))days.push(d)}
@@ -1838,7 +1832,7 @@ function applyZoom(){const W=innerWidth,H=innerHeight,z=W>=1500&&W>H&&matchMedia
   if(r!==ZM){ZM=r;document.body.style.zoom=r===1?'':String(r)}}
 applyZoom();
 function isFit(){const w=VW(),h=VH();return w>=1100&&w>h&&h>=700&&h<=1100}
-function pgFitOn(){return isFit()&&!ui.full&&['today','habits','progress','planner','reflect'].includes(state.activeTab)&&!(state.activeTab==='planner'&&state.plannerView!=='hourly')}
+function pgFitOn(){if(state.plannerView==='twelve')state.plannerView='hourly';return isFit()&&!ui.full&&['today','habits','progress','planner','reflect'].includes(state.activeTab)&&!(state.activeTab==='planner'&&state.plannerView!=='hourly')}
 /* fit-to-screen for the other tabs: shrink [data-fit] regions (they scroll inside) until each column ends above the fold */
 function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.toggle('pgfit',on);if(!on)return;
   const m=document.querySelector('main');if(!m)return;const target=innerHeight-(parseFloat(getComputedStyle(m).paddingBottom)+parseFloat(getComputedStyle(document.body).paddingBottom))*ZM;
@@ -1910,12 +1904,6 @@ function rCC(){
    <div class="row wrap" style="gap:8px"><button class="btn" data-act="debtAdd">${ic('plus','sm')}Add a debt</button><span style="margin-left:auto;text-align:right"><b style="color:var(--emT)">${money(c.income)}</b> <span class="mute" style="font-size:12.5px">extra income</span></span><button class="btn" data-act="ccIncome">${ic('plus','sm')}Income</button></div>
    ${log.length?`<div class="stack" style="gap:4px"><div class="faint" style="font-size:12px;font-weight:700">Recent</div>${log.map(x=>`<div class="row between" style="font-size:13px;padding:5px 8px;border-radius:10px;background:var(--chip)"><span>${esc(x.n)} <span class="faint">· ${esc(fmtDate(x.d))}</span></span><span class="row" style="gap:8px"><b style="color:${x.k==='pay'?'var(--limeT)':'var(--emT)'}">${money(x.amt)}</b><button class="mini-x" data-act="ccUndo" data-id="${x.id}" ${x.did?`data-did="${esc(x.did)}"`:''} aria-label="Remove this entry" title="Remove (undoes it)">${ic('x','sm')}</button></span></div>`).join('')}</div>`:''}</section>`;
 }
-function rChain(){
-  const n=state.chain.filter(Boolean).length;let streak=0;for(const x of state.chain){if(x)streak++;else break}
-  return `<section class="glass card" id="chain-card"><div class="card-h"><h3>${ic('chain')}Protected time</h3><button class="badge b-cyan link" data-act="go" data-tab="planner" data-view="twelve" title="Open 12 weeks">${n}/12 · streak ${streak}${ic('arrowR','sm')}</button></div>
-   <div class="chain">${state.chain.map((on,i)=>`<button class="wk ${on?'on':''}${P('ch'+i)}" data-act="chain" data-i="${i}" aria-pressed="${on}">W${i+1}</button>`).join('')}</div>
-   <div class="faint" style="font-size:12.5px">Synced with Planner, 12 weeks.</div></section>`;
-}
 function goalCard(g){
   const st=isAuto(g)?autoStatus(g):isCount(g)?paceText(g):null,a=isAuto(g)?autoInfo(g):null,behind=st&&/med/.test(st[1]);
   const val=a?`${a.pct}<small>%</small>`:isCount(g)?`${g.count}<small>/${g.target} this week</small>`:isSteps(g)?`${g.steps.filter(x=>x.done).length}<small>/${g.steps.length} steps</small>`:`${g.progress}<small>%</small>`;
@@ -1934,18 +1922,17 @@ function goalTools(){
   const up=state.talks.filter(t=>!t.delivered).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))),np=up.filter(t=>!t.prepared).length;
   const hrs=((toMin(state.sleep.wake)-toMin(state.sleep.bed)+1440)%1440)/60,ti=todayIdx(),gy=state.gym[ti],gd=state.gym.filter(g=>g.done).length;
   const T=state.debts.reduce((a,d)=>a+d.total,0),Pd=state.debts.reduce((a,d)=>a+d.paid,0);
-  const sd=state.stepper.filter(x=>x.done).length,sn=state.stepper.find(x=>!x.done),cd=state.chain.filter(Boolean).length,cn=state.chain.findIndex(x=>!x);
+  const sd=state.stepper.filter(x=>x.done).length,sn=state.stepper.find(x=>!x.done);
   return `<div class="gtools">
    ${tile('users','Shepherding','Spiritual','shep-card',rs.d,`/${rs.n} this round`,nf?`Next: ${esc(nf.name)}, ${MON[nf.months[rs.r]]}`:rs.n?'Round complete':'Add your first family',pips(rs.n,rs.d)||bar(rs.pct))}
    ${tile('mic','Talks','Spiritual','talks-card',up.length?esc(fmtDate(up[0].date)||'No date'):'None',up.length?`${up.length} upcoming`:'',up.length?esc(up[0].title):'Add your next talk',up.length?pips(up.length,i=>up[i].prepared)+`<span class="gt-k">${np?`${np} still need${np===1?'s':''} preparing`:'All prepared'}</span>`:'')}
    ${tile('moon','Sleep and gym','Health','gym-card',gd,`/7 gym days`,`Today: ${esc(gy.l||'Rest')} · ${fmtH(hrs)} sleep`,pips(7,i=>state.gym[i].done))}
    ${tile('dollar','Debt payoff','Finance','cc-card',state.debts.length?money(T-Pd):'None',state.debts.length?'left':'',state.debts.length?`${money(Pd)} paid of ${money(T)}`:'Add a debt to track it',T?bar(clamp(Math.round(Pd/T*100),0,100)):'')}
-   ${tile('checklist','Execution steps','Growth','step-card',sd,`/${state.stepper.length} done`,sn?`Next: ${esc(sn.text)}`:state.stepper.length?'All steps done':'Add your first step',pips(state.stepper.length,i=>state.stepper[i].done))}
-   ${tile('chain','Protected time','Growth','chain-card',cd,'/12 weeks',cn<0?'Every week protected':`Next: week ${cn+1}`,pips(12,i=>state.chain[i]))}</div>`}
+   ${tile('checklist','Execution steps','Growth','step-card',sd,`/${state.stepper.length} done`,sn?`Next: ${esc(sn.text)}`:state.stepper.length?'All steps done':'Add your first step',pips(state.stepper.length,i=>state.stepper[i].done))}</div>`}
 function rGoals(){
   const f=state.goalFilter,all=f==='All',gl=state.goals.filter(g=>all||g.area===f),fit=isFit();
   const W=[['Growth',`<section class="glass card" id="step-card"><div class="card-h"><h3>${ic('checklist')}Execution steps</h3><span class="badge">${state.stepper.filter(s=>s.done).length}/${state.stepper.length}</span></div>${stepperHTML(state.stepper,'stepper')}</section>`],
-    ['Spiritual',rShepherding()],['Spiritual',rTalks()],['Health',rSleepGym()],['Finance',rCC()],['Growth',rChain()]].filter(w=>w[0]===f);
+    ['Spiritual',rShepherding()],['Spiritual',rTalks()],['Health',rSleepGym()],['Finance',rCC()]].filter(w=>w[0]===f);
   return `<div class="gz ${fit?'plfit':''} ${all?'gz-all':''}" ${fit&&all?`style="min-height:${Math.floor(VH()-PLTOP+56)}px"`:''}>
    <div class="gz-top"><div class="pills" id="goal-pills">${['All',...AREAS].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a}</button>`).join('')}</div>
     ${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</div>
@@ -2021,23 +2008,14 @@ function rRotations(){
    <div class="stack" style="gap:7px">${up.map(t=>`<div class="li"><div class="txt"><div>${esc(t.title)}</div><div class="meta">${esc(fmtDate(t.date)||'No date')} · ${esc(t.loc)} · ${t.type}</div></div><span class="badge ${t.prepared?'b-cyan':''}">${t.prepared?'Prepared':'Outline'}</span></div>`).join('')||'<div class="empty">No upcoming talks. Add them in My Goals → Talks schedule.</div>'}</div>
    <button class="ilink" data-act="go" data-tab="goals" data-filter="Spiritual" data-target="talks-card">Edit talks in My Goals${ic('arrowR','sm')}</button></section>${state.rotations.map(rRotation).join('')}</div></div>`;
 }
-function rTwelve(){
-  const now=new Date(),began=now>=CYCLE_START,cw=currentCycleWeek(),kept=state.chain.filter(Boolean).length,days=Math.ceil((CYCLE_START-now)/864e5),W=curWeek(),ex=execScore();
-  return `<div class="stack tw ${isFit()?'plfit':''}" ${isFit()?`style="min-height:${Math.floor(VH()-PLTOP)}px"`:''}><section class="glass card tw-h"><button class="row link" data-act="go" data-tab="progress" data-target="exec-card" title="Open Progress">${ring(ex,SC(ex)||COLORS.purple,60,6,ex+'%')}<span><b>Execution</b><small>Aim for 85% or more</small></span></button>
-   <div><b class="tw-n">${kept}<i>/12</i></b><small>weeks protected</small></div>
-   <div><b class="tw-n">${began?cw+1:days}<i>${began?'/12':days===1?' day':' days'}</i></b><small>${began?'current week':'until week 1, Jan 4'}</small></div></section>
-   <div class="week-grid">${state.chain.map((on,i)=>{const s=addDays(CYCLE_START,i*7),e=addDays(s,6),sc=weekScore(i),seen=i<W,cur=began&&i===cw;
-    return `<div class="glass wcard ${on?'on':''} ${cur?'cur':''}"><div class="row between"><span><b>Week ${i+1}</b>${cur?'<em>Now</em>':''}<small>${MON[s.getMonth()]} ${s.getDate()} – ${s.getMonth()===e.getMonth()?'':MON[e.getMonth()]+' '}${e.getDate()}</small></span>${ck(on,'chain',`data-i="${i}"`,'ch'+i)}</div>
-     <button class="link wk-b" data-act="go" data-tab="progress" data-target="exec-card" aria-label="Week ${i+1} execution score: open Progress"><span class="row between"><span>${on?'Time protected':seen?'Not protected':'Upcoming'}</span><b>${seen?sc+'%':''}</b></span>
-     <span class="meter"><i style="width:${seen?sc:0}%;background:${SC(sc)}"></i></span></button></div>`}).join('')}</div></div>`;
-}
 const PLTOP=80;
 function rPlanner(){
+  if(!['hourly','monthly','rotations'].includes(state.plannerView))state.plannerView='hourly';
   const v=state.plannerView,gap=Math.max(1,Math.ceil(VL()/2));
   const side=v==='monthly'?(state.families.length?`<span class="pl-hint">Drag a visit to move it. Later visits keep ${gap===1?'a month':gap+' months'} apart.</span>`:'<span class="pl-hint">Add families in My Goals to plan visits here.</span>')
     :v==='rotations'?`<button class="btn sm" data-act="addRotation">${ic('plus','sm')}Add rotation</button>`:'';
-  return `<div class="stack" style="gap:16px"><div class="pl-top"><div class="pills" id="plan-pills">${[['hourly','Week'],['monthly','2027'],['rotations','Rotations'],['twelve','12 weeks']].map(([k,l])=>`<button class="pill ${v===k?'on':''}" data-act="set" data-path="plannerView" data-v="${k}">${l}</button>`).join('')}</div>${side}</div>
-   ${v==='monthly'?rMonthly():v==='rotations'?rRotations():v==='twelve'?rTwelve():rHourly()}</div>`;
+  return `<div class="stack" style="gap:16px"><div class="pl-top"><div class="pills" id="plan-pills">${[['hourly','Week'],['monthly','2027'],['rotations','Rotations']].map(([k,l])=>`<button class="pill ${v===k?'on':''}" data-act="set" data-path="plannerView" data-v="${k}">${l}</button>`).join('')}</div>${side}</div>
+   ${v==='monthly'?rMonthly():v==='rotations'?rRotations():rHourly()}</div>`;
 }
 
 /* ================= TODAY ================= */
@@ -2500,7 +2478,6 @@ const A={
   debtPay(el){const d=state.debts.find(x=>x.id===el.dataset.id);if(!d)return 'skip';if(d.total<=0){A.debtEdit(el);return 'skip'}if(d.paid>=d.total){toast(`${d.name} is paid off`);return}const left=d.total-d.paid;
     openModal({title:`Log a ${d.name} payment`,text:`${money(left)} left · ${debtPct(d)}% paid.`,fields:[{key:'amt',label:'Amount paid ($)',type:'number',value:String(Math.min(d.mo||100,left)),min:0,step:'any',required:true}],okText:'Log payment',
       onOk:v=>{const a=Math.min(left,Math.round(Number(v.amt)*100)/100);if(!(a>0)){toast('Enter an amount',true);return false}d.paid+=a;d.log.push({id:uid(),d:dkey(new Date()),amt:a});recordHistory();save();render();toast(d.paid>=d.total?`${d.name} paid off`:`Paid ${money(a)} · ${debtPct(d)}% paid · ${money(d.total-d.paid)} left`)}});return 'skip'},
-  chain(el){const i=+el.dataset.i;state.chain[i]=!state.chain[i];pop='ch'+i},
   addEvent(){eventModal(null);return 'skip'},
   weekNav(el){ui.calTop=null;const v=+el.dataset.v;ui.weekOff=v===0?0:clamp((ui.weekOff||0)+v,-26,52);const ws=viewWeek();
     if(gcal.enabled&&mcpApi&&(!gcal.from||dkey(ws)<gcal.from||dkey(addDays(ws,7))>gcal.to))setTimeout(()=>gcalFetch('nav'),0)},
@@ -2511,10 +2488,9 @@ const A={
   top3Clear(el){Object.assign(state.today.top3[+el.dataset.i],{t:'',d:false,tid:''})},
   schedTodo(el){const t=byId(state.todos,el.dataset.id);if(!t)return 'skip';const prev={id:t.id,due:t.due,time:t.time},r=placeTodo(t);
     if(!r){toast('No open time in the next 2 weeks for this one',true);return 'skip'}ui.schedUndo=[prev];ui.schedAt=Date.now();save();render();toast(`Scheduled ${DAYS[(r.d.getDay()+6)%7]} ${fmt12(r.st)}${r.late?' · after its due date':''}`);return 'skip'},
-  planWeek(){const pr={high:0,med:1,low:2},list=state.todos.filter(t=>!t.done&&!t.time).sort((a,b)=>(pr[a.pri]??1)-(pr[b.pri]??1)||(a.due||'9999').localeCompare(b.due||'9999'));
-    const tk=dkey(new Date()),dl=Math.max(1,Math.round((addDays(weekStart(),7)-new Date(new Date().toDateString()))/864e5)),ud=list.filter(t=>!t.due||t.due<tk).reduce((a,t)=>a+(Number(t.dur)||30),0),cap=Math.max(60,Math.ceil(ud/dl/15)*15+30),used={};
-    const undo=[];let ok=0,late=0,miss=0;list.forEach(t=>{const prev={id:t.id,due:t.due,time:t.time},r=placeTodo(t,cap,used);if(r){undo.push(prev);ok++;if(r.late)late++}else miss++});
-    ui.schedUndo=undo.length?undo:null;ui.schedAt=Date.now();save();render();toast(ok?`Scheduled ${ok} to-do${ok===1?'':'s'}${late?` · ${late} after due date`:''}${miss?` · ${miss} didn't fit`:''}`:'No open time found',!ok);return 'skip'},
+  fitDay(){const pr={high:0,med:1,low:2},tk=dkey(new Date()),list=dayTodos().sort((a,b)=>(pr[a.pri]??1)-(pr[b.pri]??1)||a.due.localeCompare(b.due)),undo=[];let miss=0;
+    list.forEach(t=>{const r=findSlot({...t,due:tk});if(r&&dkey(r.d)===tk){undo.push({id:t.id,due:t.due,time:t.time});t.due=tk;t.time=String(Math.floor(r.st/60)).padStart(2,'0')+':'+String(r.st%60).padStart(2,'0')}else miss++});
+    ui.schedUndo=undo.length?undo:null;ui.schedAt=Date.now();save();render();const ok=undo.length;toast(ok?`${ok} to-do${ok===1?'':'s'} fit into today${miss?`, ${miss} didn't`:''}`:'No open time left today',!ok);return 'skip'},
   schedUndo(){(ui.schedUndo||[]).forEach(p=>{const t=byId(state.todos,p.id);if(t){t.due=p.due;t.time=p.time}});ui.schedUndo=null;save();render();toast('Scheduling undone');return 'skip'},
   habR(el){ui.habR=el.dataset.v},
   habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;if(h.days[d]===1)haptic();pop='h'+h.id+d}},
