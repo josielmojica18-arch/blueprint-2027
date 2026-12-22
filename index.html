@@ -745,6 +745,13 @@ header.top{background:var(--sf);backdrop-filter:none;-webkit-backdrop-filter:non
 .tabs{background:transparent;border-color:transparent}
 .ac-dot{display:grid;place-items:center}.ac-dot i{width:18px;height:18px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px var(--sf),0 0 0 4.5px color-mix(in srgb,var(--ac) 50%,transparent)}
 .icon-btn{transition:transform .25s var(--spring),background .2s}.icon-btn:active,.tq:active,.sc2:active,.gm-add:active{transform:scale(.94)}
+/* selected pills: flat */
+.pills{background:var(--chip);border-color:transparent}
+.pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
+html.light .pill-rb,html.light .pills:not(.rb-ready) .pill.on{background:var(--sf);box-shadow:0 1px 3px rgba(20,50,60,.14)}
+/* progress: open areas show every tactic */
+.area-r{display:flex;flex-direction:column;gap:8px;min-width:0}.area-bar{display:flex;align-items:center;gap:10px}.area-bar .mute{font-size:12.5px;margin-left:auto;white-space:nowrap}
+.pgfit .area-b.split{align-items:center;padding-bottom:10px}.pgfit .area-h{padding-top:7px;padding-bottom:7px}.pgfit #exec-card{padding:14px 18px 8px}.pgfit .prog-stack{gap:9px!important}
 /* tiles */
 .ovb .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--sf);border:1px solid var(--line);box-shadow:var(--rim),var(--shadow)}
 .ovb .bt{padding:16px 18px;gap:12px;border-radius:22px}
@@ -841,7 +848,6 @@ html.light .wh-c .wc.on{fill:color-mix(in srgb,var(--ac) 82%,var(--acT))}
 /* today's plan: a small color dot instead of a side stripe */
 .tl .blk{border:0;background:var(--sf2);border-radius:14px;padding:10px 14px}
 .blk-t{display:flex;align-items:center;gap:9px;min-width:0}.blk-t>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}.blk-t>span{min-width:0;overflow-wrap:anywhere}
-.tl .blk .faint{padding-left:18px}
 .tl.now .blk{box-shadow:none;background:color-mix(in srgb,var(--ac) 16%,var(--sf))}.tl.now .tm{color:var(--acT)}
 .tl .blk.conflict{box-shadow:none}
 .tl .blk .cf{display:inline-flex;align-items:center;gap:4px;margin:0 0 0 auto;padding:0;background:none;color:var(--late);font:600 12px/1.2 Figtree,Inter,sans-serif;letter-spacing:0;text-transform:none;flex:none}
@@ -850,8 +856,10 @@ html.light .wh-c .wc.on{fill:color-mix(in srgb,var(--ac) 82%,var(--acT))}
 @container (max-height:205px){.bt-hero .clock{font-size:50px}.h-next{margin-top:6px}.h-next b{font-size:16px}.h-next .h-bar{margin-top:5px;height:4px}.h-ring{width:98px;height:98px}}
 @container (max-height:180px){.bt-hero .clock{font-size:42px}.h-next{margin-top:4px}.h-next .h-bar{display:none}.h-ring{width:86px;height:86px}.h-ring b{font-size:22px}.h-top .mini-x{height:24px;min-height:0}}
 .ovb .gm{padding:10px 14px}.ovb.fit .gm-grid{grid-auto-rows:minmax(118px,1fr)}
-.blk-t{align-items:flex-start;flex:1 0 100%}.blk-t>i{margin-top:6px}
-.tl .blk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.tl .blk .faint{order:1}.tl .blk .cf{order:2;margin:0}
+.tl .blk{display:block;min-width:0}.tl{min-width:0}.timeline{overflow-x:hidden}
+.blk-t{align-items:flex-start;line-height:1.4}.blk-t>i{margin-top:5px}
+.blk-m{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding-left:18px;margin-top:2px;white-space:nowrap;font-size:12px;font-weight:500;color:var(--faint)}
+.tl .blk .cf{margin:0}
 .tl .blk .cf .ico{width:13px;height:13px}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
@@ -1259,7 +1267,7 @@ function spline(pts){
 function liveLine(xy,lastLive){const n=xy.length;if(n<2)return '';
   if(!lastLive)return `<path d="${spline(xy)}" fill="none" stroke="#22D3EE" stroke-width="2.6" stroke-linecap="round"/>`;
   return `${n>2?`<path d="${spline(xy.slice(0,n-1))}" fill="none" stroke="#22D3EE" stroke-width="2.6" stroke-linecap="round"/>`:''}<path d="M${xy[n-2][0].toFixed(1)},${xy[n-2][1].toFixed(1)} L${xy[n-1][0].toFixed(1)},${xy[n-1][1].toFixed(1)}" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>`}
-function liveDot(q,label,v){return `<circle cx="${q[0]}" cy="${q[1]}" r="5.5" fill="var(--bg)" stroke="${v==null?'#A3E635':SC(v)}" stroke-width="2.4" stroke-dasharray="3 2.2"><title>${label}</title></circle><text x="${q[0]}" y="${q[1]-11}" text-anchor="middle" style="fill:${v==null?'var(--limeT)':SCT(v)};font-weight:800;font-size:10px">so far</text>`}
+function liveDot(q,label,v,side){return `<circle cx="${q[0]}" cy="${q[1]}" r="5.5" fill="var(--bg)" stroke="${v==null?'#A3E635':SC(v)}" stroke-width="2.4" stroke-dasharray="3 2.2"><title>${label}</title></circle><text x="${side?q[0]+12:q[0]}" y="${side?q[1]+4:q[1]-11}" text-anchor="${side?'start':'middle'}" style="fill:${v==null?'var(--limeT)':SCT(v)};font-weight:800;font-size:10px">so far</text>`}
 
 /* ================= header ================= */
 function rHeader(){
@@ -1713,11 +1721,10 @@ function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.t
   if(sc&&hd){const vs=CAL.vs||6,ve=CAL.ve||CAL.E,off=(vs-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(ve-vs)*CAL.H+14)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov/ZM)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-6;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
   const pass=()=>{for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max((+e.dataset.fit||90)*ZM,h-over);if(nh<h-.5){e.style.maxHeight=nh/ZM+'px';e.style.overflowY='auto'}})};
   pass();
-  /* Progress: if an open area's tactics still scroll, give it the room by shortening the 12-week chart */
-  const tl=m.querySelector('.area-b [data-fit]'),ex=m.querySelector('#exec-card svg.chart');
-  if(tl&&ex){const clip=tl.scrollHeight-tl.clientHeight;if(clip>1){const vb=ex.viewBox.baseVal,r=ex.getBoundingClientRect(),nh=Math.max(64,Math.round(vb.height-(clip+4)*vb.width/(r.width/ZM)));
-    const tmp=document.createElement('div');tmp.innerHTML=scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),state.progress.week,nh);ex.replaceWith(tmp.firstElementChild);
-    els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});pass()}}
+  /* Progress: tactics are never cut off. If the page is too tall, shorten the 12-week chart; past that the page scrolls */
+  const ex=m.querySelector('#exec-card svg.chart');
+  if(ex){const over=(m.firstElementChild.getBoundingClientRect().bottom+scrollY-target)/ZM;if(over>1){const vb=ex.viewBox.baseVal,r=ex.getBoundingClientRect(),nh=Math.max(92,Math.floor(vb.height-(over+2)*vb.width/(r.width/ZM)));
+    if(nh<vb.height){const tmp=document.createElement('div');tmp.innerHTML=scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),state.progress.week,nh);ex.replaceWith(tmp.firstElementChild)}}}
   de.classList.remove('pgmeasure')}
 function fitOv(){const o=document.querySelector('.ovb.fit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,(innerHeight-top)/ZM-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=(document.documentElement.scrollHeight-innerHeight)/ZM;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
 
@@ -1887,7 +1894,7 @@ function rToday(){
   const act=x=>x.kind==='gc'?`data-act="gcalEvent" data-gid="${esc(x.id)}"`:x.kind==='todo'?`data-act="edit" data-kind="todo" data-id="${x.id}"`:`data-act="editEvent" data-id="${x.id}"`;
   const blocks={
    plan:`<section class="glass card tb tb-plan"><div class="card-h"><h3>${ic('today')}Today's plan</h3><span class="badge">${evs.length} item${evs.length===1?'':'s'}</span></div>
-     <div class="timeline" data-fit="110" data-fo="3">${evs.map(e=>{const c=ITEM_COLOR(e),isC=cf.has(e.kind+e.id);return `<div class="tl ${e.start<=nm&&e.end>nm?'now':e.end<=nm?'past':''}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${e.kind==='gc'?'gc':''} ${isC?'conflict':''}" ${act(e)} style="--c:${c}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}"><span class="blk-t"><i></i><span>${esc(e.title)}</span></span>${isC?`<em class="cf">${ic('alert','sm')}Conflict</em>`:''}<div class="faint" style="font-size:12px;font-weight:500">Until ${fmt12(e.end)} · ${fmtH((e.end-e.start)/60)}${e.free?' · free':''}</div></button></div>`}).join('')||`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
+     <div class="timeline" data-fit="110" data-fo="3">${evs.map(e=>{const c=ITEM_COLOR(e),isC=cf.has(e.kind+e.id);return `<div class="tl ${e.start<=nm&&e.end>nm?'now':e.end<=nm?'past':''}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${isC?'conflict':''}" ${act(e)} style="--c:${c}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}"><span class="blk-t"><i></i><span>${esc(e.title)}</span></span><span class="blk-m"><span>Until ${fmt12(e.end)}</span><span>${fmtH((e.end-e.start)/60)}${e.free?' · free':''}</span>${isC?`<em class="cf">${ic('alert','sm')}Conflict</em>`:''}</span></button></div>`}).join('')||`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
      ${gcal.enabled&&gcal.fetched?`<div class="faint" style="font-size:12px;margin-top:8px">Includes Google Calendar · updated ${esc(ago(gcal.fetched))}</div>`:''}</section>`,
    top3:`<section class="glass card tb tb-top3"><div class="card-h"><h3>${ic('star')}Top 3 priorities</h3><span class="badge b-lime">${state.today.top3.filter(x=>x.d).length}/3</span></div>
      ${(syncTop3(),0)||''}${(()=>{const sg=top3Suggest();return state.today.top3.map((x,i)=>{const g=sg[i];
@@ -1965,15 +1972,15 @@ function rHabits(){
 /* ================= PROGRESS ================= */
 let scId=0;
 function scoreChart(scores,uptoW,mode){
-  const vw=VW()||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=typeof mode==='number'?mode:mode==='short'?(state.progress.areas.some(a=>a.open)?100:112):mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
-  const xs=i=>L+i*(W-L-R)/11,ys=v=>T+(1-clamp(v,0,100)/100)*(H-T-B),gy=ys(85);
+  const vw=VW()||1200,half=mode&&mode.half,W=half?560:vw>1300?1040:vw>900?760:520,H=typeof mode==='number'?mode:mode==='short'?(state.progress.areas.some(a=>a.open)?120:150):half?half:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
+  const xs=i=>L+10+i*(W-L-R-10)/11,ys=v=>T+(1-clamp(v,0,100)/100)*(H-T-B),gy=ys(85);
   const xy=scores.slice(0,n).map((v,i)=>[xs(i),ys(v)]),line=n>1?spline(xy):'',area=n>1?(n>2?spline(xy.slice(0,n-1)):`M${xy[0][0]},${xy[0][1]}`)+` L${xy[n-1][0]},${xy[n-1][1]} L${xy[n-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly execution scores">
    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".38"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient></defs>
    ${[0,50,100].map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke-dasharray="4 5"/><text x="${L-6}" y="${ys(v)+3}" text-anchor="end">${v}%</text>`).join('')}
    <line x1="${L}" x2="${W-R}" y1="${gy}" y2="${gy}" stroke="#A3E635" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="6 5"/><text x="${W-R}" y="${gy-5}" text-anchor="end" style="fill:var(--limeT);font-weight:700">85% guardrail</text>
    ${n>1?`<path d="${area}" fill="url(#${gid})"/>${liveLine(xy,true)}`:''}
-   ${xy.map((q,j)=>j===n-1?liveDot(q,`Week ${j+1}: ${scores[j]}% so far (current week)`,scores[j]):`<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="var(--bg)" stroke="${SC(scores[j])}" stroke-width="2"><title>Week ${j+1}: ${scores[j]}%${scores[j]>=85?' · on target':''}</title></circle>`).join('')}
+   ${xy.map((q,j)=>j===n-1?liveDot(q,`Week ${j+1}: ${scores[j]}% so far (current week)`,scores[j],n===1):`<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="var(--bg)" stroke="${SC(scores[j])}" stroke-width="2"><title>Week ${j+1}: ${scores[j]}%${scores[j]>=85?' · on target':''}</title></circle>`).join('')}
    ${scores.map((_,i)=>`<text x="${xs(i)}" y="${H-7}" text-anchor="middle" style="${i===n-1?'font-weight:800;fill:var(--ink)':i>=n?'opacity:.45':''}">W${i+1}</text>`).join('')}
   </svg>`;
 }
@@ -1984,15 +1991,15 @@ function rProgress(){
      <div class="row" style="gap:12px"><b class="big-num" style="color:${SCT(es)}">${es}%</b><span class="mute" style="font-size:12.5px;max-width:190px">${W>1?`Weeks 1–${W-1} average<br>Week ${W} so far: <b style="color:var(--ink)">${execNow()}%</b>`:'Week 1 so far'}<br>${es>=85?'At or above the 85% line':'Below the 85% line'}</span></div></div>
     ${scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),W,pgFitOn()?'short':'')}
     ${pgFitOn()?'':`<div class="row wrap" style="gap:8px"><span class="mute" style="font-size:12.5px;font-weight:600">Current week</span>${wkPills}</div>`}</section>
-   ${state.progress.areas.map((a,ai)=>{const s=areaScore(a),wi=W-1;return `<section class="glass area" id="area-${ai}">
+   ${state.progress.areas.map((a,ai)=>{const s=areaScore(a),wi=W-1;const fit=pgFitOn(),nOpen=state.progress.areas.filter(x=>x.open).length,modes=`<div class="pills"><button class="pill ${a.mode==='checklist'?'on':''}" data-act="areaMode" data-i="${ai}" data-v="checklist">Checklist</button><button class="pill ${a.mode==='counter'?'on':''}" data-act="areaMode" data-i="${ai}" data-v="counter">Counter</button></div><span class="mute" style="font-size:12.5px">Week ${W} · ${Math.round(areaWeekScore(a,wi))}%</span>`;return `<section class="glass area" id="area-${ai}">
      <button class="area-h" data-act="areaOpen" data-i="${ai}" aria-expanded="${a.open}"><div><b>${esc(a.name)}</b><div class="mute" style="font-size:12.5px">${a.tactics.length} weekly tactics · ${a.mode==='counter'?'Counter':'Checklist'} mode</div></div>
       <div class="meter" title="${s}% · ${SCW(s)}"><i style="width:${s}%;background:${SC(s)}"></i></div><b class="score" style="color:${SCT(s)};text-align:right">${s}%</b>${ic('chev','chev '+(a.open?'open':''))}</button>
-     ${a.open?`<div class="area-b ${pgFitOn()?'split':''}"><div class="area-l"><div class="row between wrap"><div class="pills"><button class="pill ${a.mode==='checklist'?'on':''}" data-act="areaMode" data-i="${ai}" data-v="checklist">Checklist</button><button class="pill ${a.mode==='counter'?'on':''}" data-act="areaMode" data-i="${ai}" data-v="counter">Counter</button></div><span class="mute" style="font-size:12.5px">Week ${W} · ${Math.round(areaWeekScore(a,wi))}%</span></div>
-      <div class="stack" style="gap:8px" data-fit="60">${a.tactics.map((t,ti)=>`<div class="tactic">${a.mode==='checklist'?ck(t.weeks[wi],'tacticToggle',`data-a="${ai}" data-t="${ti}"`,'tc'+t.id+wi):''}<span class="grow ed" style="font-weight:600;font-size:14px" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
+     ${a.open?`<div class="area-b ${pgFitOn()?'split':''}"><div class="area-l">${fit?'':`<div class="row between wrap">${modes}</div>`}
+      <div class="stack" style="gap:8px">${a.tactics.map((t,ti)=>`<div class="tactic">${a.mode==='checklist'?ck(t.weeks[wi],'tacticToggle',`data-a="${ai}" data-t="${ti}"`,'tc'+t.id+wi):''}<span class="grow ed" style="font-weight:600;font-size:14px" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
         ${a.mode==='counter'?`<div class="counter"><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="-1" aria-label="Decrease">−</button><b>${t.counts[wi]}/${t.target}</b><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="1" aria-label="Increase">+</button></div>`:''}
         <button class="mini-x" data-act="delTactic" data-a="${ai}" data-t="${ti}" aria-label="Delete tactic">${ic('x','sm')}</button></div>`).join('')||'<div class="empty">No tactics yet.</div>'}</div>
-      <form class="qa" data-form="addTactic" data-a="${ai}"><input type="text" name="text" placeholder="Add a weekly tactic…" required aria-label="New tactic" id="tac-${ai}"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form></div>
-      ${scoreChart(Array.from({length:12},(_,i)=>Math.round(areaWeekScore(a,i))),W,pgFitOn()?'half':'')}</div>`:''}</section>`}).join('')}</div>`;
+      ${fit?'':`<form class="qa" data-form="addTactic" data-a="${ai}"><input type="text" name="text" placeholder="Add a weekly tactic…" required aria-label="New tactic" id="tac-${ai}"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form>`}</div>
+      ${(c=>fit?`<div class="area-r"><div class="area-bar">${modes}<button class="btn sm" data-act="tacticNew" data-i="${ai}">${ic('plus','sm')}Add tactic</button></div>${c}</div>`:c)(scoreChart(Array.from({length:12},(_,i)=>Math.round(areaWeekScore(a,i))),W,fit?{half:nOpen>1?clamp(a.tactics.length*50-50,96,190):170}:''))}</div>`:''}</section>`}).join('')}</div>`;
 }
 
 /* ================= REFLECT ================= */
@@ -2358,6 +2365,7 @@ const A={
   areaMode(el){state.progress.areas[+el.dataset.i].mode=el.dataset.v},
   progWeek(el){state.progress.week=+el.dataset.v},
   tacticToggle(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=state.progress.week-1;t.weeks[w]=!t.weeks[w];pop='tc'+t.id+w},
+  tacticNew(el){const a=state.progress.areas[+el.dataset.i];if(!a)return 'skip';openModal({title:`Add ${a.name} tactic`,fields:[{key:'text',label:'Weekly tactic',value:'',required:true},{key:'target',label:'Weekly target (counter mode)',type:'number',value:3,min:1,full:false}],okText:'Add tactic',onOk:v=>{const text=v.text.trim();if(!text)return false;a.tactics.push({id:uid(),text,target:Math.max(1,Number(v.target)||1),weeks:Array(12).fill(false),counts:Array(12).fill(0)});save();render();toast('Tactic added')}});return 'skip'},
   counter(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=state.progress.week-1;t.counts[w]=Math.max(0,t.counts[w]+Number(el.dataset.v))},
   delTactic(el){state.progress.areas[+el.dataset.a].tactics.splice(+el.dataset.t,1)},
   energy(el){state.reflect.energy=+el.dataset.v;pop='en'+el.dataset.v},
