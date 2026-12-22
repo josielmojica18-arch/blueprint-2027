@@ -849,6 +849,14 @@ html.light .gc-v>.behind{color:#8A5A00}
 .pg .counter{display:flex;align-items:center;gap:2px;flex:none;background:none;border:0;padding:0}.pg .counter button{width:38px;height:38px;border-radius:10px;background:var(--sf3);border:0;font-size:18px;color:var(--ink)}.pg .counter button:disabled{opacity:.35}.pg .counter b{min-width:46px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}.pg .counter b i{font-style:normal;font-weight:500;color:var(--mute)}.pg .tactic.ok .counter b{color:var(--acT)}
 @media(min-width:1500px){.pg-w{--bh:150px}.pg .tb-score{grid-template-columns:260px minmax(0,1fr)}}
 @media(max-width:720px){.tbento.pg{grid-template-columns:minmax(0,1fr)}.pg .tb-score{grid-template-columns:minmax(0,1fr);gap:12px}.pg-w{gap:2px;--bh:84px}.pw small{display:none}.pw-v{font-size:10.5px}.pw-b{width:16px}.pg-n{font-size:44px}.pg .tactic{min-height:52px}.pg .counter button{width:42px;height:42px}}
+/* reflect */
+.rb .rb-week{justify-content:flex-start;gap:6px!important}.rws{display:grid;gap:2px}.rw{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px;width:100%;text-align:left;font-size:14px;color:var(--mute);border-radius:10px}.rw b{color:var(--ink);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.rw+.rw{box-shadow:0 -1px 0 var(--line)}
+.rb .energy button{border:0;background:var(--sf2);border-radius:12px;font-weight:700}.rb .energy button.on{background:var(--ac);color:var(--acInk)}.rb-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}
+.rb .rb-en{min-height:44px;gap:6px;margin-top:2px}.rb .rb-en span{flex:1;height:100%;min-height:44px;position:relative;background:var(--sf2);border-radius:6px;overflow:hidden}.rb .rb-en i{position:absolute;left:0;right:0;bottom:0;max-width:none;border-radius:6px;background:color-mix(in srgb,var(--ac) 50%,var(--sf3))}.rb .rb-en .now i{background:var(--ac)}
+.rb textarea{border:0;background:var(--sf2);line-height:1.55;border-radius:14px;padding:14px 16px}.rb-pr{display:flex;flex-wrap:wrap;gap:8px;flex:none}
+.rb .stepper{gap:2px}.rb .step-line{display:none}.rb .rb-scroll .qa{margin-top:8px}
+.rb-past .rb-scroll{display:flex;flex-direction:column;gap:7px}.pwk{display:grid;gap:2px;flex:none;text-align:left;background:var(--sf2);border-radius:12px;padding:10px 12px;width:100%;min-width:0}.pwk b{font-size:13.5px;font-weight:600}.pwk span{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pwk .none{color:var(--faint)}.pwk small{font-size:12px;color:var(--mute)}
+@media(max-width:720px){.tbento.rb{grid-template-areas:"week" "energy" "weekly" "reset" "cycle" "past"}.rb textarea{min-height:140px}.rb .energy button{max-width:none;height:50px}.rw{min-height:44px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1143,7 +1151,7 @@ function defaults(){
       {id:uid(),text:'Clear Quick Capture inbox to zero',done:false},{id:uid(),text:'Review next week in the planner',done:false},
       {id:uid(),text:'Update goal progress sliders',done:false},{id:uid(),text:'Check habit scores',done:false},
       {id:uid(),text:'Pick next week\u2019s top 3',done:false},{id:uid(),text:'Write a short reflection',done:false}],
-      energy:3,weekly:'',cycle:''},
+      energy:0,weekly:'',cycle:''},
     notes:{}
   };
 }
@@ -1297,11 +1305,11 @@ function rollover(){
   }
   if(state.weekKey!==wk){
     if(state.weekKey<wk){
-      const r=state.reflect,has=state.habits.some(h=>h.days.some(Boolean))||state.gym.some(g=>g.done)||r.steps.some(x=>x.done)||r.weekly.trim()||state.weekAcc.top3;
+      const r=state.reflect,has=state.habits.some(h=>h.days.some(Boolean))||state.gym.some(g=>g.done)||r.steps.some(x=>x.done)||r.weekly.trim()||r.energy||state.weekAcc.top3;
       if(has&&!state.weekHistory.some(w=>w.week===state.weekKey))state.weekHistory.push({week:state.weekKey,habits:state.habits.map(h=>({id:h.id,name:h.name,days:[...h.days],score:habitScore(h)})),habitAvg:habitAvg(),gym:state.gym.filter(g=>g.done).length,top3:state.weekAcc.top3,reset:[r.steps.filter(x=>x.done).length,r.steps.length],energy:r.energy,weekly:r.weekly});
       if(state.weekHistory.length>52)state.weekHistory=state.weekHistory.slice(-52);
       state.goals.forEach(g=>{if(isCount(g)){g.weeks=[...g.weeks,{week:state.weekKey,count:g.count,target:g.target}].slice(-12);g.count=0;g.days=Array(7).fill(false)}});
-      state.habits.forEach(h=>h.days=[0,0,0,0,0,0,0]);state.gym.forEach(g=>g.done=false);r.steps.forEach(x=>x.done=false);r.weekly='';r.energy=3;state.weekAcc={top3:0};
+      state.habits.forEach(h=>h.days=[0,0,0,0,0,0,0]);state.gym.forEach(g=>g.done=false);r.steps.forEach(x=>x.done=false);r.weekly='';r.energy=0;state.weekAcc={top3:0};
       res='week';
     }
     {const cut=dkey(addDays(weekStart(now),-7));state.events=state.events.filter(e=>!e.date||e.date>=cut)}
@@ -1689,7 +1697,7 @@ function nxPaint(app,html){
     if(anim){const st=[...main.querySelectorAll('*')].map(x=>x.scrollTop),g=nxGhost(main,nxRect(main));[...g.querySelectorAll('*')].forEach((x,i)=>{if(st[i])x.scrollTop=st[i]});g.style.zIndex=5;
       g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}
     nxKids(app,tpl.content,cx);return ()=>{}}
-  if(state.activeTab==='today'||state.activeTab==='progress'){const K='.tdx[data-k],.tl[data-k],.tactic[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
+  if(['today','progress','reflect'].includes(state.activeTab)){const K='.tdx[data-k],.tl[data-k],.tactic[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
     nxKids(app,tpl.content,cx);
     return ()=>{const m=app.querySelector(':scope>main');sy.forEach(([c,y])=>{const f=y&&m.querySelector('.'+c+' [data-fit]');if(f)f.scrollTop=y});if(!anim)return;
       m.querySelectorAll(K).forEach(e=>{const a=was.get(e.dataset.k),b=e.getBoundingClientRect(),o={duration:360,easing:'cubic-bezier(.2,.9,.25,1)'};if(!a){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{...o,fill:'backwards'});return}
@@ -1850,8 +1858,7 @@ function fitOv(){const o=document.querySelector('.ovb.fit');document.documentEle
 function stepperHTML(list,path){
   return `<div class="stepper">${list.map((s,i)=>{const nx=list[i+1];return `<div class="step">${nx&&s.done&&nx.done?'<span class="step-line"></span>':''}
     ${ck(s.done,'stepToggle',`data-path="${path}" data-i="${i}"`,path+s.id)}
-    <span class="txt ${s.done?'done':''}"><span class="txt-main ed" data-act="edit" data-kind="step" data-path="${path}" data-i="${i}" role="button" tabindex="0" title="Edit">${esc(s.text)}</span></span>
-    <button class="mini-x" data-act="stepDel" data-path="${path}" data-i="${i}" aria-label="Remove step">${ic('x','sm')}</button></div>`}).join('')}</div>
+    <span class="txt ${s.done?'done':''}"><span class="txt-main ed" data-act="edit" data-kind="step" data-path="${path}" data-i="${i}" role="button" tabindex="0" title="Edit">${esc(s.text)}</span></span></div>`}).join('')}</div>
    <form class="qa" data-form="stepAdd" data-path="${path}"><input type="text" name="text" placeholder="Add a step…" aria-label="New step" required id="sa-${path}"><button class="btn" type="submit">${ic('plus','sm')}</button></form>`;
 }
 function rShepherding(){
@@ -2151,28 +2158,29 @@ function rProgress(){
         ${cnt?`<div class="counter"><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="-1" aria-label="One less: ${esc(t.text)}" ${c?'':'disabled'}>−</button><b>${c}<i>/${t.target}</i></b><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="1" aria-label="One more: ${esc(t.text)}">+</button></div>`:''}</div>`}).join('')||`<button class="btn sm" data-act="tacticNew" data-i="${ai}">${ic('plus','sm')}Add a weekly tactic</button>`}</div></section>`};
   return `<div class="tbento pg ${fit?'fit':''}" ${fit?`style="grid-template-rows:auto repeat(${Math.ceil(as.length/2)},minmax(0,1fr))"`:''}>${top}${as.map(area).join('')}</div>`;
 }
+const EN_W=['','Drained','Low','Steady','Good','Charged'];
 function rReflect(){
-  const r=state.reflect,d=r.steps.filter(s=>s.done).length,past=[...state.weekHistory].reverse().slice(0,10);
-  const dn=new Date(),ws=weekStart(dn),y0=new Date(dn.getFullYear(),0,1),wk=Math.ceil((Math.floor((dn-y0)/864e5)+1+((y0.getDay()+6)%7))/7),left=7-((dn.getDay()+6)%7),cw=curWeek(),EN=['','Drained','Low','Steady','Good','Charged'];
-  return `<div class="tbento rb ${pgFitOn()?'fit':''}">
-   <section class="glass card tb rb-week"><div class="td-dow">This week</div><div class="td-num">${wk}</div><div class="td-mon">${weekLabel(dkey(ws))}</div>
-     <div class="td-meta"><span>12-week cycle · Week ${cw} of 12</span></div>
-     <div class="td-prog"><div class="meter"><i style="width:${Math.round(cw/12*100)}%;background:linear-gradient(90deg,#22D3EE,#A3E635)"></i></div><span>Next reset ${left===1?'tomorrow':'in '+left+' days'} · Monday</span></div></section>
-   <section class="glass card tb rb-reset"><div class="card-h"><h3>${ic('restore')}Weekly reset</h3><div class="row" style="gap:6px"><span class="badge b-cyan">${d}/${r.steps.length}</span><button class="btn sm" data-act="resetReflect" title="Uncheck all steps" aria-label="Reset checklist">${ic('restore','sm')}</button></div></div>
-    <div class="meter"><i style="width:${r.steps.length?d/r.steps.length*100:0}%;background:linear-gradient(90deg,#22D3EE,#A3E635)"></i></div>
-    <div class="rb-scroll">${stepperHTML(r.steps,'reflect.steps')}</div></section>
-   <section class="glass card tb rb-energy"><div class="card-h"><h3>${ic('bolt')}Energy</h3><span class="mute" style="font-size:12.5px;font-weight:700">${EN[r.energy]||''}</span></div>
-     <div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':''}${P('en'+n)}" data-act="energy" data-v="${n}" aria-pressed="${r.energy===n}" aria-label="Energy ${n}: ${EN[n]}">${n}</button>`).join('')}</div>
-     <div class="faint" style="font-size:11.5px">1 drained · 5 charged</div>
-     ${(()=>{const h=[...state.weekHistory].sort((a,b)=>a.week.localeCompare(b.week)).slice(-7).map(w=>({v:+w.energy||0,l:weekLabel(w.week)}));h.push({v:r.energy||0,l:'This week'});
-       return `<div class="rb-en">${h.map((x,i)=>`<i title="${esc(x.l)}: ${x.v||'–'}/5" style="height:${Math.max(6,x.v/5*100)}%;opacity:${i===h.length-1?1:.45}"></i>`).join('')}</div><div class="faint" style="font-size:11px">${h.length>1?'Energy, last '+h.length+' weeks':'Your energy trend builds week by week'}</div>`})()}</section>
-   <section class="glass card tb rb-weekly"><div class="card-h"><h3>${ic('book')}Weekly reflection</h3><span class="mute" style="font-size:12px">Saved automatically</span></div><textarea data-bind="reflect.weekly" placeholder="What went well? What will you change next week?" id="rf-weekly" aria-label="Weekly reflection">${esc(r.weekly)}</textarea></section>
-   <section class="glass card tb rb-cycle"><div class="card-h"><h3>${ic('target')}Cycle reflection</h3><span class="mute" style="font-size:12px">Week ${cw} of 12</span></div><textarea data-bind="reflect.cycle" placeholder="Looking at the 12-week cycle so far…" id="rf-cycle" aria-label="Cycle reflection">${esc(r.cycle)}</textarea></section>
-   <section class="glass card tb rb-past"><div class="card-h"><h3>${ic('restore')}Past weeks</h3><span class="badge">${past.length}</span></div>
-     <div class="rb-scroll">${past.length?`<div class="stack" style="gap:6px">${past.map(w=>`<details class="past"><summary><b>${weekLabel(w.week)}</b> <span class="mute">· energy ${w.energy||'–'}/5 · reset ${w.reset[0]}/${w.reset[1]}</span></summary><p style="white-space:pre-wrap;margin:8px 0 0;font-size:13.5px">${w.weekly.trim()?esc(w.weekly):'<span class="faint">No reflection written.</span>'}</p></details>`).join('')}</div>`:'<div class="empty">Each Monday your reflection and energy are saved here, and the reset checklist starts fresh.</div>'}</div></section></div>`;
+  const r=state.reflect,d=r.steps.filter(x=>x.done).length,fit=pgFitOn(),ws=weekStart(),beg=cycBegan(),cw=curWeek(),ti=todayIdx(),days=Math.ceil((CYCLE_START-new Date())/864e5);
+  const hist=[...state.weekHistory].sort((a,b)=>b.week.localeCompare(a.week)),lim=fit||ui.rfAll?52:6,last=hist[0],lastK=dkey(addDays(ws,-7));
+  const hs=habitNowAvg(),gd=state.gym.filter(g=>g.done).length,t3=state.weekAcc.top3+state.today.top3.filter(x=>x.d&&x.t.trim()).length,tac=state.progress.areas.flatMap(a=>a.tactics.map(t=>a.mode==='counter'?(t.counts[cw-1]||0)>=t.target:t.weeks[cw-1])),td=tac.filter(Boolean).length;
+  const row=(l,v,go)=>`<button class="rw" data-act="go" ${go}><span>${l}</span><b>${v}</b></button>`;
+  const en=[...Array.from({length:7},(_,i)=>{const k=dkey(addDays(ws,-7*(7-i))),w=hist.find(x=>x.week===k);return {v:w?+w.energy||0:0,l:weekLabel(k)}}),{v:r.energy||0,l:'This week'}],seen=en.slice(0,7).some(x=>x.v);
+  const left=7-ti;
+  return `<div class="tbento rb ${fit?'fit':''}">
+   <section class="glass card tb rb-week"><div class="card-h"><h3>This week</h3><span class="td-c">${weekLabel(dkey(ws))}</span></div><div class="rws">
+     ${row('Habits',hs==null?'–':hs+'%','data-tab="habits" data-target="habit-matrix"')}${state.gym.length?row('Gym sessions',gd,'data-tab="goals" data-filter="Health" data-target="gym-card"'):''}${row('Top 3 finished',t3,'data-tab="today"')}${beg?row('Weekly tactics',`${td} of ${tac.length}`,'data-tab="progress" data-target="exec-card"'):row('12 weeks',days===1?'Start tomorrow':`Start in ${days} days`,'data-tab="progress" data-target="exec-card"')}</div></section>
+   <section class="glass card tb tb-reset rb-reset"><div class="card-h"><h3>${ic('checklist')}Weekly reset<span class="td-c">${d}/${r.steps.length}</span></h3>${d?`<button class="mini-x" data-act="resetReflect" title="Uncheck all steps" aria-label="Uncheck all steps">${ic('restore','sm')}</button>`:''}</div>
+    <div class="rb-scroll" data-fit="110">${stepperHTML(r.steps,'reflect.steps')}</div><div class="td-src">Starts fresh ${left===1?'tomorrow':'on Monday'}</div></section>
+   <section class="glass card tb rb-energy"><div class="card-h"><h3>${ic('bolt')}Energy</h3><span class="td-c">${EN_W[r.energy]||'Not set'}</span></div>
+     <div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':''}${P('en'+n)}" data-act="energy" data-v="${n}" aria-pressed="${r.energy===n}" aria-label="Energy ${n}: ${EN_W[n]}">${n}</button>`).join('')}</div>
+     <div class="rb-ends"><span>Drained</span><span>Charged</span></div>
+     ${seen?`<div class="rb-en" role="img" aria-label="Energy, last 8 weeks: ${en.map(x=>x.v||'not set').join(', ')}">${en.map((x,i)=>`<span class="${i===7?'now':''}" title="${esc(x.l)}: ${x.v?x.v+' of 5':'not set'}"><i style="height:${x.v/5*100}%"></i></span>`).join('')}</div><div class="rb-ends"><span>${fmtDate(dkey(addDays(ws,-49)))}</span><span>This week</span></div>`:''}</section>
+   <section class="glass card tb rb-weekly"><div class="card-h"><h3>${ic('book')}Weekly reflection</h3>${last&&last.week===lastK&&!last.weekly.trim()&&ti<3?`<button class="btn sm" data-act="pastWeek" data-w="${last.week}">Write last week’s</button>`:'<span class="td-c">Saved automatically</span>'}</div><textarea data-bind="reflect.weekly" placeholder="How did this week go?" id="rf-weekly" aria-label="Weekly reflection">${esc(r.weekly)}</textarea>
+     <div class="rb-pr">${['Went well','Was hard','Next week'].map(x=>`<button class="btn sm" data-act="rfPrompt" data-v="${x}">${ic('plus','sm')}${x}</button>`).join('')}</div></section>
+   <section class="glass card tb rb-cycle"><div class="card-h"><h3>${ic('target')}12-week reflection</h3><span class="td-c">${beg?`Week ${cw} of 12`:'Starts Jan 4'}</span></div><textarea data-bind="reflect.cycle" placeholder="${beg?'How are the 12 weeks going?':'What do you want these 12 weeks to change?'}" id="rf-cycle" aria-label="12-week reflection">${esc(r.cycle)}</textarea></section>
+   <section class="glass card tb tb-past rb-past"><div class="card-h"><h3>${ic('restore')}Past weeks</h3></div>
+     <div class="rb-scroll" data-fit="90">${hist.length?hist.slice(0,lim).map(w=>{const tx=(w.weekly||'').trim();return `<button class="pwk" data-act="pastWeek" data-w="${esc(w.week)}"><b>${weekLabel(w.week)}</b><span class="${tx?'':'none'}">${tx?esc(tx):'Nothing written'}</span><small>Habits ${Math.round(w.habitAvg)}%${w.energy?` · Energy ${w.energy}`:''}</small></button>`}).join('')+(hist.length>lim?`<button class="ilink" data-act="uiFlip" data-v="rfAll">Show all ${hist.length}</button>`:''):'<div class="td-none">Each week is saved here on Monday, with what you wrote and how you did.</div>'}</div></section></div>`;
 }
-
-/* ================= CUSTOM TAB ================= */
 function rCustom(t){
   const n=state.notes[t.id]||(state.notes[t.id]={text:'',items:[]});
   if(t.kind==='checklist'){
@@ -2463,7 +2471,7 @@ const A={
     if(k==='brainDumpOpen'&&state.brainDumpOpen)setTimeout(()=>$('#bd-side')?.focus(),50)},
   selDay(el){state.selDay=+el.dataset.v},
   stepToggle(el){const l=getPath(el.dataset.path),s=l[+el.dataset.i];if(s){s.done=!s.done;pop=el.dataset.path+s.id}},
-  stepDel(el){const l=getPath(el.dataset.path);l.splice(+el.dataset.i,1)},
+  stepDel(el){const l=getPath(el.dataset.path),i=+el.dataset.i,[x]=l.splice(i,1);if(x)toast('Step deleted',false,()=>{const n=getPath(el.dataset.path);if(!n.includes(x))n.splice(i,0,x);save();render()})},
   famRound(el){const f=byId(state.families,el.dataset.id),r=+el.dataset.r;if(f){f.done[r]=!f.done[r];f.dates[r]=f.done[r]?dkey(new Date()):'';pop='v'+f.id+r;const rs=roundStats();if(f.done[r])toast(`${f.name} · V${r+1} logged today`+(r===rs.r?` · round ${rs.r+1}: ${rs.d}/${rs.n}`:''))}},
   famNote(el){const f=byId(state.families,el.dataset.id);if(f){f.noteOpen=!f.noteOpen;if(f.noteOpen)setTimeout(()=>$('#fn-'+f.id)?.focus(),50)}},
   autoBalance(){const n=state.families.length;if(!n)return;const L=VL();state.families.forEach((f,i)=>{const o=Math.floor(i*L/n);f.months=VR().map(k=>k*L+o)});toast('Visits spread evenly across the year')},
@@ -2520,7 +2528,10 @@ const A={
   tacticNew(el){const a=state.progress.areas[+el.dataset.i];if(!a)return 'skip';openModal({title:`Add ${a.name} tactic`,fields:[{key:'text',label:'Weekly tactic',value:'',required:true},...(a.mode==='counter'?[{key:'target',label:'Times per week',type:'number',value:3,min:1,full:false}]:[])],okText:'Add tactic',onOk:v=>{const text=v.text.trim();if(!text)return false;a.tactics.push({id:uid(),text,target:Math.max(1,Number(v.target)||1),weeks:Array(12).fill(false),counts:Array(12).fill(0)});save();render();toast('Tactic added')}});return 'skip'},
   counter(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=pgWeek()-1;t.counts[w]=Math.max(0,t.counts[w]+Number(el.dataset.v))},
   delTactic(el){const a=state.progress.areas[+el.dataset.a],i=+el.dataset.t,[t]=a.tactics.splice(i,1);if(t)toast('Tactic deleted',false,()=>{if(!a.tactics.includes(t))a.tactics.splice(i,0,t);save();render()})},
-  energy(el){state.reflect.energy=+el.dataset.v;pop='en'+el.dataset.v},
+  energy(el){const v=+el.dataset.v;state.reflect.energy=state.reflect.energy===v?0:v;pop='en'+v},
+  rfPrompt(el){const t=$('#rf-weekly');if(!t)return 'skip';const v=t.value.replace(/\s+$/,'');t.value=(v?v+'\n\n':'')+el.dataset.v+': ';t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();t.setSelectionRange(t.value.length,t.value.length);t.scrollTop=t.scrollHeight;return 'skip'},
+  pastWeek(el){const w=state.weekHistory.find(x=>x.week===el.dataset.w);if(!w)return 'skip';
+    openModal({title:weekLabel(w.week),fields:[{key:'weekly',label:'Reflection',type:'textarea',value:w.weekly||'',h:200},{key:'energy',label:'Energy',type:'select',value:String(w.energy||0),options:[['0','Not set'],...EN_W.slice(1).map((n,i)=>[String(i+1),`${i+1} ${n}`])]}],onOk:v=>{w.weekly=v.weekly;w.energy=+v.energy||0;save();render();toast('Past week updated')}});return 'skip'},
   resetReflect(){confirmBox('Start a fresh weekly reset?','Unchecks all reset steps. Your journal text stays.','Reset',()=>{state.reflect.steps.forEach(s=>s.done=false);save();render();toast('Weekly reset cleared')});return 'skip'},
   noteItemToggle(el){const x=state.notes[el.dataset.id].items[+el.dataset.i];x.done=!x.done;pop='ni'+x.id},
   noteItemDel(el){state.notes[el.dataset.id].items.splice(+el.dataset.i,1)},
@@ -2546,7 +2557,7 @@ function freshStart(){
   Object.assign(s,{goals:[],history:{},wheel:d.wheel.map(w=>({name:w.name,cur:5,tgt:5})),wheelEdit:true,wheelSnaps:[],todos:[],inbox:[],events:[],stepper:[],families:[],talks:[],habits:[],
     gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},debts:[],chain:Array(12).fill(false),
     progress:{week:1,areas:AREAS.map((a,i)=>({name:a,mode:'checklist',open:i===0,tactics:[]}))},
-    reflect:{steps:d.reflect.steps,energy:3,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekAcc:{top3:0},sample:false});
+    reflect:{steps:d.reflect.steps,energy:0,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekAcc:{top3:0},sample:false});
   s.today={...d.today,widgets:state.today.widgets};
   state=normalize(s);save();lastRibbon=null;render();toast('Fresh start: sample data cleared');
 }
@@ -2569,7 +2580,7 @@ function editItem(kind,el){
   else if(kind==='habit'){const h=byId(state.habits,d.id);if(!h)return;
     openModal({title:'Rename habit',fields:[{key:'name',label:'Habit',value:h.name,required:true}],extra:delBtn(()=>{state.habits=state.habits.filter(x=>x!==h)},'Habit deleted'),onOk:v=>{if(!v.name.trim())return false;h.name=v.name.trim();fin()}})}
   else if(kind==='step'){const l=getPath(d.path),i=+d.i,x=l&&l[i];if(!x)return;
-    openModal({title:'Edit step',fields:[txt('Step',x.text)],extra:delBtn(()=>{l.splice(i,1)}),onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
+    openModal({title:'Edit step',fields:[txt('Step',x.text)],extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{A.stepDel({dataset:{path:d.path,i:d.i}});save();render()}}],onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
   else if(kind==='tactic'){const a=state.progress.areas[+d.a],i=+d.t,t=a&&a.tactics[i];if(!t)return;
     openModal({title:`Edit ${a.name} tactic`,fields:[txt('Weekly tactic',t.text),...(a.mode==='counter'?[{key:'target',label:'Times per week',type:'number',value:t.target,min:1,full:false}]:[])],extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{A.delTactic({dataset:{a:d.a,t:d.t}});save();render()}}],onOk:v=>{if(!v.text.trim())return false;t.text=v.text.trim();t.target=Math.max(1,Number(v.target)||t.target);fin()}})}
   else if(kind==='rotation'){const r=byId(state.rotations,d.id);if(!r)return;
