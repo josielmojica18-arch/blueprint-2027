@@ -835,6 +835,20 @@ html.light .gc-v>.behind{color:#8A5A00}
 .tb-todo .qa-more{display:none}.tb-todo form.open .qa-more{display:grid}
 .tl-gap{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;font-size:12px;color:var(--faint);padding:0;line-height:1.2}.tl-gap span:last-child{padding-left:14px}.blk .meter{display:block;height:4px;margin:8px 0 2px 18px}.blk .meter i{display:block}
 @media(max-width:720px){.tbento.full{grid-template-areas:"date" "top3" "todo" "habits" "plan" "dump"}.today-grid .tb-date{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px!important}.today-grid .td-num{font-size:46px}.td-mon{font-size:12.5px}.td-now{margin:0}.td-free{grid-column:2}.tdx{min-height:54px!important}.today-grid .load{flex-wrap:nowrap}.today-grid .load-bar{order:0;flex-basis:auto}.today-grid .load-n{flex:none}.today-grid #bd-today{min-height:120px!important}}
+/* progress */
+.tbento.pg{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .tb-score{grid-column:1/-1;display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:stretch}
+.pg-sum{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}.pg-sum h3{display:flex;align-items:center;gap:8px;margin:0;font-size:16px}.pg-sum p{margin:0;font-size:13px;color:var(--mute)}.pg-sum p b{color:var(--ink)}.pg-sum .btn{margin-top:8px}.pg-n{font-size:52px;line-height:1.05;font-weight:800;letter-spacing:-.045em;margin:6px 0 2px;font-variant-numeric:tabular-nums}.pg-n i{font-style:normal;font-size:24px;font-weight:700;color:var(--mute);margin-left:2px;letter-spacing:0}.pg-n.low{color:var(--late)}
+.pg-w{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;--bh:96px}.pw{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 6px;border-radius:12px;min-width:0}.pw.on{background:var(--sf3)}.pw:disabled{cursor:default;opacity:1}.pw-v{height:16px;font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}.pw.on .pw-v{color:var(--ink)}
+.pw-b{height:var(--bh);width:min(30px,72%);background:var(--sf2);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.pw.on .pw-b{background:var(--bg)}.pw-b i{display:block;width:100%;border-radius:8px}.pw b{font-size:13px;font-weight:700;margin-top:3px}.pw small{font-size:11.5px;color:var(--faint);white-space:nowrap}.pw:disabled b{color:var(--faint)}
+.pg .pw-b i,.pg .pa-b i{background:color-mix(in srgb,var(--ac) 50%,var(--sf3))}.pg i.hit{background:var(--ac)!important}.pg i.low{background:var(--late)!important}.pg i.live{background:repeating-linear-gradient(135deg,var(--ac) 0 3px,color-mix(in srgb,var(--ac) 45%,transparent) 3px 6px)!important}.pg i.fut{visibility:hidden}
+.pg-line{position:absolute;left:0;right:0;top:calc(22px + var(--bh)*.15);border-top:1.5px dashed color-mix(in srgb,var(--ink) 32%,transparent);pointer-events:none;z-index:1}.pg-line span{position:absolute;right:0;bottom:3px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.pa{display:flex!important;flex-direction:column;gap:10px}.pa-h{display:flex;align-items:center;gap:4px;flex:none}.pa-h>div:first-child{flex:1;min-width:0}.pa-h h3{margin:0;overflow:hidden;text-overflow:ellipsis}.pa-h small{white-space:nowrap;font-size:12.5px;color:var(--mute)}
+.pa-t{display:flex;align-items:center;gap:9px;margin-right:4px}.pa-t>b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.pa-b{display:flex;gap:3px;height:26px;align-items:flex-end}.pa-b span{width:6px;height:100%;border-radius:3px;background:var(--sf2);display:flex;align-items:flex-end;overflow:hidden}.pa-b i{display:block;width:100%;border-radius:3px}
+.pa-l{display:flex;flex-direction:column;gap:6px;min-height:0}.tbento.pg.fit .pa-l{flex:1;max-height:none!important;overflow-y:auto}.pa-l>*{flex:none}.pa-l>.btn{align-self:flex-start}
+.pg .tactic{background:var(--sf2);min-height:46px;padding:4px 6px 4px 10px;border-radius:12px}.pa-x{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.35;cursor:pointer;overflow-wrap:anywhere;padding:8px 0}
+.pg .counter{display:flex;align-items:center;gap:2px;flex:none;background:none;border:0;padding:0}.pg .counter button{width:38px;height:38px;border-radius:10px;background:var(--sf3);border:0;font-size:18px;color:var(--ink)}.pg .counter button:disabled{opacity:.35}.pg .counter b{min-width:46px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}.pg .counter b i{font-style:normal;font-weight:500;color:var(--mute)}.pg .tactic.ok .counter b{color:var(--acT)}
+@media(min-width:1500px){.pg-w{--bh:150px}.pg .tb-score{grid-template-columns:260px minmax(0,1fr)}}
+@media(max-width:720px){.tbento.pg{grid-template-columns:minmax(0,1fr)}.pg .tb-score{grid-template-columns:minmax(0,1fr);gap:12px}.pg-w{gap:2px;--bh:84px}.pw small{display:none}.pw-v{font-size:10.5px}.pw-b{width:16px}.pg-n{font-size:44px}.pg .tactic{min-height:52px}.pg .counter button{width:42px;height:42px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1325,10 +1339,10 @@ function areaWeekScore(a,w){
   if(a.mode==='counter') return a.tactics.reduce((s,t)=>s+Math.min(1,(t.counts[w]||0)/t.target),0)/a.tactics.length*100;
   return a.tactics.filter(t=>t.weeks[w]).length/a.tactics.length*100;
 }
-function areaScore(a){const W=state.progress.week;let s=0;for(let w=0;w<W;w++)s+=areaWeekScore(a,w);return Math.round(s/W)}
+function areaScore(a){const n=doneWeeks()||1;let s=0;for(let w=0;w<n;w++)s+=areaWeekScore(a,w);return Math.round(s/n)}
 function weekScore(w){const as=state.progress.areas;return as.length?Math.round(as.reduce((s,a)=>s+areaWeekScore(a,w),0)/as.length):0}
-function execScore(){const W=state.progress.week,n=W>1?W-1:1;let s=0;for(let w=0;w<n;w++)s+=weekScore(w);return Math.round(s/n)}
-function execNow(){return weekScore(state.progress.week-1)}
+function execScore(){const n=doneWeeks()||1;let s=0;for(let w=0;w<n;w++)s+=weekScore(w);return Math.round(s/n)}
+function execNow(){return weekScore(curWeek()-1)}
 function todayCommitted(){const w=workload()[todayIdx()];return w.sch+w.todo}
 function mentalLoad(){
   const open=state.todos.filter(t=>!t.done).length,inbox=state.inbox.length,
@@ -1340,7 +1354,14 @@ function mentalLoad(){
 }
 function famStats(){let d=0,t=0;state.families.forEach(f=>f.done.forEach(x=>{t++;if(x)d++}));return {d,t}}
 function monthVisits(m){let sch=0,done=0;state.families.forEach(f=>f.months.forEach((mm,r)=>{if(mm===m){sch++;if(f.done[r])done++}}));return {sch,done}}
-function currentCycleWeek(){const diff=Math.floor((new Date()-CYCLE_START)/(7*864e5));return diff<0?0:diff>11?11:diff}
+function cycleDiff(){return Math.round((weekStart(new Date())-CYCLE_START)/(7*864e5))}
+function currentCycleWeek(){return clamp(cycleDiff(),0,11)}
+/* the 12-week number: from the calendar once the cycle has started, a practice week you pick before that */
+function cycBegan(){return new Date()>=CYCLE_START}
+function curWeek(){return cycBegan()?currentCycleWeek()+1:state.progress.week}
+function doneWeeks(){return cycBegan()?clamp(cycleDiff(),0,12):state.progress.week-1}
+/* the week being looked at on Progress: past weeks can be opened and corrected */
+function pgWeek(){const c=curWeek();return cycBegan()?clamp(ui.pw||c,1,c):c}
 
 /* ================= small render helpers ================= */
 const P=k=>pop===k?' pop':'';
@@ -1364,7 +1385,6 @@ function spline(pts){
 function liveLine(xy,lastLive){const n=xy.length;if(n<2)return '';
   if(!lastLive)return `<path d="${spline(xy)}" fill="none" stroke="var(--ac)" stroke-width="2.6" stroke-linecap="round"/>`;
   return `${n>2?`<path d="${spline(xy.slice(0,n-1))}" fill="none" stroke="var(--ac)" stroke-width="2.6" stroke-linecap="round"/>`:''}<path d="M${xy[n-2][0].toFixed(1)},${xy[n-2][1].toFixed(1)} L${xy[n-1][0].toFixed(1)},${xy[n-1][1].toFixed(1)}" fill="none" stroke="var(--ac)" stroke-width="2.2" stroke-dasharray="5 5" stroke-linecap="round" opacity=".85"/>`}
-function liveDot(q,label,v,side){return `<circle cx="${q[0]}" cy="${q[1]}" r="5.5" fill="var(--bg)" stroke="${v==null?'#A3E635':SC(v)}" stroke-width="2.4" stroke-dasharray="3 2.2"><title>${label}</title></circle><text x="${side?q[0]+12:q[0]}" y="${side?q[1]+4:q[1]-11}" text-anchor="${side?'start':'middle'}" style="fill:${v==null?'var(--limeT)':SCT(v)};font-weight:800;font-size:10px">so far</text>`}
 
 /* ================= header ================= */
 function rHeader(){
@@ -1432,7 +1452,7 @@ function rKpis(){
   return `<section class="kpis">
    ${k('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,COLORS.cyan,ga+'%','Goal progress',delta==null?[`Average of ${state.goals.length} goals`,'var(--mute)']:[`${delta>=0?'+':''}${delta} pts vs last week`,delta>=0?'var(--limeT)':'var(--red)'])}
    ${k('data-tab="habits" data-target="habit-matrix"',hs,SC(hs),hs+'%','Habit score',[`This week · ${SCW(hs)}`,SCT(hs)])}
-   ${k('data-tab="progress" data-target="exec-card"',es,SC(es),es+'%','12-week execution',[(state.progress.week>1?`Weeks 1–${state.progress.week-1} · `:'Week 1 so far · ')+SCW(es),SCT(es)])}
+   ${k('data-tab="progress" data-target="exec-card"',es,SC(es),es+'%','12-week execution',[(curWeek()>1?`Weeks 1–${curWeek()-1} · `:'Week 1 so far · ')+SCW(es),SCT(es)])}
    ${k('data-tab="overview" data-target="todo-card"',tp,COLORS.cyan,`${done}/${todos.length}`,'To-dos done',[`${todos.length-done} still open`,'var(--mute)'])}</section>`;
 }
 function trendSeries(){
@@ -1669,7 +1689,7 @@ function nxPaint(app,html){
     if(anim){const st=[...main.querySelectorAll('*')].map(x=>x.scrollTop),g=nxGhost(main,nxRect(main));[...g.querySelectorAll('*')].forEach((x,i)=>{if(st[i])x.scrollTop=st[i]});g.style.zIndex=5;
       g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}
     nxKids(app,tpl.content,cx);return ()=>{}}
-  if(state.activeTab==='today'){const K='.tdx[data-k],.tl[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
+  if(state.activeTab==='today'||state.activeTab==='progress'){const K='.tdx[data-k],.tl[data-k],.tactic[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
     nxKids(app,tpl.content,cx);
     return ()=>{const m=app.querySelector(':scope>main');sy.forEach(([c,y])=>{const f=y&&m.querySelector('.'+c+' [data-fit]');if(f)f.scrollTop=y});if(!anim)return;
       m.querySelectorAll(K).forEach(e=>{const a=was.get(e.dataset.k),b=e.getBoundingClientRect(),o={duration:360,easing:'cubic-bezier(.2,.9,.25,1)'};if(!a){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{...o,fill:'backwards'});return}
@@ -1823,10 +1843,6 @@ function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.t
   if(sc&&hd){const vs=CAL.vs||6,ve=CAL.ve||CAL.E,off=(vs-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(ve-vs)*CAL.H+14)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov/ZM)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-6;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
   const pass=()=>{for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max((+e.dataset.fit||90)*ZM,h-over);if(nh<h-.5){e.style.maxHeight=nh/ZM+'px';e.style.overflowY='auto'}})};
   pass();
-  /* Progress: tactics are never cut off. If the page is too tall, shorten the 12-week chart; past that the page scrolls */
-  const ex=m.querySelector('#exec-card svg.chart');
-  if(ex){const over=(m.firstElementChild.getBoundingClientRect().bottom+scrollY-target)/ZM;if(over>1){const vb=ex.viewBox.baseVal,r=ex.getBoundingClientRect(),nh=Math.max(92,Math.floor(vb.height-(over+2)*vb.width/(r.width/ZM)));
-    if(nh<vb.height){const tmp=document.createElement('div');tmp.innerHTML=scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),state.progress.week,nh);ex.replaceWith(tmp.firstElementChild)}}}
   de.classList.remove('pgmeasure')}
 function fitOv(){const o=document.querySelector('.ovb.fit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,(innerHeight-top)/ZM-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=(document.documentElement.scrollHeight-innerHeight)/ZM;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
 
@@ -1999,7 +2015,7 @@ function rRotations(){
    <button class="ilink" data-act="go" data-tab="goals" data-filter="Spiritual" data-target="talks-card">Edit talks in My Goals${ic('arrowR','sm')}</button></section>${state.rotations.map(rRotation).join('')}</div></div>`;
 }
 function rTwelve(){
-  const now=new Date(),began=now>=CYCLE_START,cw=currentCycleWeek(),kept=state.chain.filter(Boolean).length,days=Math.ceil((CYCLE_START-now)/864e5),W=state.progress.week,ex=execScore();
+  const now=new Date(),began=now>=CYCLE_START,cw=currentCycleWeek(),kept=state.chain.filter(Boolean).length,days=Math.ceil((CYCLE_START-now)/864e5),W=curWeek(),ex=execScore();
   return `<div class="stack tw ${isFit()?'plfit':''}" ${isFit()?`style="min-height:${Math.floor(VH()-PLTOP)}px"`:''}><section class="glass card tw-h"><button class="row link" data-act="go" data-tab="progress" data-target="exec-card" title="Open Progress">${ring(ex,SC(ex)||COLORS.purple,60,6,ex+'%')}<span><b>Execution</b><small>Aim for 85% or more</small></span></button>
    <div><b class="tw-n">${kept}<i>/12</i></b><small>weeks protected</small></div>
    <div><b class="tw-n">${began?cw+1:days}<i>${began?'/12':days===1?' day':' days'}</i></b><small>${began?'current week':'until week 1, Jan 4'}</small></div></section>
@@ -2114,41 +2130,30 @@ function rHabits(){
 
 /* ================= PROGRESS ================= */
 let scId=0;
-function scoreChart(scores,uptoW,mode){
-  const vw=VW()||1200,half=mode&&mode.half,W=half?560:vw>1300?1040:vw>900?760:520,H=typeof mode==='number'?mode:mode==='short'?(state.progress.areas.some(a=>a.open)?120:150):half?half:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
-  const xs=i=>L+10+i*(W-L-R-10)/11,ys=v=>T+(1-clamp(v,0,100)/100)*(H-T-B),gy=ys(85);
-  const xy=scores.slice(0,n).map((v,i)=>[xs(i),ys(v)]),line=n>1?spline(xy):'',area=n>1?(n>2?spline(xy.slice(0,n-1)):`M${xy[0][0]},${xy[0][1]}`)+` L${xy[n-1][0]},${xy[n-1][1]} L${xy[n-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly execution scores">
-   <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".38"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient></defs>
-   ${[0,50,100].map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke-dasharray="4 5"/><text x="${L-6}" y="${ys(v)+3}" text-anchor="end">${v}%</text>`).join('')}
-   <line x1="${L}" x2="${W-R}" y1="${gy}" y2="${gy}" stroke="#A3E635" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="6 5"/><text x="${W-R}" y="${gy-5}" text-anchor="end" style="fill:var(--limeT);font-weight:700">85% guardrail</text>
-   ${n>1?`<path d="${area}" fill="url(#${gid})"/>${liveLine(xy,true)}`:''}
-   ${xy.map((q,j)=>j===n-1?liveDot(q,`Week ${j+1}: ${scores[j]}% so far (current week)`,scores[j],n===1):`<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="var(--bg)" stroke="${SC(scores[j])}" stroke-width="2"><title>Week ${j+1}: ${scores[j]}%${scores[j]>=85?' · on target':''}</title></circle>`).join('')}
-   ${scores.map((_,i)=>`<text x="${xs(i)}" y="${H-7}" text-anchor="middle" style="${i===n-1?'font-weight:800;fill:var(--ink)':i>=n?'opacity:.45':''}">W${i+1}</text>`).join('')}
-  </svg>`;
-}
-function rProgress(){
-  const W=state.progress.week,es=execScore(),wkPills=`<div class="pills" title="Current week">${Array.from({length:12},(_,i)=>`<button class="pill ${W===i+1?'on':''}" data-act="progWeek" data-v="${i+1}">W${i+1}</button>`).join('')}</div>`;
-  return `<div class="stack prog-stack" style="gap:16px">
-   <section class="glass card" id="exec-card"><div class="card-h"><h3>${ic('trend')}12-week execution score</h3>${pgFitOn()?wkPills:''}
-     <div class="row" style="gap:12px"><b class="big-num" style="color:${SCT(es)}">${es}%</b><span class="mute" style="font-size:12.5px;max-width:190px">${W>1?`Weeks 1–${W-1} average<br>Week ${W} so far: <b style="color:var(--ink)">${execNow()}%</b>`:'Week 1 so far'}<br>${es>=85?'At or above the 85% line':'Below the 85% line'}</span></div></div>
-    ${scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),W,pgFitOn()?'short':'')}
-    ${pgFitOn()?'':`<div class="row wrap" style="gap:8px"><span class="mute" style="font-size:12.5px;font-weight:600">Current week</span>${wkPills}</div>`}</section>
-   ${state.progress.areas.map((a,ai)=>{const s=areaScore(a),wi=W-1;const fit=pgFitOn(),nOpen=state.progress.areas.filter(x=>x.open).length,modes=`<div class="pills"><button class="pill ${a.mode==='checklist'?'on':''}" data-act="areaMode" data-i="${ai}" data-v="checklist">Checklist</button><button class="pill ${a.mode==='counter'?'on':''}" data-act="areaMode" data-i="${ai}" data-v="counter">Counter</button></div><span class="mute" style="font-size:12.5px">Week ${W} · ${Math.round(areaWeekScore(a,wi))}%</span>`;return `<section class="glass area" id="area-${ai}">
-     <button class="area-h" data-act="areaOpen" data-i="${ai}" aria-expanded="${a.open}"><div><b>${esc(a.name)}</b><div class="mute" style="font-size:12.5px">${a.tactics.length} weekly tactics · ${a.mode==='counter'?'Counter':'Checklist'} mode</div></div>
-      <div class="meter" title="${s}% · ${SCW(s)}"><i style="width:${s}%;background:${SC(s)}"></i></div><b class="score" style="color:${SCT(s)};text-align:right">${s}%</b>${ic('chev','chev '+(a.open?'open':''))}</button>
-     ${a.open?`<div class="area-b ${pgFitOn()?'split':''}"><div class="area-l">${fit?'':`<div class="row between wrap">${modes}</div>`}
-      <div class="stack" style="gap:8px">${a.tactics.map((t,ti)=>`<div class="tactic">${a.mode==='checklist'?ck(t.weeks[wi],'tacticToggle',`data-a="${ai}" data-t="${ti}"`,'tc'+t.id+wi):''}<span class="grow ed" style="font-weight:600;font-size:14px" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
-        ${a.mode==='counter'?`<div class="counter"><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="-1" aria-label="Decrease">−</button><b>${t.counts[wi]}/${t.target}</b><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="1" aria-label="Increase">+</button></div>`:''}
-        <button class="mini-x" data-act="delTactic" data-a="${ai}" data-t="${ti}" aria-label="Delete tactic">${ic('x','sm')}</button></div>`).join('')||'<div class="empty">No tactics yet.</div>'}</div>
-      ${fit?'':`<form class="qa" data-form="addTactic" data-a="${ai}"><input type="text" name="text" placeholder="Add a weekly tactic…" required aria-label="New tactic" id="tac-${ai}"><button class="btn" type="submit">${ic('plus','sm')}Add</button></form>`}</div>
-      ${(c=>fit?`<div class="area-r"><div class="area-bar">${modes}<button class="btn sm" data-act="tacticNew" data-i="${ai}">${ic('plus','sm')}Add tactic</button></div>${c}</div>`:c)(scoreChart(Array.from({length:12},(_,i)=>Math.round(areaWeekScore(a,i))),W,fit?{half:nOpen>1?clamp(a.tactics.length*50-50,96,190):170}:''))}</div>`:''}</section>`}).join('')}</div>`;
-}
 
-/* ================= REFLECT ================= */
+function rProgress(){
+  const beg=cycBegan(),C=curWeek(),V=pgWeek(),wi=V-1,dn=doneWeeks(),over=dn>=12,as=state.progress.areas,es=execScore(),fit=pgFitOn(),days=Math.ceil((CYCLE_START-new Date())/864e5);
+  const mark=i=>as.some(a=>a.tactics.some(t=>t.weeks[i]||t.counts[i])),ahead=Array.from({length:12},(_,i)=>i).some(i=>i>=(beg?C:0)&&mark(i)),any=beg||ahead;
+  const tone=v=>v>=85?'hit':v<60?'low':'';
+  const bar=(v,i,tag)=>{const live=i===C-1&&!over,fut=i>=C;return `<i class="${fut?'fut':live?'live':tone(v)}" style="height:${fut||!v&&live?0:Math.max(3,Math.round(v))}%"></i>`};
+  const weeks=Array.from({length:12},(_,i)=>{const v=weekScore(i),d=addDays(CYCLE_START,i*7),fut=i>=C,live=i===C-1&&!over,lock=beg&&fut;
+    return `<button class="pw ${i===wi?'on':''}" data-act="progWeek" data-v="${i+1}" ${lock?'disabled':''} aria-pressed="${i===wi}" aria-label="Week ${i+1}, ${MON[d.getMonth()]} ${d.getDate()}${fut?', not started':`, ${v}%${live?' so far':''}`}"><span class="pw-v">${fut||!any?'':v+'%'}</span><span class="pw-b">${bar(v,i)}</span><b>${i+1}</b><small>${MON[d.getMonth()]} ${d.getDate()}</small></button>`}).join('');
+  const head=over?`Average of all 12 weeks`:dn>1?`Average of weeks 1 to ${dn}`:dn===1?'Week 1 result':any?'Week 1 so far':'No marks yet';
+  const status=over?'The 12 weeks are finished':!beg?`Week 1 starts ${days===1?'tomorrow':`in ${days} days`}, Jan 4`:dn?`Week ${C} so far: <b>${weekScore(C-1)}%</b>`:'Ends Sunday, Jan 10';
+  const top=`<section class="glass card tb tb-score" id="exec-card"><div class="pg-sum"><h3>${ic('trend')}12-week score</h3><div class="pg-n ${any&&dn&&es<60?'low':''}">${any?es+'<i>%</i>':'–'}</div><p>${head}</p><p>${status}</p>
+      ${V!==C?`<button class="btn sm" data-act="progWeek" data-v="${C}">Back to week ${C}</button>`:ahead?`<button class="btn sm" data-act="clearMarks" title="${beg?'Later weeks still have old marks':'Start January with empty weeks'}">${beg?'Clear later weeks':'Clear practice marks'}</button>`:''}</div>
+     <div class="pg-w"><div class="pg-line" aria-hidden="true"><span>Goal 85%</span></div>${weeks}</div></section>`;
+  const area=(a,ai)=>{const cnt=a.mode==='counter',n=a.tactics.filter(t=>cnt?(t.counts[wi]||0)>=t.target:t.weeks[wi]).length;
+    return `<section class="glass card tb tb-a${ai} pa" id="area-${ai}"><div class="pa-h"><div><h3>${esc(a.name)}</h3><small>${a.tactics.length?`${n} of ${a.tactics.length} ${V!==C?`in week ${V}`:beg?'this week':'done'}`:'No tactics yet'}</small></div>
+      ${any&&a.tactics.length?`<div class="pa-t" title="Weekly results. Average ${areaScore(a)}%"><span class="pa-b" aria-hidden="true">${Array.from({length:12},(_,i)=>`<span>${bar(areaWeekScore(a,i),i)}</span>`).join('')}</span><b>${areaScore(a)}%</b></div>`:''}
+      <button class="mini-x" data-act="areaEdit" data-i="${ai}" aria-label="How ${esc(a.name)} is tracked" title="How it is tracked">${ic('sliders','sm')}</button><button class="mini-x" data-act="tacticNew" data-i="${ai}" aria-label="Add ${esc(a.name)} tactic" title="Add tactic">${ic('plus','sm')}</button></div>
+     <div class="pa-l" data-fit="90">${a.tactics.map((t,ti)=>{const c=t.counts[wi]||0,ok=cnt?c>=t.target:t.weeks[wi];return `<div class="tactic ${ok?'ok':''}" data-k="tc-${t.id}">${cnt?'':ck(t.weeks[wi],'tacticToggle',`data-a="${ai}" data-t="${ti}"`,'tc'+t.id+wi)}<span class="pa-x" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit or delete">${esc(t.text)}</span>
+        ${cnt?`<div class="counter"><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="-1" aria-label="One less: ${esc(t.text)}" ${c?'':'disabled'}>−</button><b>${c}<i>/${t.target}</i></b><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="1" aria-label="One more: ${esc(t.text)}">+</button></div>`:''}</div>`}).join('')||`<button class="btn sm" data-act="tacticNew" data-i="${ai}">${ic('plus','sm')}Add a weekly tactic</button>`}</div></section>`};
+  return `<div class="tbento pg ${fit?'fit':''}" ${fit?`style="grid-template-rows:auto repeat(${Math.ceil(as.length/2)},minmax(0,1fr))"`:''}>${top}${as.map(area).join('')}</div>`;
+}
 function rReflect(){
   const r=state.reflect,d=r.steps.filter(s=>s.done).length,past=[...state.weekHistory].reverse().slice(0,10);
-  const dn=new Date(),ws=weekStart(dn),y0=new Date(dn.getFullYear(),0,1),wk=Math.ceil((Math.floor((dn-y0)/864e5)+1+((y0.getDay()+6)%7))/7),left=7-((dn.getDay()+6)%7),cw=state.progress.week,EN=['','Drained','Low','Steady','Good','Charged'];
+  const dn=new Date(),ws=weekStart(dn),y0=new Date(dn.getFullYear(),0,1),wk=Math.ceil((Math.floor((dn-y0)/864e5)+1+((y0.getDay()+6)%7))/7),left=7-((dn.getDay()+6)%7),cw=curWeek(),EN=['','Drained','Low','Steady','Good','Charged'];
   return `<div class="tbento rb ${pgFitOn()?'fit':''}">
    <section class="glass card tb rb-week"><div class="td-dow">This week</div><div class="td-num">${wk}</div><div class="td-mon">${weekLabel(dkey(ws))}</div>
      <div class="td-meta"><span>12-week cycle · Week ${cw} of 12</span></div>
@@ -2507,13 +2512,14 @@ const A={
   habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;if(h.days[d]===1)haptic();pop='h'+h.id+d}},
   addHabit(){openModal({title:'Add habit',fields:[{key:'name',label:'Habit',value:'',required:true}],okText:'Add',onOk:v=>{if(!v.name.trim())return false;state.habits.push({id:uid(),name:v.name.trim(),days:[0,0,0,0,0,0,0]});save();render()}});return 'skip'},
   delHabit(el){const h=byId(state.habits,el.dataset.id);if(!h)return;confirmBox('Delete habit?',`“${h.name}” and its week will be removed.`,'Delete',()=>{state.habits=state.habits.filter(x=>x!==h);save();render()});return 'skip'},
-  areaOpen(el){const a=state.progress.areas[+el.dataset.i];a.open=!a.open},
-  areaMode(el){state.progress.areas[+el.dataset.i].mode=el.dataset.v},
-  progWeek(el){state.progress.week=+el.dataset.v},
-  tacticToggle(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=state.progress.week-1;t.weeks[w]=!t.weeks[w];pop='tc'+t.id+w},
-  tacticNew(el){const a=state.progress.areas[+el.dataset.i];if(!a)return 'skip';openModal({title:`Add ${a.name} tactic`,fields:[{key:'text',label:'Weekly tactic',value:'',required:true},{key:'target',label:'Weekly target (counter mode)',type:'number',value:3,min:1,full:false}],okText:'Add tactic',onOk:v=>{const text=v.text.trim();if(!text)return false;a.tactics.push({id:uid(),text,target:Math.max(1,Number(v.target)||1),weeks:Array(12).fill(false),counts:Array(12).fill(0)});save();render();toast('Tactic added')}});return 'skip'},
-  counter(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=state.progress.week-1;t.counts[w]=Math.max(0,t.counts[w]+Number(el.dataset.v))},
-  delTactic(el){state.progress.areas[+el.dataset.a].tactics.splice(+el.dataset.t,1)},
+  progWeek(el){const v=+el.dataset.v;if(cycBegan()){if(v>curWeek())return 'skip';ui.pw=v===curWeek()?0:v}else state.progress.week=v},
+  areaEdit(el){const a=state.progress.areas[+el.dataset.i];if(!a)return 'skip';openModal({title:`${a.name} tactics`,fields:[{key:'mode',label:'How to track them',type:'select',value:a.mode,options:[['checklist','Check off once a week'],['counter','Count times per week']]}],onOk:v=>{a.mode=v.mode==='counter'?'counter':'checklist';save();render()}});return 'skip'},
+  clearMarks(){const from=cycBegan()?curWeek():0,was=[];state.progress.areas.forEach(a=>a.tactics.forEach(t=>{was.push([t.id,[...t.weeks],[...t.counts]]);for(let i=from;i<12;i++){t.weeks[i]=false;t.counts[i]=0}}));const pw=state.progress.week;if(!from)state.progress.week=1;
+    toast(from?'Later weeks cleared':'Practice marks cleared',false,()=>{state.progress.areas.forEach(a=>a.tactics.forEach(t=>{const b=was.find(x=>x[0]===t.id);if(b){t.weeks=b[1];t.counts=b[2]}}));state.progress.week=pw;save();render()})},
+  tacticToggle(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=pgWeek()-1;t.weeks[w]=!t.weeks[w];pop='tc'+t.id+w},
+  tacticNew(el){const a=state.progress.areas[+el.dataset.i];if(!a)return 'skip';openModal({title:`Add ${a.name} tactic`,fields:[{key:'text',label:'Weekly tactic',value:'',required:true},...(a.mode==='counter'?[{key:'target',label:'Times per week',type:'number',value:3,min:1,full:false}]:[])],okText:'Add tactic',onOk:v=>{const text=v.text.trim();if(!text)return false;a.tactics.push({id:uid(),text,target:Math.max(1,Number(v.target)||1),weeks:Array(12).fill(false),counts:Array(12).fill(0)});save();render();toast('Tactic added')}});return 'skip'},
+  counter(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=pgWeek()-1;t.counts[w]=Math.max(0,t.counts[w]+Number(el.dataset.v))},
+  delTactic(el){const a=state.progress.areas[+el.dataset.a],i=+el.dataset.t,[t]=a.tactics.splice(i,1);if(t)toast('Tactic deleted',false,()=>{if(!a.tactics.includes(t))a.tactics.splice(i,0,t);save();render()})},
   energy(el){state.reflect.energy=+el.dataset.v;pop='en'+el.dataset.v},
   resetReflect(){confirmBox('Start a fresh weekly reset?','Unchecks all reset steps. Your journal text stays.','Reset',()=>{state.reflect.steps.forEach(s=>s.done=false);save();render();toast('Weekly reset cleared')});return 'skip'},
   noteItemToggle(el){const x=state.notes[el.dataset.id].items[+el.dataset.i];x.done=!x.done;pop='ni'+x.id},
@@ -2565,7 +2571,7 @@ function editItem(kind,el){
   else if(kind==='step'){const l=getPath(d.path),i=+d.i,x=l&&l[i];if(!x)return;
     openModal({title:'Edit step',fields:[txt('Step',x.text)],extra:delBtn(()=>{l.splice(i,1)}),onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
   else if(kind==='tactic'){const a=state.progress.areas[+d.a],i=+d.t,t=a&&a.tactics[i];if(!t)return;
-    openModal({title:`Edit ${a.name} tactic`,fields:[txt('Weekly tactic',t.text),{key:'target',label:'Weekly target (counter mode)',type:'number',value:t.target,min:1,full:false}],extra:delBtn(()=>{a.tactics.splice(i,1)}),onOk:v=>{if(!v.text.trim())return false;t.text=v.text.trim();t.target=Math.max(1,Number(v.target)||t.target);fin()}})}
+    openModal({title:`Edit ${a.name} tactic`,fields:[txt('Weekly tactic',t.text),...(a.mode==='counter'?[{key:'target',label:'Times per week',type:'number',value:t.target,min:1,full:false}]:[])],extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{A.delTactic({dataset:{a:d.a,t:d.t}});save();render()}}],onOk:v=>{if(!v.text.trim())return false;t.text=v.text.trim();t.target=Math.max(1,Number(v.target)||t.target);fin()}})}
   else if(kind==='rotation'){const r=byId(state.rotations,d.id);if(!r)return;
     openModal({title:'Edit rotation',fields:[{key:'name',label:'Rotation name',value:r.name,required:true}],extra:delBtn(()=>{state.rotations=state.rotations.filter(x=>x!==r)},'Rotation deleted'),onOk:v=>{if(!v.name.trim())return false;r.name=v.name.trim();fin()}})}
   else if(kind==='rotItem'){const r=byId(state.rotations,d.id),x=r&&byId(r.items,d.item);if(!x)return;
@@ -2615,7 +2621,6 @@ document.addEventListener('submit',e=>{
   if(k==='addTodo'){const id=uid();state.todos.push({id,text,pri:f.elements.pri.value,due:f.elements.due.value,time:f.elements.time.value,dur:+f.elements.dur.value||30,done:false});toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}
   else if(k==='addInbox')state.inbox.unshift({id:uid(),text});
   else if(k==='stepAdd')getPath(f.dataset.path).push({id:uid(),text,done:false});
-  else if(k==='addTactic')state.progress.areas[+f.dataset.a].tactics.push({id:uid(),text,target:3,weeks:Array(12).fill(false),counts:Array(12).fill(0)});
   else if(k==='rotItem'){const r=byId(state.rotations,f.dataset.id);if(r)r.items.push({id:uid(),text,date:f.elements.date.value||'',done:false})}
   else if(k==='noteItem')state.notes[f.dataset.id].items.push({id:uid(),text,done:false});
   const fid=f.elements.text.id;save();render();const nf=document.getElementById(fid);nf&&nf.focus();
