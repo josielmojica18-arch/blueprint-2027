@@ -1330,7 +1330,7 @@ function rDial(){
    ${state.lowEnergy?'<span class="badge b-lime">Low-Energy on</span>':''}</div>`;
 }
 function rWorkload(){
-  const vw=window.innerWidth||1200,wl=workload(),W=vw<=1080&&vw>720?Math.max(300,Math.min(vw-80,1000)):300,H=170,L=28,B=22,T=10,cw=(W-L-6)/7,bw=Math.min(26,cw*.56),sc=v=>v/12*(H-T-B);
+  const vw=VW()||1200,wl=workload(),W=vw<=1080&&vw>720?Math.max(300,Math.min(vw-80,1000)):300,H=170,L=28,B=22,T=10,cw=(W-L-6)/7,bw=Math.min(26,cw*.56),sc=v=>v/12*(H-T-B);
   const bars=wl.map((d,i)=>{
     const x=L+i*cw+(cw-bw)/2,tot=Math.min(12,d.sch+d.todo),h=sc(tot),hs=sc(Math.min(12,d.sch)),y=H-B-h,r=Math.min(7,h/2,bw/2);
     const path=h>0?`M${x},${H-B} V${y+r} Q${x},${y} ${x+r},${y} H${x+bw-r} Q${x+bw},${y} ${x+bw},${y+r} V${H-B} Z`:'';
@@ -1486,27 +1486,32 @@ function rOverview(){
   return `<div class="ovb ${isFit()?'fit':''}">${drawer}${opener}${rConflicts()}${tiles?`<div class="bento">${tiles}</div>`:'<div class="empty">Everything is hidden. Use Customize overview to bring tiles back.</div>'}</div>`;
 }
 /* iPad landscape and laptops: Overview fits one screen, long lists scroll inside their card */
-function isFit(){return innerWidth>=1100&&innerWidth>innerHeight&&innerHeight>=700&&innerHeight<=1100}
+/* large desktop screens: scale the whole UI instead of stretching cards (design size ~1440x900) */
+let ZM=1;const VW=()=>innerWidth/ZM,VH=()=>innerHeight/ZM;
+function applyZoom(){const W=innerWidth,H=innerHeight,z=W>=1500&&W>H&&matchMedia('(pointer:fine)').matches?Math.max(1,Math.min(1.6,W/1440,H/900)):1;const r=Math.round(z*100)/100;
+  if(r!==ZM){ZM=r;document.body.style.zoom=r===1?'':String(r)}}
+applyZoom();
+function isFit(){const w=VW(),h=VH();return w>=1100&&w>h&&h>=700&&h<=1100}
 function pgFitOn(){return isFit()&&!ui.full&&['today','habits','progress','planner','reflect'].includes(state.activeTab)&&!(state.activeTab==='planner'&&state.plannerView!=='hourly')}
 /* fit-to-screen for the other tabs: shrink [data-fit] regions (they scroll inside) until each column ends above the fold */
 function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.toggle('pgfit',on);if(!on)return;
-  const m=document.querySelector('main');if(!m)return;const target=innerHeight-parseFloat(getComputedStyle(m).paddingBottom)-parseFloat(getComputedStyle(document.body).paddingBottom);
+  const m=document.querySelector('main');if(!m)return;const target=innerHeight-(parseFloat(getComputedStyle(m).paddingBottom)+parseFloat(getComputedStyle(document.body).paddingBottom))*ZM;
   const els=[...m.querySelectorAll('[data-fit]')].sort((a,b)=>(+a.dataset.fo||0)-(+b.dataset.fo||0));els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});
   de.classList.add('pgmeasure');
   const bottom=e=>{const col=e.closest('.mcol')||m.firstElementChild;let b=0;[...col.children].forEach(c=>{b=Math.max(b,c.getBoundingClientRect().bottom)});return b+scrollY};
-  const tbg=m.querySelector('.tbento.fit');if(tbg){tbg.style.height='';tbg.style.height=Math.max(420,target-(tbg.getBoundingClientRect().top+scrollY))+'px'}
+  const tbg=m.querySelector('.tbento.fit');if(tbg){tbg.style.height='';tbg.style.height=Math.max(420,(target-(tbg.getBoundingClientRect().top+scrollY))/ZM)+'px'}
   /* planner: show 6 AM – 11 PM, earlier hours scroll into view */
   const sc=m.querySelector('#hourly-card .cal-scroll'),hd=sc&&sc.querySelector('.cal-head');
-  if(sc&&hd){const vs=CAL.vs||6,ve=CAL.ve||CAL.E,off=(vs-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(ve-vs)*CAL.H+14)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-6;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
-  const pass=()=>{for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max(+e.dataset.fit||90,h-over);if(nh<h-.5){e.style.maxHeight=nh+'px';e.style.overflowY='auto'}})};
+  if(sc&&hd){const vs=CAL.vs||6,ve=CAL.ve||CAL.E,off=(vs-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(ve-vs)*CAL.H+14)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov/ZM)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-6;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
+  const pass=()=>{for(let k=0;k<2;k++)els.forEach(e=>{const over=bottom(e)-target;if(over<=1)return;const h=e.getBoundingClientRect().height,nh=Math.max((+e.dataset.fit||90)*ZM,h-over);if(nh<h-.5){e.style.maxHeight=nh/ZM+'px';e.style.overflowY='auto'}})};
   pass();
   /* Progress: if an open area's tactics still scroll, give it the room by shortening the 12-week chart */
   const tl=m.querySelector('.area-b [data-fit]'),ex=m.querySelector('#exec-card svg.chart');
-  if(tl&&ex){const clip=tl.scrollHeight-tl.clientHeight;if(clip>1){const vb=ex.viewBox.baseVal,r=ex.getBoundingClientRect(),nh=Math.max(64,Math.round(vb.height-(clip+4)*vb.width/r.width));
+  if(tl&&ex){const clip=tl.scrollHeight-tl.clientHeight;if(clip>1){const vb=ex.viewBox.baseVal,r=ex.getBoundingClientRect(),nh=Math.max(64,Math.round(vb.height-(clip+4)*vb.width/(r.width/ZM)));
     const tmp=document.createElement('div');tmp.innerHTML=scoreChart(Array.from({length:12},(_,i)=>weekScore(i)),state.progress.week,nh);ex.replaceWith(tmp.firstElementChild);
     els.forEach(e=>{e.style.maxHeight='';e.style.overflowY=''});pass()}}
   de.classList.remove('pgmeasure')}
-function fitOv(){const o=document.querySelector('.ovb.fit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,innerHeight-top-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=document.documentElement.scrollHeight-innerHeight;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
+function fitOv(){const o=document.querySelector('.ovb.fit');document.documentElement.classList.toggle('ovfitting',!!o);if(!o)return;o.style.height='';const top=o.getBoundingClientRect().top+window.scrollY;let h=Math.max(460,(innerHeight-top)/ZM-14-parseFloat(getComputedStyle(o.closest('main')).paddingBottom));o.style.height=h+'px';const extra=(document.documentElement.scrollHeight-innerHeight)/ZM;if(extra>0)o.style.height=Math.max(460,h-extra)+'px'}
 
 /* ================= GOALS ================= */
 function stepperHTML(list,path){
@@ -1598,7 +1603,7 @@ function calWindow(ws){let a=1e9,b=-1;for(let i=0;i<7;i++)dayItems(addDays(ws,i)
   let vs=a<1e9?Math.floor(a/60):6,ve=b>=0?Math.ceil(b/60):23;vs=clamp(vs,CAL.S,8);ve=clamp(Math.max(ve,vs+12),vs+12,CAL.E);CAL.vs=vs;CAL.ve=ve;return [vs,ve]}
 function rHourly(){
   calWindow(viewWeek());
-  CAL.H=pgFitOn()?Math.max(22,Math.floor((innerHeight-274)/(CAL.ve-CAL.vs))):ui.full?Math.max(40,Math.floor((innerHeight-(innerWidth>720?150:190)-(navigator.standalone?50:0))/(CAL.E-CAL.S))):44;
+  CAL.H=pgFitOn()?Math.max(22,Math.floor((VH()-274)/(CAL.ve-CAL.vs))):ui.full?Math.max(40,Math.floor((VH()-(innerWidth>720?150:190)-(navigator.standalone?50:0))/(CAL.E-CAL.S))):44;
   const off=ui.weekOff||0,ti=off===0?todayIdx():-1,now=new Date(),nm=now.getHours()*60+now.getMinutes(),ws=viewWeek();
   const hrs=[];for(let h=CAL.S;h<=CAL.E;h++)hrs.push(`<div style="top:${(h-CAL.S)*CAL.H}px">${h===24?12:h%12||12}${h<12||h===24?'a':'p'}</div><i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);
   const lines=[];for(let h=CAL.S;h<=CAL.E;h++){lines.push(`<i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);if(h<CAL.E)lines.push(`<i class="hl half" style="top:${(h-CAL.S)*CAL.H+CAL.H/2}px"></i>`)}
@@ -1752,7 +1757,7 @@ function rHabits(){
 /* ================= PROGRESS ================= */
 let scId=0;
 function scoreChart(scores,uptoW,mode){
-  const vw=window.innerWidth||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=typeof mode==='number'?mode:mode==='short'?(state.progress.areas.some(a=>a.open)?100:112):mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
+  const vw=VW()||1200,W=mode==='half'?560:vw>1300?1040:vw>900?760:520,H=typeof mode==='number'?mode:mode==='short'?(state.progress.areas.some(a=>a.open)?100:112):mode==='half'?190:W>900?200:180,L=34,R=14,T=16,B=26,gid='scg'+(scId++),n=Math.max(1,Math.min(12,uptoW));
   const xs=i=>L+i*(W-L-R)/11,ys=v=>T+(1-clamp(v,0,100)/100)*(H-T-B),gy=ys(85);
   const xy=scores.slice(0,n).map((v,i)=>[xs(i),ys(v)]),line=n>1?spline(xy):'',area=n>1?(n>2?spline(xy.slice(0,n-1)):`M${xy[0][0]},${xy[0][1]}`)+` L${xy[n-1][0]},${xy[n-1][1]} L${xy[n-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly execution scores">
@@ -2228,7 +2233,7 @@ function eventModal(e,pre){
 document.addEventListener('click',e=>{
   if(modalCfg)return;
   const col=e.target.closest&&e.target.closest('.cal-col');
-  if(col&&!e.target.closest('.ev,[data-act]')){const r=col.getBoundingClientRect();let st=CAL.S*60+Math.floor((e.clientY-r.top)*60/CAL.H/30)*30;st=clamp(st,CAL.S*60,CAL.E*60-60);
+  if(col&&!e.target.closest('.ev,[data-act]')){const r=col.getBoundingClientRect();let st=CAL.S*60+Math.floor((e.clientY-r.top)/ZM*60/CAL.H/30)*30;st=clamp(st,CAL.S*60,CAL.E*60-60);
     eventModal(null,{day:+col.dataset.day,start:st,end:st+60});return}
   const el=e.target.closest('[data-act]');
   if(!el){if(ui.menu&&!e.target.closest('.menu')){ui.menu=false;render()}return}
@@ -2275,8 +2280,8 @@ document.addEventListener('change',e=>{
     if(!f||isNaN(m)||f.months[d.r]===m)return;f.months[d.r]=m;const sh=respace(f,d.r);save();render();toast(`${f.name} · V${d.r+1} moved to ${MONF[m]}`+(sh.length?` · ${sh.join(', ')}`:''));d.blockClick=true;setTimeout(()=>{},0)};
   document.addEventListener('pointerdown',e=>{const row=e.target.closest&&e.target.closest('.visit-mini[data-fid]');if(!row||e.target.closest('[data-act]')&&!e.target.closest('.vgrip'))return;if(e.pointerType!=='mouse'&&!e.target.closest('.vgrip'))return;
     drag={el:row,fid:row.dataset.fid,r:+row.dataset.r,x:e.clientX,y:e.clientY,moved:false,ghost:null};});
-  document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.className+=' vghost';Object.assign(g.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'});drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;document.body.appendChild(g);drag.ghost=g;drag.el.classList.add('dragging')}
-    e.preventDefault();drag.ghost.style.left=(e.clientX-drag.ox)+'px';drag.ghost.style.top=(e.clientY-drag.oy)+'px';
+  document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;const r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.className+=' vghost';Object.assign(g.style,{width:r.width/ZM+'px',left:r.left/ZM+'px',top:r.top/ZM+'px'});drag.ox=e.clientX-r.left;drag.oy=e.clientY-r.top;document.body.appendChild(g);drag.ghost=g;drag.el.classList.add('dragging')}
+    e.preventDefault();drag.ghost.style.left=(e.clientX-drag.ox)/ZM+'px';drag.ghost.style.top=(e.clientY-drag.oy)/ZM+'px';
     const t=document.elementFromPoint(e.clientX,e.clientY),card=t&&t.closest('.mcard');document.querySelectorAll('.mcard.drop').forEach(x=>{if(x!==card)x.classList.remove('drop')});card&&card.classList.add('drop')},{passive:false});
   document.addEventListener('click',e=>{if(Date.now()-(window._bpDragT||0)<350){e.stopPropagation();e.preventDefault()}},true);
 /* phone sheets follow the finger down and dismiss past a threshold */
@@ -2325,7 +2330,7 @@ document.addEventListener('pointermove',e=>{
   let col=cols.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right});
   if(!col){const first=cols[0].getBoundingClientRect();col=e.clientX<first.left?cols[0]:cols[cols.length-1]}
   const r=col.getBoundingClientRect();
-  let start=CAL.S*60+(e.clientY-r.top-drag.grabOffsetY)*60/CAL.H;
+  let start=CAL.S*60+(e.clientY-r.top-drag.grabOffsetY)/ZM*60/CAL.H;
   start=Math.round(start/15)*15;start=clamp(start,CAL.S*60,CAL.E*60-drag.dur);
   drag.target={day:+col.dataset.day,start};
   if(!drag.ghost){drag.ghost=document.createElement('div');drag.ghost.className='ev-drop-ghost'}
@@ -2742,7 +2747,7 @@ const ro=rollover();
 if(state.history[dkey(new Date())]==null)recordHistory();
 save(false);render();
 if(ro==='week')setTimeout(()=>toast('New week: last week is saved in Habits → Past weeks'),500);
-window.addEventListener('resize',()=>{const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!ui.full)return;if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovb.fit')){render();return}if(state.activeTab!=='overview'&&(pgFitOn()||document.documentElement.classList.contains('pgfit'))){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
+window.addEventListener('resize',()=>{applyZoom();const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!ui.full)return;if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovb.fit')){render();return}if(state.activeTab!=='overview'&&(pgFitOn()||document.documentElement.classList.contains('pgfit'))){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
 let lastMinute=new Date().getMinutes();
 setInterval(()=>{
   const c=$('#clock');if(c)c.innerHTML=rClockText();
