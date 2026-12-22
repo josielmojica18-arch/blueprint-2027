@@ -821,6 +821,20 @@ html.light .gc-v>.behind{color:#8A5A00}
 .hist-row{grid-template-columns:112px minmax(40px,1fr) 42px;background:var(--sf2);gap:4px 12px;padding:8px 12px}.hist-row .meter i{background:var(--ac)}.hist-row>b:last-of-type{text-align:right}.hist-row>.mute{grid-column:1/-1;font-size:12px}
 @media(max-width:900px){.hw-tip{display:none}.hw-r{grid-template-columns:minmax(120px,1fr) minmax(0,3fr) 52px 30px}.hw-p{display:none}}
 @media(max-width:720px){.hw-r{grid-template-columns:minmax(0,1fr) auto 34px;padding:9px 8px 5px 12px;gap:4px 8px}.hw-r .hw-days{grid-column:1/-1;order:5;margin:0 -4px 0 -8px}.hw-top{padding-top:0;padding-bottom:0}.hw-top>span{display:none}.hw-d{flex-direction:column;gap:1px}.hw-b{height:46px}.hw-b .hdot{width:34px;height:34px}.hm-list{grid-template-columns:minmax(0,1fr);gap:16px}.hm-h{font-size:14px}}
+/* today */
+.today-grid{--lime:var(--ac);--limeT:var(--acT);--cyan:var(--ac);--cyanT:var(--acT)}
+.td-c{font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}h3 .td-c{margin-left:2px}.td-src{font-size:12px;color:var(--faint);margin-top:auto;padding-top:6px}
+.today-grid .tb-date{justify-content:flex-start;gap:12px!important}.td-dow{letter-spacing:0;text-transform:none;font-size:15px;font-weight:600;color:var(--acT)}.today-grid .td-num{letter-spacing:-.045em;margin:2px 0 4px}.td-mon{font-size:14px;font-weight:500}
+.td-now{display:flex;flex-direction:column;gap:1px;text-align:left;background:var(--sf2);border-radius:14px;padding:10px 13px;margin-top:auto;min-width:0;width:100%}.td-now>span{font-size:12px;font-weight:600;color:var(--acT)}.td-now b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.td-now small{font-size:12.5px;color:var(--mute)}.td-now .meter{height:5px;margin-top:7px;display:block}.td-now .meter i{display:block}
+.td-free{font-size:12.5px;color:var(--mute);padding:0 2px}
+.today-grid .li{background:var(--sf2);border-radius:12px}.today-grid .meter i,.today-grid .load-bar i{background:var(--ac)}
+.today-grid .load{background:none;padding:0;margin:0 0 2px;min-height:34px}.today-grid .load-bar{background:var(--sf3)}.today-grid .load .btn.pri{background:var(--sf3);color:var(--ink)}
+.td-l{display:flex;flex-direction:column;gap:5px}.td-l>*{flex:none}.td-g{font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 2px 1px;display:flex;gap:6px}.td-g:first-child{padding-top:0}.td-g span{color:var(--faint)}.td-none{font-size:13px;color:var(--faint);padding:2px}
+.tdx{min-height:48px!important;padding:5px 6px 5px 10px}.tdx .txt{cursor:pointer;min-width:0}.tdx .txt-main{font-weight:600;line-height:1.35;overflow-wrap:anywhere}.tdx-m{display:flex;flex-wrap:wrap;gap:0 9px;font-size:12.5px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}.tdx-m .hi{color:var(--late);font-weight:600}.tdx.done{background:none}
+.td-foldr{display:flex;align-items:center;justify-content:space-between}.td-fold{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute);padding:8px 4px 8px 0;align-self:flex-start}.td-fold .ico{transition:transform .25s var(--spring)}.td-fold[aria-expanded=true] .ico{transform:rotate(90deg)}
+.tb-todo .qa-more{display:none}.tb-todo form.open .qa-more{display:grid}
+.tl-gap{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;font-size:12px;color:var(--faint);padding:0;line-height:1.2}.tl-gap span:last-child{padding-left:14px}.blk .meter{display:block;height:4px;margin:8px 0 2px 18px}.blk .meter i{display:block}
+@media(max-width:720px){.tbento.full{grid-template-areas:"date" "top3" "todo" "habits" "plan" "dump"}.today-grid .tb-date{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px!important}.today-grid .td-num{font-size:46px}.td-mon{font-size:12.5px}.td-now{margin:0}.td-free{grid-column:2}.tdx{min-height:54px!important}.today-grid .load{flex-wrap:nowrap}.today-grid .load-bar{order:0;flex-basis:auto}.today-grid .load-n{flex:none}.today-grid #bd-today{min-height:120px!important}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1515,7 +1529,7 @@ function todoItem(t){
 }
 function sortedTodos(){const o={high:0,med:1,low:2};return [...state.todos].sort((a,b)=>(a.done-b.done)||(o[a.pri]-o[b.pri])||String(a.due||'9').localeCompare(String(b.due||'9')))}
 function rTodoForm(idp){
-  return `<form class="stack" data-form="addTodo" style="gap:6px"><div class="qa"><input type="text" name="text" placeholder="Add a next action…" aria-label="New to-do" required id="${idp}-text"><button class="btn pri" type="submit">${ic('plus','sm')}Add</button></div>
+  return `<form class="stack ${ui.tdOpen?'open':''}" data-form="addTodo" style="gap:6px"><div class="qa"><input type="text" name="text" placeholder="Add a next action…" aria-label="New to-do" required id="${idp}-text"><button class="btn pri" type="submit">${ic('plus','sm')}Add</button></div>
    <div class="qa-more"><select name="pri" aria-label="Priority"><option value="high">High</option><option value="med" selected>Med</option><option value="low">Low</option></select>
    <input type="date" name="due" aria-label="Due date" value="${dkey(new Date())}"><input type="time" name="time" aria-label="Due time"><select name="dur" aria-label="Duration">${[15,30,45,60,90,120].map(d=>`<option value="${d}" ${d===30?'selected':''}>${d} min</option>`).join('')}</select></div></form>`;
 }
@@ -1655,6 +1669,11 @@ function nxPaint(app,html){
     if(anim){const st=[...main.querySelectorAll('*')].map(x=>x.scrollTop),g=nxGhost(main,nxRect(main));[...g.querySelectorAll('*')].forEach((x,i)=>{if(st[i])x.scrollTop=st[i]});g.style.zIndex=5;
       g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}
     nxKids(app,tpl.content,cx);return ()=>{}}
+  if(state.activeTab==='today'){const K='.tdx[data-k],.tl[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
+    nxKids(app,tpl.content,cx);
+    return ()=>{const m=app.querySelector(':scope>main');sy.forEach(([c,y])=>{const f=y&&m.querySelector('.'+c+' [data-fit]');if(f)f.scrollTop=y});if(!anim)return;
+      m.querySelectorAll(K).forEach(e=>{const a=was.get(e.dataset.k),b=e.getBoundingClientRect(),o={duration:360,easing:'cubic-bezier(.2,.9,.25,1)'};if(!a){e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{...o,fill:'backwards'});return}
+        const dx=(a.left-b.left)/ZM,dy=(a.top-b.top)/ZM;if(Math.abs(dx)+Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],o)})}}
   if(!ov||!anim){nxKids(app,tpl.content,cx);return ()=>{}}
   const sel='.td[data-k],.chip[data-k],.gm[id]',before=new Map([...main.querySelectorAll(sel)].map(e=>[e,nxRect(e)]));
   const v=main.firstElementChild;
@@ -1999,33 +2018,49 @@ function rPlanner(){
 }
 
 /* ================= TODAY ================= */
+/* what is on now or next, for the date tile */
+function tdNow(evs,nm){const b=evs.filter(x=>!x.free),cur=b.filter(e=>e.start<=nm&&e.end>nm).sort((a,c)=>a.end-c.end)[0],nx=b.find(e=>e.start>nm);
+  if(cur)return {k:'Now',t:cur.title,s:`${hm(cur.end-nm)} left, until ${fmt12(cur.end)}`,p:(nm-cur.start)/(cur.end-cur.start)*100};
+  if(nx)return {k:`In ${hm(nx.start-nm)}`,t:nx.title,s:`Starts ${fmt12(nx.start)}`,p:null};
+  return {k:'Now',t:'Open time',s:'Nothing else scheduled today',p:null}}
+function tdPlan(evs,nm,act,cf){
+  const past=evs.filter(e=>e.end<=nm),rest=evs.filter(e=>e.end>nm);
+  const row=e=>{const now=e.start<=nm&&e.end>nm,isC=cf.has(e.kind+e.id);return `<div class="tl ${now?'now':e.end<=nm?'past':''}" data-k="pl-${e.kind}${esc(e.id)}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${isC?'conflict':''}" ${act(e)} style="--c:${ITEM_COLOR(e)}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}"><span class="blk-t"><i></i><span>${esc(e.title)}</span></span><span class="blk-m"><span>${now?`${hm(e.end-nm)} left`:`Until ${fmt12(e.end)}`}</span>${now?'':`<span>${hm(e.end-e.start)}${e.free?' · free':''}</span>`}${isC?`<em class="cf">${ic('alert','sm')}Conflict</em>`:''}</span>${now?`<span class="meter"><i style="width:${Math.round((nm-e.start)/(e.end-e.start)*100)}%"></i></span>`:''}</button></div>`};
+  let at=nm,out='';rest.forEach(e=>{if(!e.free&&e.start-at>=30&&(at>nm||rest.some(x=>x.start>nm)))out+=`<div class="tl-gap"><span></span><span>${hm(e.start-at)} free</span></div>`;out+=row(e);if(!e.free)at=Math.max(at,e.end)});
+  return `${past.length?`<button class="td-fold" data-act="uiFlip" data-v="tdPast" aria-expanded="${!!ui.tdPast}">${ic('arrowR','sm')}${past.length} earlier</button>${ui.tdPast?past.map(row).join(''):''}`:''}${out}${evs.length&&!rest.length?'<div class="empty">Nothing else scheduled today.</div>':''}`}
+/* to-dos grouped by when: today and overdue, coming up, anytime, then finished ones folded away */
+function tdTodos(){const tk=dkey(new Date()),o={high:0,med:1,low:2},P0=(a,b)=>o[a.pri]-o[b.pri],T=t=>t.time||'99',open=state.todos.filter(t=>!t.done),done=state.todos.filter(t=>t.done);
+  const G=[['Today',open.filter(t=>t.due&&t.due<=tk).sort((a,b)=>P0(a,b)||T(a).localeCompare(T(b)))],['Coming up',open.filter(t=>t.due>tk).sort((a,b)=>a.due.localeCompare(b.due)||P0(a,b)||T(a).localeCompare(T(b)))],['Anytime',open.filter(t=>!t.due).sort(P0)]];
+  const row=t=>{const od=!t.done&&t.due&&t.due<tk,d=t.due&&t.due!==tk&&parseD(t.due),m=[t.pri==='high'&&!t.done?'<b class="hi">High</b>':'',d?`<span class="${od?'hi':''}">${od?'Was due '+fmtDate(t.due):DAYS[(d.getDay()+6)%7]+', '+fmtDate(t.due)}</span>`:'',t.time?`<span>${fmt12(toMin(t.time))}</span>`:'',`<span>${hm(Number(t.dur)||30)}</span>`].filter(Boolean).join('');
+    return `<div class="li tdx ${t.done?'done':''}" data-k="tx-${t.id}">${ck(t.done,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="txt" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit or delete"><div class="txt-main">${esc(t.text)}</div><div class="tdx-m">${m}</div></div>${!t.done&&!t.time?`<button class="mini-x sched" data-act="schedTodo" data-id="${t.id}" aria-label="Find a time for ${esc(t.text)}" title="Find a time">${ic('clock','sm')}</button>`:''}</div>`};
+  return G.map(([n,l])=>l.length?`<div class="td-g">${n}<span>${l.length}</span></div>${l.map(row).join('')}`:n==='Today'?`<div class="td-g">Today</div><div class="td-none">${done.some(t=>t.due===tk)?'All done for today':'Nothing due today'}</div>`:'').join('')
+   +(done.length?`<div class="td-foldr"><button class="td-fold" data-act="uiFlip" data-v="tdDone" aria-expanded="${!!ui.tdDone}">${ic('arrowR','sm')}${done.length} done</button>${ui.tdDone?`<button class="ilink" data-act="clearDone">Clear done</button>`:''}</div>${ui.tdDone?done.map(row).join(''):''}`:'')}
 function rToday(){
   const w=state.today.widgets,ti=todayIdx(),nm=new Date().getHours()*60+new Date().getMinutes();
   const names={plan:"Today's Plan",top3:'Top 3 Priorities',habits:'Habits Checklist',todo:'To-Do List',dump:'10 PM Brain Dump'};
   const evs=todayItems(),cf=new Set();conflictsOn(new Date()).forEach(c=>{cf.add(c.a.kind+c.a.id);cf.add(c.b.kind+c.b.id)});
   const act=x=>x.kind==='gc'?`data-act="gcalEvent" data-gid="${esc(x.id)}"`:x.kind==='todo'?`data-act="edit" data-kind="todo" data-id="${x.id}"`:`data-act="editEvent" data-id="${x.id}"`;
   const blocks={
-   plan:`<section class="glass card tb tb-plan"><div class="card-h"><h3>${ic('today')}Today's plan</h3><span class="badge">${evs.length} item${evs.length===1?'':'s'}</span></div>
-     <div class="timeline" data-fit="110" data-fo="3">${evs.map(e=>{const c=ITEM_COLOR(e),isC=cf.has(e.kind+e.id);return `<div class="tl ${e.start<=nm&&e.end>nm?'now':e.end<=nm?'past':''}"><span class="tm">${fmt12(e.start)}</span><button type="button" class="blk ${isC?'conflict':''}" ${act(e)} style="--c:${c}" title="${e.kind==='gc'?'Google Calendar · tap for details':'Tap to edit'}"><span class="blk-t"><i></i><span>${esc(e.title)}</span></span><span class="blk-m"><span>Until ${fmt12(e.end)}</span><span>${fmtH((e.end-e.start)/60)}${e.free?' · free':''}</span>${isC?`<em class="cf">${ic('alert','sm')}Conflict</em>`:''}</span></button></div>`}).join('')||`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
-     ${gcal.enabled&&gcal.fetched?`<div class="faint" style="font-size:12px;margin-top:8px">Includes Google Calendar · updated ${esc(ago(gcal.fetched))}</div>`:''}</section>`,
-   top3:`<section class="glass card tb tb-top3"><div class="card-h"><h3>${ic('star')}Top 3 priorities</h3><span class="badge b-lime">${state.today.top3.filter(x=>x.d).length}/3</span></div>
+   plan:`<section class="glass card tb tb-plan"><div class="card-h"><h3>${ic('today')}Today's plan</h3></div>
+     <div class="timeline" data-fit="110" data-fo="3">${evs.length?tdPlan(evs,nm,act,cf):`<div class="empty">Nothing scheduled today. <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">Add a block in the Planner</button></div>`}</div>
+     ${gcal.enabled&&gcal.fetched?`<div class="td-src">Calendar updated ${esc(ago(gcal.fetched))}</div>`:''}</section>`,
+   top3:`<section class="glass card tb tb-top3"><div class="card-h"><h3>${ic('star')}Top 3</h3><span class="td-c">${state.today.top3.filter(x=>x.d).length}/3</span></div>
      ${(syncTop3(),0)||''}${(()=>{const sg=top3Suggest();return state.today.top3.map((x,i)=>{const g=sg[i];
        if(x.tid)return `<div class="li t3l ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<span class="t3t ed" data-act="edit" data-kind="todo" data-id="${esc(x.tid)}" role="button" tabindex="0" title="Edit to-do">${esc(x.t)}</span><button class="mini-x" data-act="top3Clear" data-i="${i}" aria-label="Clear priority ${i+1}" title="Clear this slot">${ic('x','sm')}</button></div>`;
        if(g)return `<div class="li t3g">${ck(false,'top3Take',`data-i="${i}" data-id="${esc(g.id)}"`,'t3'+i,'lime')}<input type="text" value="" data-bind="today.top3.${i}.t" placeholder="${esc(g.text)}" aria-label="Priority ${i+1}, suggested: ${esc(g.text)}" id="t3-${i}" class="t3in" style="background:transparent;border:0"><button class="t3pin" data-act="top3Pin" data-i="${i}" data-id="${esc(g.id)}" title="Keep this suggestion" aria-label="Keep suggestion">${ic('plus','sm')}</button></div>`;
        return `<div class="li ${x.d?'done':''}">${ck(x.d,'top3',`data-i="${i}"`,'t3'+i,'lime')}<input type="text" value="${esc(x.t)}" data-bind="today.top3.${i}.t" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" id="t3-${i}" class="t3in" style="background:transparent;border:0;${x.d?'text-decoration:line-through;opacity:.6':''}"></div>`}).join('')})()}
-     <div class="faint" style="font-size:12px">Faded = suggested from today's to-dos. Check to finish, + to keep, or type your own.</div></section>`,
-   habits:`<section class="glass card tb tb-habits"><div class="card-h"><h3>${ic('habits')}Habits checklist</h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix" title="Open the week matrix">Week${ic('arrowR','sm')}</button></div>
+     ${top3Suggest().some(Boolean)?'<div class="td-src">Faded ones are suggestions. Tap + to keep one.</div>':''}</section>`,
+   habits:`<section class="glass card tb tb-habits"><div class="card-h"><h3>${ic('habits')}Habits<span class="td-c">${state.habits.filter(h=>h.days[ti]).length}/${state.habits.length}</span></h3><button class="ilink" data-act="go" data-tab="habits" data-target="habit-matrix" title="Open the week matrix">Week${ic('arrowR','sm')}</button></div>
      <div class="stack" style="gap:8px" data-fit="100" data-fo="2">${state.habits.map(h=>`<div class="li"><button class="hdot v${h.days[ti]}${P('h'+h.id+ti)}" data-act="habit" data-id="${h.id}" data-d="${ti}" aria-label="Cycle ${esc(h.name)}">${h.days[ti]===1?ic('check'):''}</button><span class="txt">${esc(h.name)}</span><span class="mute" style="font-size:12px">${h.days[ti]===1?'Done':h.days[ti]===2?'Low-energy':''}</span></div>`).join('')||'<div class="empty">No habits yet.</div>'}</div></section>`,
-   todo:`<section class="glass card tb tb-todo"><div class="card-h"><h3>${ic('checklist')}To-do list</h3><span class="badge b-cyan">${state.todos.filter(t=>!t.done).length} open</span></div>
-     ${rLoad()}<div class="stack" style="gap:7px" data-fit="110" data-fo="1">${sortedTodos().map(todoItem).join('')||'<div class="empty">Nothing to do.</div>'}</div>${rTodoForm('td')}</section>`,
+   todo:`<section class="glass card tb tb-todo"><div class="card-h"><h3>${ic('checklist')}To-do list</h3></div>
+     ${rLoad()}<div class="td-l" data-fit="110" data-fo="1">${state.todos.length?tdTodos():'<div class="empty">Nothing to do. Add your next action below.</div>'}</div>${rTodoForm('td')}</section>`,
    dump:`<section class="glass card fillcard tb tb-dump"><div class="card-h"><h3>${ic('pen')}10 PM brain dump</h3><span class="mute" style="font-size:12px">Saved automatically</span></div>
      <textarea data-bind="brainDump" placeholder="Everything on your mind before bed…" style="min-height:160px;flex:1" aria-label="Brain dump" id="bd-today" data-fit="70" data-fo="1">${esc(state.brainDump)}</textarea></section>`
   };
-  const dn=new Date(),y0=new Date(dn.getFullYear(),0,1),doy=Math.floor((dn-y0)/864e5)+1,yl=(dn.getFullYear()%4===0?366:365),wk=Math.ceil((doy+((y0.getDay()+6)%7))/7);
-  const wi=wakeInfo(),nmin=dn.getHours()*60+dn.getMinutes(),dp=clamp(Math.round((nmin-wi.wake)/Math.max(1,wi.bed-wi.wake)*100),0,100);
-  blocks.date=`<section class="glass card tb tb-date"><div class="td-dow">${DAYF[ti]}</div><div class="td-num">${dn.getDate()}</div><div class="td-mon">${MONF[dn.getMonth()]} ${dn.getFullYear()}</div>
-     <div class="td-meta"><span>Week ${wk}</span><span>Day ${doy} of ${yl}</span></div>
-     <div class="td-prog" title="${dp}% of your awake day has passed"><div class="meter"><i style="width:${dp}%;background:var(--cyan)"></i></div><span>${dp<=0?'Day not started':dp>=100?'Day done':dp+'% of your day'}</span></div></section>`;
+  const dn=new Date(),wi=wakeInfo(),N=tdNow(evs,nm);
+  blocks.date=`<section class="glass card tb tb-date"><div class="td-day"><div class="td-dow">${DAYF[ti]}</div><div class="td-num">${dn.getDate()}</div><div class="td-mon">${MONF[dn.getMonth()]} ${dn.getFullYear()}</div></div>
+     <button class="td-now" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${N.k}: ${esc(N.t)}. ${esc(N.s)}. Open the Planner"><span>${N.k}</span><b>${esc(N.t)}</b><small>${esc(N.s)}</small>${N.p==null?'':`<i class="meter"><i style="width:${Math.round(N.p)}%"></i></i>`}</button>
+     <div class="td-free">${hm(wi.free*60)} free before bed</div></section>`;
   return `<div>${state.today.drawer?`<div class="glass drawer">${Object.keys(names).map(k=>`<button class="toggle-pill ${w[k]?'on':''}" data-act="toggle" data-path="today.widgets.${k}" aria-pressed="${!!w[k]}">${names[k]}</button>`).join('')}<button class="btn sm pri" data-act="toggle" data-path="today.drawer">Done</button></div>`:''}
    ${(()=>{const vis=Object.keys(names).filter(k=>w[k]);return `<div class="tbento today-grid ${vis.length===5?'full':'loose'} ${pgFitOn()?'fit':''}">${blocks.date}${vis.map(k=>blocks[k]).join('')}</div>${vis.length?'':'<div class="empty">All cards hidden. Tap the logo, then Customize Today layout.</div>'}`})()}</div>`;
 }
@@ -2404,7 +2439,9 @@ const A={
   wheelSet(el){const x=state.wheel[+el.dataset.i];if(!x)return;const k=state.wheelEdit?'tgt':'cur',v=+el.dataset.v;x[k]=x[k]===v?v-1:v},
   wheelSnap(){state.wheelSnaps.push({date:dkey(new Date()),cur:state.wheel.map(w=>w.cur)});if(state.wheelSnaps.length>24)state.wheelSnaps.shift();toast('Wheel snapshot saved')},
   toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;if(t.done)toast('To-do done')}},
-  delTodo(el){state.todos=state.todos.filter(t=>t.id!==el.dataset.id)},
+  delTodo(el){const i=state.todos.findIndex(t=>t.id===el.dataset.id);if(i<0)return;const [t]=state.todos.splice(i,1);toast('To-do deleted',false,()=>{if(!byId(state.todos,t.id))state.todos.splice(i,0,t);save();render()})},
+  uiFlip(el){ui[el.dataset.v]=!ui[el.dataset.v]},
+  clearDone(){const gone=state.todos.filter(t=>t.done);if(!gone.length)return;state.todos=state.todos.filter(t=>!t.done);toast(`Cleared ${gone.length} finished to-do${gone.length===1?'':'s'}`,false,()=>{gone.forEach(t=>{if(!byId(state.todos,t.id))state.todos.push(t)});save();render()})},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
   sortDump(){const lines=String(state.brainDump||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Write a thought first, one per line');$('#bd-ov')?.focus();return 'skip'}lines.reverse().forEach(t=>state.inbox.unshift({id:uid(),text:t.slice(0,200)}));state.brainDump='';toast(`Sorted ${lines.length} thought${lines.length>1?'s':''}. Tap the arrow to move one into today`)},
   todoNew(){openModal({title:'New next action',fields:[{key:'text',label:'Action',value:'',required:true},{key:'pri',label:'Priority',type:'select',value:'med',options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Length',type:'select',value:'30',options:[15,30,45,60,90,120].map(d=>[String(d),d+' min']),full:false},{key:'due',label:'Due',type:'date',value:dkey(new Date()),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false}],okText:'Add',
@@ -2512,7 +2549,7 @@ function editItem(kind,el){
   const d=el.dataset,fin=msg=>{save();render();if(msg)toast(msg)},txt=(label,value)=>({key:'text',label,value,required:true});
   if(kind==='todo'){const t=byId(state.todos,d.id);if(!t)return;
     openModal({title:'Edit to-do',fields:[txt('Next action',t.text),{key:'pri',label:'Priority',type:'select',value:t.pri,options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Minutes',type:'number',value:t.dur,min:5,step:5,full:false},{key:'due',label:'Due date',type:'date',value:t.due,full:false},{key:'time',label:'Time',type:'time',value:t.time,full:false}],
-      extra:delBtn(()=>{state.todos=state.todos.filter(x=>x!==t)},'To-do deleted'),onOk:v=>{if(!v.text.trim())return false;Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});fin('To-do updated')}})}
+      extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>A.delTodo({dataset:{id:t.id}})||(save(),render())}],onOk:v=>{if(!v.text.trim())return false;Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});fin('To-do updated')}})}
   else if(kind==='goal'){const g=byId(state.goals,d.id);if(!g)return;
     openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?(g.src==='cc'?'debt:cc':g.src):g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
       extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;const tr=trackOf(v.track),steps=parseSteps(v.steps,g.steps||[]);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});recordHistory();fin('Goal updated')}})}
@@ -3102,6 +3139,8 @@ save(false);render();
 if(ro==='week')setTimeout(()=>toast('New week: last week is saved in Habits → Past weeks'),500);
 window.addEventListener('resize',()=>{applyZoom();const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!ui.full)return;if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovb.fit')){render();return}if(state.activeTab!=='overview'&&(pgFitOn()||document.documentElement.classList.contains('pgfit'))){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
 let lastMinute=new Date().getMinutes();
+document.addEventListener('focusin',e=>{const f=e.target.closest&&e.target.closest('.tb-todo form');if(f){ui.tdOpen=true;f.classList.add('open')}});
+document.addEventListener('click',e=>{if(!ui.tdOpen||(e.target.closest&&e.target.closest('.tb-todo form')))return;const f=document.querySelector('.tb-todo form');if(f&&f.elements.text.value.trim())return;ui.tdOpen=false;if(f)f.classList.remove('open')},true);
 setInterval(()=>{
   const c=$('#clock');if(c)c.innerHTML=rClockText();
   const m=new Date().getMinutes();
