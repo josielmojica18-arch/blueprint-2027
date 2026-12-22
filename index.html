@@ -654,7 +654,7 @@ details.past summary{cursor:pointer;font-size:13.5px}
 .ph-title,.ph-add,.m-grab{display:none}
 @media(max-width:720px){
  header.top{position:sticky;top:0;width:100%;margin:0;border-radius:0;border:0;border-bottom:1px solid var(--line);box-shadow:none;flex-wrap:nowrap;gap:10px;
-   padding:calc(6px + env(safe-area-inset-top)) 14px 6px;min-height:calc(50px + env(safe-area-inset-top));background:var(--glassSolid);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+   top:env(safe-area-inset-top);padding:6px 14px;min-height:50px;background:var(--glassSolid);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
  header.top .brand{gap:10px;min-width:0;flex:1}
  header.top .brand-btn{width:34px;height:34px;border-radius:10px}
  header.top .brand-btn .ico{width:19px;height:19px}
@@ -687,6 +687,17 @@ details.past summary{cursor:pointer;font-size:13.5px}
  /* 44pt targets */
  .btn{min-height:44px}
  .mini-x{width:38px;height:38px}
+ #plan-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%!important}
+ #plan-pills::-webkit-scrollbar{display:none}
+ #plan-pills .pill{flex:none;white-space:nowrap}
+ #hourly-card>.card-h{flex-wrap:wrap;row-gap:10px}
+ #hourly-card>.card-h>.row{width:100%;flex-wrap:nowrap;gap:6px;min-width:0}
+ #hourly-card>.card-h .wknav{flex:none}
+ #hourly-card>.card-h .wknav button{width:36px;height:36px}
+ #hourly-card>.card-h .gstat{flex:none;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+ #hourly-card>.card-h .gstat .gtx{display:none}
+ #hourly-card>.card-h .row>.btn.pri{margin-left:auto}
+ #hourly-card>.card-h .btn{flex:none;min-height:40px}
 }
 /* quick add as a popover on iPad and desktop */
 @media(min-width:721px){
@@ -2595,7 +2606,7 @@ const gcalUI={status:'idle',msg:''};
 function saveGcal(){try{localStorage.setItem(GKEY,JSON.stringify(gcal))}catch(e){}}
 function gcalState(){return !gcal.enabled?'off':STANDALONE&&!tokenOk()?(gcal.fetched?'idle':'off'):!mcpApi&&mcpChecked?'off':gcalUI.status==='busy'?'busy':gcalUI.status==='error'?'error':gcal.fetched?'idle':'off'}
 function gcalLabel(short){const st=gcalState();return !gcal.enabled?'Hidden':st==='busy'?'Updating…':st==='error'?'Issue':gcal.fetched?(short?'':'Updated ')+ago(gcal.fetched):'Off'}
-function gcalChip(){if(!gcal.enabled&&!gcal.fetched)return '';const st=gcalState();return `<button class="badge link gstat ${st==='error'?'b-high':'b-cyan'}" data-act="gcalSettings" title="Google Calendar settings">${ic('calendar','sm')}${st==='error'?'Calendar issue':gcal.enabled?'Google · '+esc(gcalLabel(true)):'Google hidden'}</button>`}
+function gcalChip(){if(!gcal.enabled&&!gcal.fetched)return '';const st=gcalState();return `<button class="badge link gstat ${st==='error'?'b-high':'b-cyan'}" data-act="gcalSettings" title="Google Calendar settings">${ic('calendar','sm')}<span class="gtx">${st==='error'?'Calendar issue':gcal.enabled?'Google · '+esc(gcalLabel(true)):'Google hidden'}</span></button>`}
 function gNorm(e){
   if(!isObj(e)||e.status==='cancelled')return null;
   const s=isObj(e.start)?e.start:{},en=isObj(e.end)?e.end:{},allDay=!s.dateTime;
