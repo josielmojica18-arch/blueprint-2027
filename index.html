@@ -872,6 +872,7 @@ html.light .gc-v>.behind{color:#8A5A00}
 @media(min-width:721px){.pwd-t .pwd-x small{font-size:11px}.pwd-s{justify-items:end;padding-right:6px}.pwd-s .ico{width:14px;height:14px}}
 @media(max-width:1099px){.tbento.plw{grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
 @media(max-width:720px){.pwds{grid-template-rows:none;grid-template-columns:minmax(0,1fr)}.pwd{padding:11px 12px}.pwd-h{display:grid;grid-template-columns:1fr auto;align-items:baseline}.pwd-h .meter{grid-column:1/3}.pwd-e small,.pwd-x small{font-size:12.5px}.pwd-e{font-size:13.5px}.pwd-e span{display:flex;justify-content:space-between;flex:1;gap:10px}.pwd-x{font-size:14px;padding:10px 12px;min-height:52px}.pwd-s{width:46px;height:46px}.rb-pr .btn.pri{margin-left:0!important}}
+.syn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--mute);margin-left:8px;min-width:0}.syn .ico{width:13px;height:13px;color:var(--acT)}.syn{vertical-align:middle;position:relative;top:-1px}.pa-x .syn{white-space:nowrap}@media(max-width:720px){.pa-x .syn{display:flex;margin-left:0}}.pa-n{flex:none;font-size:14px;font-weight:700;padding-right:8px;font-variant-numeric:tabular-nums}.pa-n i{font-style:normal;font-weight:500;color:var(--mute)}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1193,6 +1194,20 @@ function merge(def,saved){
   }
   return out;
 }
+/* One record per activity: a habit holds the marks; linked goals and weekly tactics mirror it.
+   links = {goalId|tacticId: habitId}, kept outside goals so an older copy of the app cannot drop it */
+function linkHabit(id,s=state){return s.links&&s.links[id]?byId(s.habits,s.links[id]):null}
+function syncLinks(s=state){const now=new Date(),same=s.weekKey===dkey(weekStart(now)),d=cycleDiff(),w=!same?-1:now>=CYCLE_START?(d<12?d:-1):s.progress.week-1,D=h=>h.days.map((v,i)=>!!v&&(!same||i<=todayIdx()));
+  s.goals.forEach(g=>{const h=linkHabit(g.id,s);if(!h||g.type!=='count'||g.target>7)return;g.days=D(h);g.count=g.days.filter(Boolean).length});
+  if(w>=0)s.progress.areas.forEach(a=>a.tactics.forEach(t=>{const h=linkHabit(t.id,s);if(!h)return;const n=D(h).filter(Boolean).length;t.counts[w]=n;t.weeks[w]=n>=t.target}))}
+function setLink(x,hid,kind,s=state){const h=hid&&byId(s.habits,hid);if(!h){delete s.links[x.id];return}
+  if(s.links[x.id]!==hid&&kind==='goal')x.days.forEach((v,i)=>{if(v&&!h.days[i])h.days[i]=1});
+  s.links[x.id]=hid;if(kind!=='goal')x.target=clamp(x.target,1,7)}
+function autoLink(s){const N=x=>x.trim().toLowerCase().replace(/\s+/g,' '),B=/\b(bible|biblia|scriptures?)\b/i,R=/\b(bible|biblia|scriptures?|chapters?|cap[ií]tulos?)\b/i,V=/\b(read|reading|leer|lectura)\b/i,bh=s.habits.filter(h=>B.test(h.name));
+  const find=n=>{const e=s.habits.filter(h=>N(h.name)===N(n));return e.length===1?e[0]:R.test(n)&&V.test(n)&&bh.length===1?bh[0]:null};
+  s.goals.forEach(g=>{const h=g.type==='count'&&g.target<=7&&!s.links[g.id]&&find(g.name);if(h)setLink(g,h.id,'goal',s)});
+  s.progress.areas.forEach(a=>a.tactics.forEach(t=>{const h=!s.links[t.id]&&find(t.text);if(h){if(a.mode!=='counter')t.target=7;setLink(t,h.id,'tactic',s)}}))}
+const habitOpts=()=>[['','Not synced'],...state.habits.map(h=>[h.id,h.name])];
 function normalize(raw){
   const def=defaults();
   const s=merge(def,isObj(raw)?raw:{});
@@ -1236,6 +1251,9 @@ function normalize(raw){
   s.cc.total=Math.max(0,Number(s.cc.total)||0);s.cc.log=(Array.isArray(s.cc.log)?s.cc.log:[]).filter(isObj).map(x=>({id:x.id||uid(),d:String(x.d||''),amt:Math.abs(Number(x.amt)||0),k:x.k==='inc'?'inc':'pay'})).slice(-40);s.cc.paid=clamp(Number(s.cc.paid)||0,0,s.cc.total);s.cc.income=Number(s.cc.income)||0;
   if(!(isObj(raw)&&Array.isArray(raw.debts))){s.debts=[{id:'cc',name:'Credit card',kind:'card',total:s.cc.total,paid:s.cc.paid,mo:0,log:s.cc.log.filter(x=>x.k==='pay')}];s.cc.log=s.cc.log.filter(x=>x.k==='inc')}
   s.debts=s.debts.filter(isObj).slice(0,12).map(d=>{const t=Math.max(0,Number(d.total)||0);return {id:String(d.id||uid()),name:String(d.name||'Debt').slice(0,40),kind:['card','car'].includes(d.kind)?d.kind:'other',total:t,paid:clamp(Number(d.paid)||0,0,t),mo:Math.max(0,Number(d.mo)||0),log:(Array.isArray(d.log)?d.log:[]).filter(isObj).map(x=>({id:x.id||uid(),d:String(x.d||''),amt:Math.abs(Number(x.amt)||0)})).slice(-40)}});
+  s.links=Object.fromEntries(Object.entries(isObj(raw)&&isObj(raw.links)?raw.links:{}).filter(([,v])=>typeof v==='string'&&v));
+  if(s.linkV!==1){autoLink(s);s.linkV=1}
+  syncLinks(s);
   return s;
 }
 function loadState(){
@@ -1338,7 +1356,7 @@ function rollover(){
       res='week';
     }
     {const cut=dkey(addDays(weekStart(now),-7));state.events=state.events.filter(e=>!e.date||e.date>=cut)}
-    state.weekKey=wk;res=res||'day';
+    state.weekKey=wk;syncLinks();res=res||'day';
   }
   if(res)save(false);
   return res;
@@ -1941,7 +1959,7 @@ function goalCard(g){
   const ctl=a?`${autoBar(g)}<button class="gc-src" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}"><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`
     :isCount(g)?`<div class="gcount">${goalCounter(g)}${goalWeeks(g)}</div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`
     :`<div class="meter"><i style="width:${g.progress}%"></i></div><div class="gcount">${goalPctStep(g)}<span class="gc-n">Set by hand</span></div>`;
-  return `<div class="glass gc" id="gc-${g.id}"><div class="gc-h"><span>${esc(g.area)}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit ${esc(g.name)}">${ic('edit','sm')}</button></div>
+  return `<div class="glass gc" id="gc-${g.id}"><div class="gc-h"><span>${esc(g.area)}${(h=>h&&isCount(g)?`<span class="syn" title="Synced with the habit ${esc(h.name)}">${ic('chain','sm')}${esc(h.name)}</span>`:'')(linkHabit(g.id))}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit ${esc(g.name)}">${ic('edit','sm')}</button></div>
      <b class="ed gc-t" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>
      <div class="gc-v"><b>${val}</b>${st?`<span class="${behind?'behind':''}">${esc(st[0])}</span>`:''}</div><div class="gc-c">${ctl}</div></div>`}
 /* All view: one tile per tool, its key number and what is next. Details live in the area tabs */
@@ -2191,13 +2209,14 @@ function rProgress(){
     return `<section class="glass card tb tb-a${ai} pa" id="area-${ai}"><div class="pa-h"><div><h3>${esc(a.name)}</h3><small>${a.tactics.length?`${n} of ${a.tactics.length} ${V!==C?`in week ${V}`:beg?'this week':'done'}`:'No tactics yet'}</small></div>
       ${any&&a.tactics.length?`<div class="pa-t" title="Weekly results. Average ${areaScore(a)}%"><span class="pa-b" aria-hidden="true">${Array.from({length:12},(_,i)=>`<span>${bar(areaWeekScore(a,i),i)}</span>`).join('')}</span><b>${areaScore(a)}%</b></div>`:''}
       <button class="mini-x" data-act="areaEdit" data-i="${ai}" aria-label="How ${esc(a.name)} is tracked" title="How it is tracked">${ic('sliders','sm')}</button><button class="mini-x" data-act="tacticNew" data-i="${ai}" aria-label="Add ${esc(a.name)} tactic" title="Add tactic">${ic('plus','sm')}</button></div>
-     <div class="pa-l" data-fit="90">${a.tactics.map((t,ti)=>{const c=t.counts[wi]||0,ok=cnt?c>=t.target:t.weeks[wi];return `<div class="tactic ${ok?'ok':''}" data-k="tc-${t.id}">${cnt?'':ck(t.weeks[wi],'tacticToggle',`data-a="${ai}" data-t="${ti}"`,'tc'+t.id+wi)}<span class="pa-x" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit or delete">${esc(t.text)}</span>
+     <div class="pa-l" data-fit="90">${a.tactics.map((t,ti)=>{const c=t.counts[wi]||0,ok=cnt?c>=t.target:t.weeks[wi],lh=V===C&&cycleDiff()<12&&linkHabit(t.id);if(lh){const on=!!lh.days[todayIdx()],n=lh.days.filter((v,i)=>v&&i<=todayIdx()).length;return `<div class="tactic ${n>=t.target?'ok':''}" data-k="tc-${t.id}">${ck(on,'tacticDay',`data-a="${ai}" data-t="${ti}" title="Today"`,'tl'+t.id)}<span class="pa-x" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit or delete">${esc(t.text)}<small class="syn" title="Synced with the habit ${esc(lh.name)}">${ic('chain','sm')}${lh.name.toLowerCase()===t.text.toLowerCase()?'Habit':esc(lh.name)}</small></span><b class="pa-n">${n}<i>/${t.target} days</i></b></div>`}return `<div class="tactic ${ok?'ok':''}" data-k="tc-${t.id}">${cnt?'':ck(t.weeks[wi],'tacticToggle',`data-a="${ai}" data-t="${ti}"`,'tc'+t.id+wi)}<span class="pa-x" data-act="edit" data-kind="tactic" data-a="${ai}" data-t="${ti}" role="button" tabindex="0" title="Edit or delete">${esc(t.text)}</span>
         ${cnt?`<div class="counter"><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="-1" aria-label="One less: ${esc(t.text)}" ${c?'':'disabled'}>−</button><b>${c}<i>/${t.target}</i></b><button data-act="counter" data-a="${ai}" data-t="${ti}" data-v="1" aria-label="One more: ${esc(t.text)}">+</button></div>`:''}</div>`}).join('')||`<button class="btn sm" data-act="tacticNew" data-i="${ai}">${ic('plus','sm')}Add a weekly tactic</button>`}</div></section>`};
   return `<div class="tbento pg ${fit?'fit':''}" ${fit?`style="grid-template-rows:auto repeat(${Math.ceil(as.length/2)},minmax(0,1fr))"`:''}>${top}${as.map(area).join('')}</div>`;
 }
 /* checking a to-do off also counts for the person or weekly tactic it was planned for */
 function todoLinks(t){const q=t.pid&&byId(state.people,t.pid),k=dkey(new Date());if(q){if(t.done){if(!q.log.includes(k))q.log.push(k)}else q.log=q.log.filter(x=>x!==k)}
-  let tc=null;const cw=t.done?(cycBegan()&&cycleDiff()<12?curWeek():0):t.tw||0;if(t.tac&&cw)state.progress.areas.forEach(a=>a.tactics.forEach(x=>{if(x.id!==t.tac)return;tc=x;const w=cw-1;if(a.mode==='counter')x.counts[w]=Math.max(0,(x.counts[w]||0)+(t.done?1:-1));else x.weeks[w]=t.done}));if(tc&&t.done)t.tw=cw;else delete t.tw;
+  let tc=null;const lh=t.tac&&linkHabit(t.tac);if(lh){const i=todayIdx();if(t.done){if(!lh.days[i])lh.days[i]=1}else lh.days[i]=0;syncLinks();if(t.done)toast(`Done, and marked in ${lh.name}`);return}
+  const cw=t.done?(cycBegan()&&cycleDiff()<12?curWeek():0):t.tw||0;if(t.tac&&cw)state.progress.areas.forEach(a=>a.tactics.forEach(x=>{if(x.id!==t.tac)return;tc=x;const w=cw-1;if(a.mode==='counter')x.counts[w]=Math.max(0,(x.counts[w]||0)+(t.done?1:-1));else x.weeks[w]=t.done}));if(tc&&t.done)t.tw=cw;else delete t.tw;
   if(t.done)toast(q?`Connected with ${q.name}`:tc?'Done, and counted in Progress':'To-do done')}
 /* ---------- plan ahead: place loose items on a day, see what each day can hold ---------- */
 function plOff(){return ui.plOff!=null?ui.plOff:todayIdx()>=4?1:0}
@@ -2211,7 +2230,7 @@ function plLoose(){const W=plWeek(),a=W[0].k,z=W[6].k,tk=dkey(new Date()),nx=plO
   const ds=pplDates().filter(x=>x.k>=a&&x.k<=z&&x.k>=tk&&!state.todos.some(t=>t.pid===x.p.id&&!t.done&&t.due>=a&&t.due<=z)),dn=new Set(ds.map(x=>x.p.id));
   const pp=state.people.map(pplInfo).filter(i=>i.due&&i.due<=z&&!i.plan&&!dn.has(i.p.id));
   if(ds.length||pp.length)out.push(['People',[...ds.map(x=>({k:'date',id:x.p.id,l:x.l,t:`${x.l}: ${x.p.name}`,s:dayName(x.k)})),...pp.map(i=>({k:'person',id:i.p.id,t:`Connect with ${i.p.name}`,s:i.last?`Last ${fmtDate(i.last)}`:''}))]]);
-  const ci=Math.round((W[0].d-CYCLE_START)/(7*864e5));if(ci>=0&&ci<12){const tc=[];state.progress.areas.forEach(ar=>ar.tactics.forEach(t=>{const cnt=ar.mode==='counter',need=cnt?Math.max(0,t.target-(t.counts[ci]||0)):t.weeks[ci]?0:1,got=state.todos.filter(x=>x.tac===t.id&&!x.done&&x.due>=a&&x.due<=z).length;if(got<need)tc.push({k:'tactic',id:t.id,t:t.text,s:cnt?`${ar.name} · ${got} of ${need} placed`:ar.name})}));if(tc.length)out.push(['Weekly tactics',tc])}
+  const ci=Math.round((W[0].d-CYCLE_START)/(7*864e5));if(ci>=0&&ci<12){const tc=[];state.progress.areas.forEach(ar=>ar.tactics.forEach(t=>{if(linkHabit(t.id))return;const cnt=ar.mode==='counter',need=cnt?Math.max(0,t.target-(t.counts[ci]||0)):t.weeks[ci]?0:1,got=state.todos.filter(x=>x.tac===t.id&&!x.done&&x.due>=a&&x.due<=z).length;if(got<need)tc.push({k:'tactic',id:t.id,t:t.text,s:cnt?`${ar.name} · ${got} of ${need} placed`:ar.name})}));if(tc.length)out.push(['Weekly tactics',tc])}
   return out}
 function rPlanWeek(){
   const fit=pgFitOn(),W=plWeek(),D=W.map(plDay),L=plLoose(),n=L.reduce((a,x)=>a+x[1].length,0),wk=W[0].k,stars=state.todos.filter(t=>t.star===wk),unt=W.reduce((a,x,i)=>a+(x.past?0:D[i].td.filter(t=>!t.time).length),0);
@@ -2264,7 +2283,7 @@ function rCustom(t){
 /* ================= phone bottom tab bar ================= */
 const tabIcon=t=>t.kind==='builtin'?t.icon:t.kind==='checklist'?'checklist':'note';
 const shortName=t=>t.id==='goals'?'Goals':t.name;
-function rQuick(){const ti=todayIdx(),rs=roundStats(),D=state.debts.filter(d=>d.total>0&&d.paid<d.total),cg=state.goals.filter(isCount);
+function rQuick(){const ti=todayIdx(),rs=roundStats(),D=state.debts.filter(d=>d.total>0&&d.paid<d.total),cg=state.goals.filter(g=>isCount(g)&&!linkHabit(g.id));
   const tile=(act,icon,label,extra='')=>`<button class="q-tile" data-act="${act}" data-qclose="1" ${extra}>${ic(icon)}<span>${label}</span></button>`;
   return `<div class="sheet-bg" data-act="quick"></div><div class="sheet glass q-sheet" role="dialog" aria-label="Quick add"><div class="grabber"></div>
    <div class="q-grid">${tile('todoNew','checklist','To-do')}${tile('quickThought','pen','Thought')}${tile('addEvent','calendar','Event')}${tile('addGoal','target','Goal')}</div>
@@ -2505,8 +2524,8 @@ const A={
   removeTab(el,e){e.stopPropagation();const t=byId(state.tabs,el.dataset.id);if(!t)return;confirmBox(`Remove “${t.name}”?`,'This tab and everything in it will be deleted.','Remove',()=>{state.tabs=state.tabs.filter(x=>x.id!==t.id);delete state.notes[t.id];if(state.activeTab===t.id)state.activeTab=state.tabs[0]?.id||'overview';save();render();toast('Tab removed')});return 'skip'},
   theme(el){nxRipple(el,()=>{state.theme=state.theme==='light'?'dark':'light';ui.menu=false;save();render()});return 'skip'},
   accent(el){nxRipple(el,()=>{nxAc=ACS[(ACS.indexOf(nxAc)+1)%ACS.length];document.documentElement.dataset.ac=nxAc;try{localStorage.setItem(AKEY,nxAc)}catch(e){}ui.menu=false;render()});return 'skip'},
-  addGoal(){openModal({title:'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:state.goalFilter!=='All'?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('steps'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:'',h:90}],okText:'Add goal',
-    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}const tr=trackOf(v.track),steps=parseSteps(v.steps);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});recordHistory();save();render();toast('Goal added')}});return 'skip'},
+  addGoal(){openModal({title:'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:state.goalFilter!=='All'?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('steps'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false},{key:'hid',label:'Sync with a habit (counter)',type:'select',value:'',options:habitOpts()},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:'',h:90}],okText:'Add goal',
+    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}const tr=trackOf(v.track),steps=parseSteps(v.steps);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}if(v.hid&&(tr.type!=='count'||Number(v.target)>7)){toast('Only a counter of up to 7 times per week can sync with a habit',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});setLink(state.goals.at(-1),v.hid,'goal');syncLinks();recordHistory();save();render();toast('Goal added')}});return 'skip'},
   toggle(el){const p=el.dataset.path;setPath(p,!getPath(p))},
   ovCustom(){ui.ovCustom=!ui.ovCustom},
   ovCustomM(){ui.ovCustom=!ui.ovCustom;ui.menu=false},
@@ -2556,7 +2575,7 @@ const A={
   todoNew(){openModal({title:'New next action',fields:[{key:'text',label:'Action',value:'',required:true},{key:'pri',label:'Priority',type:'select',value:'med',options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Length',type:'select',value:'30',options:[15,30,45,60,90,120].map(d=>[String(d),d+' min']),full:false},{key:'due',label:'Due',type:'date',value:dkey(new Date()),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false}],okText:'Add',
     onOk:v=>{const text=v.text.trim();if(!text)return false;const id=uid();state.todos.push({id,text,pri:v.pri,due:v.due||'',time:v.time||'',dur:+v.dur||30,done:false});save();render();toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
-  goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length;pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count!==g.target)haptic();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
+  goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;const lh=linkHabit(g.id);if(lh){lh.days[i]=lh.days[i]?0:1;syncLinks()}else{g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length}pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count!==g.target)haptic();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
   goalStep(el){const g=byId(state.goals,el.dataset.id);if(!g||!isSteps(g))return;const x=g.steps[+el.dataset.i];if(!x)return;x.done=!x.done;recordHistory();if(x.done)toast(g.steps.every(y=>y.done)?`${g.name}: all steps done`:`Done: ${x.t}`)},
   goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
   awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
@@ -2611,7 +2630,7 @@ const A={
     ui.schedUndo=undo.length?undo:null;ui.schedAt=Date.now();save();render();const ok=undo.length;toast(ok?`${ok} to-do${ok===1?'':'s'} fit into today${miss?`, ${miss} didn't`:''}`:'No open time left today',!ok);return 'skip'},
   schedUndo(){(ui.schedUndo||[]).forEach(p=>{const t=byId(state.todos,p.id);if(t){t.due=p.due;t.time=p.time}});ui.schedUndo=null;save();render();toast('Scheduling undone');return 'skip'},
   habR(el){ui.habR=el.dataset.v},
-  habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;if(h.days[d]===1)haptic();pop='h'+h.id+d}},
+  habit(el){const h=byId(state.habits,el.dataset.id),d=+el.dataset.d;if(h){h.days[d]=(h.days[d]+1)%3;syncLinks();if(h.days[d]===1)haptic();pop='h'+h.id+d}},
   addHabit(){openModal({title:'Add habit',fields:[{key:'name',label:'Habit',value:'',required:true}],okText:'Add',onOk:v=>{if(!v.name.trim())return false;state.habits.push({id:uid(),name:v.name.trim(),days:[0,0,0,0,0,0,0]});save();render()}});return 'skip'},
   delHabit(el){const h=byId(state.habits,el.dataset.id);if(!h)return;confirmBox('Delete habit?',`“${h.name}” and its week will be removed.`,'Delete',()=>{state.habits=state.habits.filter(x=>x!==h);save();render()});return 'skip'},
   progWeek(el){const v=+el.dataset.v;if(cycBegan()){if(v>curWeek())return 'skip';ui.pw=v===curWeek()?0:v}else state.progress.week=v},
@@ -2619,6 +2638,7 @@ const A={
   clearMarks(){const from=cycBegan()?curWeek():0,was=[];state.progress.areas.forEach(a=>a.tactics.forEach(t=>{was.push([t.id,[...t.weeks],[...t.counts]]);for(let i=from;i<12;i++){t.weeks[i]=false;t.counts[i]=0}}));const pw=state.progress.week;if(!from)state.progress.week=1;
     toast(from?'Later weeks cleared':'Practice marks cleared',false,()=>{state.progress.areas.forEach(a=>a.tactics.forEach(t=>{const b=was.find(x=>x[0]===t.id);if(b){t.weeks=b[1];t.counts=b[2]}}));state.progress.week=pw;save();render()})},
   tacticToggle(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=pgWeek()-1;t.weeks[w]=!t.weeks[w];pop='tc'+t.id+w},
+  tacticDay(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],h=linkHabit(t.id),i=todayIdx();if(!h)return;h.days[i]=h.days[i]?0:1;if(h.days[i])haptic();syncLinks();pop='tl'+t.id},
   tacticNew(el){const a=state.progress.areas[+el.dataset.i];if(!a)return 'skip';openModal({title:`Add ${a.name} tactic`,fields:[{key:'text',label:'Weekly tactic',value:'',required:true},...(a.mode==='counter'?[{key:'target',label:'Times per week',type:'number',value:3,min:1,full:false}]:[])],okText:'Add tactic',onOk:v=>{const text=v.text.trim();if(!text)return false;a.tactics.push({id:uid(),text,target:Math.max(1,Number(v.target)||1),weeks:Array(12).fill(false),counts:Array(12).fill(0)});save();render();toast('Tactic added')}});return 'skip'},
   counter(el){const t=state.progress.areas[+el.dataset.a].tactics[+el.dataset.t],w=pgWeek()-1;t.counts[w]=Math.max(0,t.counts[w]+Number(el.dataset.v))},
   delTactic(el){const a=state.progress.areas[+el.dataset.a],i=+el.dataset.t,[t]=a.tactics.splice(i,1);if(t)toast('Tactic deleted',false,()=>{if(!a.tactics.includes(t))a.tactics.splice(i,0,t);save();render()})},
@@ -2662,8 +2682,8 @@ function editItem(kind,el){
     openModal({title:'Edit to-do',fields:[txt('Next action',t.text),{key:'pri',label:'Priority',type:'select',value:t.pri,options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Minutes',type:'number',value:t.dur,min:5,step:5,full:false},{key:'due',label:'Due date',type:'date',value:t.due,full:false},{key:'time',label:'Time',type:'time',value:t.time,full:false}],
       extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>A.delTodo({dataset:{id:t.id}})||(save(),render())}],onOk:v=>{if(!v.text.trim())return false;Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});fin('To-do updated')}})}
   else if(kind==='goal'){const g=byId(state.goals,d.id);if(!g)return;
-    openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?(g.src==='cc'?'debt:cc':g.src):g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
-      extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;const tr=trackOf(v.track),steps=parseSteps(v.steps,g.steps||[]);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});recordHistory();fin('Goal updated')}})}
+    openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?(g.src==='cc'?'debt:cc':g.src):g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'hid',label:'Sync with a habit (counter)',type:'select',value:linkHabit(g.id)?state.links[g.id]:'',options:habitOpts()},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
+      extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;const tr=trackOf(v.track),steps=parseSteps(v.steps,g.steps||[]);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}if(v.hid&&(tr.type!=='count'||Number(v.target)>7)){toast('Only a counter of up to 7 times per week can sync with a habit',true);return false}Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});setLink(g,v.hid,'goal');syncLinks();recordHistory();fin('Goal updated')}})}
   else if(kind==='inbox'){const x=byId(state.inbox,d.id);if(!x)return;
     openModal({title:'Edit captured item',fields:[txt('Item',x.text)],extra:delBtn(()=>{state.inbox=state.inbox.filter(i=>i!==x)}),onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
   else if(kind==='talk'){const t=byId(state.talks,d.id);if(!t)return;
@@ -2676,7 +2696,7 @@ function editItem(kind,el){
   else if(kind==='step'){const l=getPath(d.path),i=+d.i,x=l&&l[i];if(!x)return;
     openModal({title:'Edit step',fields:[txt('Step',x.text)],extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{A.stepDel({dataset:{path:d.path,i:d.i}});save();render()}}],onOk:v=>{if(!v.text.trim())return false;x.text=v.text.trim();fin()}})}
   else if(kind==='tactic'){const a=state.progress.areas[+d.a],i=+d.t,t=a&&a.tactics[i];if(!t)return;
-    openModal({title:`Edit ${a.name} tactic`,fields:[txt('Weekly tactic',t.text),...(a.mode==='counter'?[{key:'target',label:'Times per week',type:'number',value:t.target,min:1,full:false}]:[])],extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{A.delTactic({dataset:{a:d.a,t:d.t}});save();render()}}],onOk:v=>{if(!v.text.trim())return false;t.text=v.text.trim();t.target=Math.max(1,Number(v.target)||t.target);fin()}})}
+    openModal({title:`Edit ${a.name} tactic`,fields:[txt('Weekly tactic',t.text),{key:'hid',label:'Sync with a habit',type:'select',value:linkHabit(t.id)?state.links[t.id]:'',options:habitOpts(),full:false},{key:'target',label:a.mode==='counter'?'Times per week':'Days per week (when synced)',type:'number',value:a.mode==='counter'||linkHabit(t.id)?t.target:7,min:1,full:false}],extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{A.delTactic({dataset:{a:d.a,t:d.t}});save();render()}}],onOk:v=>{if(!v.text.trim())return false;t.text=v.text.trim();t.target=Math.max(1,Math.round(Number(v.target))||t.target);setLink(t,v.hid,'tactic');syncLinks();fin()}})}
   else if(kind==='rotation'){const r=byId(state.rotations,d.id);if(!r)return;
     openModal({title:'Edit rotation',fields:[{key:'name',label:'Rotation name',value:r.name,required:true}],extra:delBtn(()=>{state.rotations=state.rotations.filter(x=>x!==r)},'Rotation deleted'),onOk:v=>{if(!v.name.trim())return false;r.name=v.name.trim();fin()}})}
   else if(kind==='rotItem'){const r=byId(state.rotations,d.id),x=r&&byId(r.items,d.item);if(!x)return;
