@@ -873,6 +873,19 @@ html.light .gc-v>.behind{color:#8A5A00}
 @media(max-width:1099px){.tbento.plw{grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
 @media(max-width:720px){.pwds{grid-template-rows:none;grid-template-columns:minmax(0,1fr)}.pwd{padding:11px 12px}.pwd-h{display:grid;grid-template-columns:1fr auto;align-items:baseline}.pwd-h .meter{grid-column:1/3}.pwd-e small,.pwd-x small{font-size:12.5px}.pwd-e{font-size:13.5px}.pwd-e span{display:flex;justify-content:space-between;flex:1;gap:10px}.pwd-x{font-size:14px;padding:10px 12px;min-height:52px}.pwd-s{width:46px;height:46px}.rb-pr .btn.pri{margin-left:0!important}}
 .syn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--mute);margin-left:8px;min-width:0}.syn .ico{width:13px;height:13px;color:var(--acT)}.syn{vertical-align:middle;position:relative;top:-1px}.pa-x .syn{white-space:nowrap}@media(max-width:720px){.pa-x .syn{display:flex;margin-left:0}}.pa-n{flex:none;font-size:14px;font-weight:700;padding-right:8px;font-variant-numeric:tabular-nums}.pa-n i{font-style:normal;font-weight:500;color:var(--mute)}
+/* phone: floating tab bar */
+@media(max-width:720px){
+ .bnav{--bar:rgba(24,33,38,.8);--hl:rgba(226,238,241,.13);left:14px;right:14px;bottom:max(12px,calc(env(safe-area-inset-bottom) - 10px));max-width:460px;margin:0 auto;padding:5px;gap:0;border-radius:999px;border:1px solid var(--line2);background:var(--bar);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 10px 30px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.3);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:left .38s var(--out),right .38s var(--out),transform .3s var(--out)}
+ html.light .bnav{--bar:rgba(251,253,253,.82);--hl:rgba(10,40,50,.09);box-shadow:0 10px 28px rgba(20,50,60,.18),0 1px 4px rgba(20,50,60,.1)}
+ .bn{position:relative;z-index:1;min-width:0;min-height:52px;gap:3px;padding:5px 2px;border-radius:999px;color:color-mix(in srgb,var(--ink) 86%,transparent);transition:color .25s,min-height .38s var(--out),gap .38s var(--out)}
+ .bn span{line-height:13px;max-height:13px;transition:max-height .38s var(--out),opacity .2s}.bn .ico{transition:transform .3s var(--spring)}
+ .bn.on{color:var(--acT)}.bar-held .bn.on{color:color-mix(in srgb,var(--ink) 86%,transparent)}.bn.hv,.bar-held .bn.hv{color:var(--acT)}.bn.hv .ico{transform:scale(1.14)}.bn:active .ico{transform:scale(.92)}
+ .bn-rb{position:absolute;top:5px;bottom:5px;z-index:0;border-radius:999px;background:var(--hl);pointer-events:none;transition:background .25s}.bn-rb.held{background:color-mix(in srgb,var(--ac) 20%,var(--hl))}
+ .bar-held .bnav{transform:scale(1.025)}
+ .bar-sm .bnav{left:52px;right:52px}.bar-sm .bn{min-height:44px;gap:0}.bar-sm .bn span{max-height:0;opacity:0}
+ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}#toasts{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:720px) and (prefers-reduced-transparency:reduce){.bnav,html.light .bnav{--bar:var(--sf2)}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -963,7 +976,6 @@ html.light .pill-rb,html.light .pills:not(.rb-ready) .pill.on{background:var(--s
 .nx-ring circle{fill:none;stroke:var(--ac)}
 @media(max-width:720px){
  .ovb .bt-hero{gap:16px}.bt-hero .clock{font-size:58px}.h-ring{width:94px;height:94px}.h-sc{gap:12px}.sc2 span{flex-direction:column;gap:0}.h-prev{display:none}
- .bnav{background:var(--sf);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 html.light{--cyanT:var(--acT);--med:#9A5B00}
 html.light .wh-c .wc.on{fill:color-mix(in srgb,var(--ac) 82%,var(--acT))}
@@ -1703,7 +1715,7 @@ const nxCls=n=>n.nodeType===1?(n.getAttribute('class')||'').trim().split(/\s+/).
 function nxNode(o,n,cx){
   if(o.nodeType!==1){const cur=o._to!=null?o._to:o.data;if(cur!==n.data){if(o.nodeType===3&&o.parentElement&&o.parentElement.closest(NX_ROLL))nxRoll(o,o.data,n.data);else o.data=n.data}return}
   if(o===document.activeElement&&o.isContentEditable)return;
-  const keep=o.classList.contains('nav-ribbon'),replay=o.classList.contains('pop')&&n.classList.contains('pop');
+  const keep=o.classList.contains('nav-ribbon')||o.classList.contains('bn-rb'),replay=o.classList.contains('pop')&&n.classList.contains('pop');
   if(o.classList.contains('rb-ready'))n.classList.add('rb-ready');
   if(replay){o.classList.remove('pop');void o.getBoundingClientRect()}
   for(const a of [...o.attributes])if(!n.hasAttribute(a.name)&&!(keep&&a.name==='style'))o.removeAttribute(a.name);
@@ -2296,7 +2308,7 @@ function rQuick(){const ti=todayIdx(),rs=roundStats(),D=state.debts.filter(d=>d.
 function rBottomNav(){
   const tabs=state.tabs,many=tabs.length>5,main=many?tabs.slice(0,4):tabs,rest=many?tabs.slice(4):[];
   const moreOn=rest.some(t=>t.id===state.activeTab);
-  const nav=`<nav class="bnav" aria-label="Sections">${main.map(t=>`<button class="bn ${t.id===state.activeTab?'on':''}" data-act="tab" data-id="${esc(t.id)}" ${t.id===state.activeTab?'aria-current="page"':''}>${ic(tabIcon(t))}<span>${esc(shortName(t))}</span></button>`).join('')}
+  const nav=`<nav class="bnav" id="bnav" aria-label="Sections"><span class="bn-rb" id="bn-rb" aria-hidden="true"></span>${main.map(t=>`<button class="bn ${t.id===state.activeTab&&!ui.more?'on':''}" data-act="tab" data-id="${esc(t.id)}" ${t.id===state.activeTab?'aria-current="page"':''}>${ic(tabIcon(t))}<span>${esc(shortName(t))}</span></button>`).join('')}
     ${many?`<button class="bn ${moreOn||ui.more?'on':''}" data-act="moreSheet" aria-expanded="${!!ui.more}">${ic(moreOn&&!ui.more?tabIcon(rest.find(t=>t.id===state.activeTab)):'more')}<span>${moreOn&&!ui.more?esc(shortName(rest.find(t=>t.id===state.activeTab))):'More'}</span></button>`:''}</nav>`;
   if(ui.quick) return nav+rQuick();
   if(!ui.more) return nav;
@@ -2321,7 +2333,7 @@ function render(){
     const banner=state.sample&&state.activeTab==='overview'?`<div class="glass banner" role="note">${ic('alert')}<span class="grow"><b>You’re looking at sample data.</b> <span class="mute">Start fresh to clear it, or keep it and edit as you go.</span></span><span class="row wrap" style="gap:8px"><button class="btn sm" data-act="keepSample">Keep items, clear fake trend</button><button class="btn sm pri" data-act="startFresh">Start fresh</button></span></div>`:'';
     const after=nxPaint(app,rHeader()+`<main><div class="${render.lastTab!==state.activeTab?'view':''}">${banner}${body}</div></main>`+rBottomNav());
     render.lastTab=state.activeTab;
-    masonry(true);fitOv();fitPage();positionRibbon();positionPills();after();
+    masonry(true);fitOv();fitPage();positionRibbon();positionPills();positionBar();after();
     if(flashTarget){const id=flashTarget;flashTarget=null;requestAnimationFrame(()=>{const el=document.getElementById(id);if(!el){window.scrollTo({top:0});return}
       el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
       if(el.tagName==='TEXTAREA')el.focus({preventScroll:true})})}
@@ -2353,9 +2365,35 @@ function positionPills(){
     const put=q=>{rb.style.transform=`translate(${q.x}px,${q.y}px)`;rb.style.width=q.w+'px';rb.style.height=q.h+'px'};
     rb.style.opacity='1';rb.style.transition='none';put(prev||pos);void rb.offsetWidth;rb.style.transition='';
     if(prev)put(pos);
+    if(prev&&prev.y===pos.y&&prev.x!==pos.x)stretchTo(rb,prev,pos,(p,l,k)=>({transform:`translate(${p}px,${pos.y}px) scaleY(${k})`,width:l+'px'}));
     pillPos[key]=pos;
   });
 }
+/* a highlight that moves like something soft: it reaches for the next tab, thins, then settles */
+function stretchTo(el,a,b,q){if(nxCalm()||!el.animate)return;(el.getAnimations?el.getAnimations():[]).forEach(x=>x.cancel());
+  const far=Math.abs(b.x-a.x),lo=Math.min(a.x,b.x),hi=Math.max(a.x+a.w,b.x+b.w),dir=b.x>a.x?1:-1,cut=(hi-lo)*.12,over=Math.min(5,far*.05);
+  el.animate([{...q(a.x,a.w,1),easing:'cubic-bezier(.4,0,.7,.6)'},{...q(dir>0?lo+cut:lo,hi-lo-cut,.86),offset:.36,easing:'cubic-bezier(.2,.6,.3,1)'},{...q(b.x+(dir>0?over:0),b.w-over,1.04),offset:.74,easing:'ease-in-out'},q(b.x,b.w,1)],{duration:Math.min(560,400+far*.35)})}
+/* ---------- phone: floating tab bar ---------- */
+let barI=null,barDrag=null;
+const BPAD=5,barTabs=()=>[...document.querySelectorAll('#bnav .bn')];
+function positionBar(){const rb=$('#bn-rb');if(!rb||barDrag&&barDrag.on)return;const t=barTabs(),n=t.length,i=t.findIndex(x=>x.classList.contains('on'));if(i<0){rb.style.opacity='0';barI=null;return}
+  const at=k=>`calc(${BPAD}px + (100% - ${2*BPAD}px) * ${k/n})`;rb.style.opacity='1';rb.style.left=at(i);rb.style.width=`calc((100% - ${2*BPAD}px) / ${n})`;
+  const W=(rb.parentElement.clientWidth-2*BPAD)/n;if(barI!=null&&barI!==i&&W>0)stretchTo(rb,{x:BPAD+barI*W,w:W},{x:BPAD+i*W,w:W},(p,l,k)=>({left:p+'px',width:l+'px',transform:`scaleY(${k})`}));barI=i}
+/* hold and slide across the bar; it opens where you let go */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#bnav');if(!b||e.button)return;barDrag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,t:e.timeStamp,v:0,on:false}});
+document.addEventListener('pointermove',e=>{const d=barDrag,b=$('#bnav'),rb=$('#bn-rb');if(!d||e.pointerId!==d.id||!b||!rb)return;
+  if(!d.on){if(Math.abs(e.clientX-d.x0)<8)return;d.on=true;rb.getAnimations&&rb.getAnimations().forEach(x=>x.cancel());rb.classList.add('held');document.documentElement.classList.add('bar-held');document.documentElement.classList.remove('bar-sm')}
+  const dt=Math.max(8,e.timeStamp-d.t);d.v=d.v*.6+(e.clientX-d.x)/dt*.4;d.x=e.clientX;d.t=e.timeStamp;drawHeld();clearTimeout(d.rest);d.rest=setTimeout(()=>{if(barDrag===d){d.v=0;drawHeld()}},70)});
+function drawHeld(){const d=barDrag,b=$('#bnav'),rb=$('#bn-rb');if(!d||!b||!rb)return;const R=b.getBoundingClientRect(),sc=R.width/b.offsetWidth||1,t=barTabs(),W=(b.clientWidth-2*BPAD)/t.length,x=(d.x-R.left)/sc,g=nxCalm()?0:Math.min(.4,Math.abs(d.v)*.32),w=W*(1+g),l=clamp(x-w/2,BPAD,b.clientWidth-BPAD-w);
+  rb.style.left=l+'px';rb.style.width=w+'px';rb.style.transform=`scale(1.05,${1.08-g*.45})`;d.l=l;d.w=w;const i=clamp(Math.floor((x-BPAD)/W),0,t.length-1);if(i!==d.i){if(d.i!=null)haptic();d.i=i}t.forEach((el,k)=>el.classList.toggle('hv',k===i))}
+function barEnd(e,cancel){const d=barDrag;if(!d||e.pointerId!==d.id)return;clearTimeout(d.rest);barDrag=null;if(!d.on)return;const rb=$('#bn-rb'),t=barTabs(),el=t[d.i];window._barT=Date.now();document.documentElement.classList.remove('bar-held');t.forEach(x=>x.classList.remove('hv'));if(!rb)return;
+  rb.classList.remove('held');rb.style.transform='';const go=!cancel&&el&&!el.classList.contains('on');barI=null;if(go)el.click();positionBar();
+  const b=$('#bnav'),W=(b.clientWidth-2*BPAD)/barTabs().length;if(barI!=null&&!nxCalm()&&rb.animate)rb.animate([{left:d.l+'px',width:d.w+'px',transform:'scale(1.05,1.02)'},{left:BPAD+barI*W+'px',width:W*.94+'px',transform:'scale(1,1.05)',offset:.6},{left:BPAD+barI*W+'px',width:W+'px',transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})}
+document.addEventListener('pointerup',e=>barEnd(e));document.addEventListener('pointercancel',e=>barEnd(e,true));
+document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-(window._barT||0)<350&&e.target.closest&&e.target.closest('#bnav')){e.stopPropagation();e.preventDefault()}},true);
+/* scrolling down tucks the bar into icons only; scrolling up, or reaching the top, brings it back */
+{let last=0,run=0;addEventListener('scroll',()=>{const c=document.documentElement;if(innerWidth>720||barDrag&&barDrag.on)return;const max=c.scrollHeight-innerHeight,y=clamp(scrollY,0,Math.max(0,max)),dy=y-last;last=y;if(!dy)return;run=Math.sign(dy)===Math.sign(run)?run+dy:dy;
+  if(y<24||run<-14)c.classList.remove('bar-sm');else if(run>18&&max>160)c.classList.add('bar-sm')},{passive:true})}
 /* two independent columns so short cards don't leave holes; keeps reading order left, right, left… */
 function balanceGoalCards(){
   document.querySelectorAll('.goal-cards').forEach(g=>{if(g.closest('.gz-all'))return;const n=g.querySelectorAll(':scope>.gc').length;if(!n){g.style.gridTemplateColumns='';return}
@@ -2395,7 +2433,7 @@ function isRail(){return innerWidth>=1100}
 function ribbonTf(x,w,rb){if(isRail()){rb.style.width='';rb.style.height=w+'px';return `translateY(${x}px)`}rb.style.height='';rb.style.width=w+'px';return `translateX(${x}px)`}
 function snapRibbon(){const tabs=$('#tabs'),rb=$('#ribbon');if(!tabs||!rb)return;const a=tabs.querySelector('.tab.on');if(!a)return;
   const x=isRail()?a.offsetTop:a.offsetLeft,w=isRail()?a.offsetHeight:a.offsetWidth;if(lastRibbon&&lastRibbon.x===x&&lastRibbon.w===w)return;
-  rb.style.transition='none';rb.style.transform=ribbonTf(x,w,rb);void rb.offsetWidth;rb.style.transition='';lastRibbon={x,w}}
+  rb.style.transition='none';rb.style.transform=ribbonTf(x,w,rb);void rb.offsetWidth;rb.style.transition='';lastRibbon={x,w,r:isRail()}}
 function watchTabs(){const t=$('#tabs');if(!t||t===tabROel||!window.ResizeObserver)return;tabROel=t;if(tabRO)tabRO.disconnect();
   tabRO=new ResizeObserver(()=>requestAnimationFrame(snapRibbon));tabRO.observe(t);t.querySelectorAll('.tab').forEach(x=>tabRO.observe(x))}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lastRibbon=null;try{fitTabs();snapRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()}catch(e){}});
@@ -2406,6 +2444,7 @@ function positionRibbon(){
   const x=isRail()?a.offsetTop:a.offsetLeft,w=isRail()?a.offsetHeight:a.offsetWidth;
   if(lastRibbon&&lastRibbon.r===isRail()){rb.style.transition='none';rb.style.transform=ribbonTf(lastRibbon.x,lastRibbon.w,rb);void rb.offsetWidth;rb.style.transition=''}
   rb.style.transform=ribbonTf(x,w,rb);
+  if(lastRibbon&&lastRibbon.r===isRail()&&lastRibbon.x!==x){const v=isRail(),q=(p,l,k)=>v?{transform:`translateY(${p}px) scaleX(${k})`,height:l+'px'}:{transform:`translateX(${p}px) scaleY(${k})`,width:l+'px'};stretchTo(rb,lastRibbon,{x,w},q)}
   lastRibbon={x,w,r:isRail()};
   if(!isRail()&&rb.dataset.scrolled!==state.activeTab){const wrap=tabs.parentElement;if(x<wrap.scrollLeft||x+w>wrap.scrollLeft+wrap.clientWidth)wrap.scrollTo({left:x-20,behavior:'smooth'})}
 }
