@@ -890,6 +890,9 @@ html.light .gc-v>.behind{color:#8A5A00}
  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}#toasts{bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @media(max-width:720px) and (prefers-reduced-transparency:reduce){.bnav,html.light .bnav{--bar:var(--sf2)}}
+.rp{display:inline-flex;align-items:center;gap:4px}.rp .ico{width:12px;height:12px;stroke-width:2.2}i.rp{margin-left:5px;vertical-align:-1px}
+.tb-todo .qa-more{grid-template-columns:repeat(6,minmax(0,1fr))}.tb-todo .qa-more>*{grid-column:span 2}.tb-todo .qa-more>input{grid-column:span 3;order:2}
+@media(max-width:480px){.tb-todo .qa-more>*{grid-column:span 3;order:0!important}.tb-todo .qa-more>[name=rep]{grid-column:1/-1}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1210,6 +1213,22 @@ function merge(def,saved){
   }
   return out;
 }
+/* repeating to-dos: only the next one exists; finishing it creates the one after */
+const REPS=[['','Does not repeat'],['daily','Every day'],['weekdays','Every weekday'],['weekly','Every week'],['2weeks','Every 2 weeks'],['monthly','Every month'],['yearly','Every year']];
+const repName=v=>(REPS.find(x=>x[0]===v)||REPS[0])[1];
+function repNext(t,after){let k=t.ro;for(let i=0;i<4000&&k<=after;i++){const d=parseD(k);
+  if(t.rep==='monthly'||t.rep==='yearly'){const m=d.getMonth()+(t.rep==='yearly'?12:1),last=new Date(d.getFullYear(),m+1,0).getDate();k=dkey(new Date(d.getFullYear(),m,Math.min(t.rd,last)))}
+  else{let x=addDays(d,t.rep==='weekly'?7:t.rep==='2weeks'?14:1);if(t.rep==='weekdays')while(x.getDay()%6===0)x=addDays(x,1);k=dkey(x)}}return k}
+function setRep(t,rep,keep){if(keep&&rep){t.rt=t.time||'';return}
+  if(!rep){['rep','ro','rd','rt','rid'].forEach(k=>delete t[k]);return}
+  if(!t.due)t.due=dkey(new Date());if(rep==='weekdays'){let d=parseD(t.due);while(d.getDay()%6===0)d=addDays(d,1);t.due=dkey(d)}
+  Object.assign(t,{rep,ro:t.due,rd:parseD(t.due).getDate(),rt:t.time||'',rid:t.rid||t.id})}
+/* returns the next date when a repeating to-do is finished; un-finishing takes the new one back */
+function recur(t){if(!t.done){if(t.nx){const n=byId(state.todos,t.nx);if(!n||!n.done){state.todos=state.todos.filter(x=>x.id!==t.nx);delete t.nx}}return ''}
+  if(!t.rep||t.nx&&byId(state.todos,t.nx))return '';const tk=dkey(new Date()),wk=dkey(weekStart()),due=repNext(t,t.ro>tk?t.ro:tk),n={id:uid(),text:t.text,pri:t.pri,due,time:t.rt||'',dur:t.dur,done:false,rep:t.rep,ro:due,rd:t.rd,rt:t.rt||'',rid:t.rid,...(t.pid?{pid:t.pid}:{}),...(t.tac?{tac:t.tac}:{})};
+  state.todos=state.todos.filter(x=>x===t||!(x.done&&x.rid===t.rid&&x.due<tk&&x.star!==wk));state.todos.push(n);t.nx=n.id;return due}
+/* a missed one moves up to the latest date in its pattern, so nothing piles up */
+function repCatchUp(s=state){const tk=dkey(new Date());s.todos.forEach(t=>{if(!t.rep||t.done||!t.due||t.due>=tk)return;let k=t.ro,n;while((n=repNext({...t,ro:k},k))<=tk)k=n;if(k>t.ro&&k>t.due){t.ro=t.due=k;t.time=t.rt||''}})}
 /* One record per activity: a habit holds the marks; linked goals and weekly tactics mirror it.
    links = {goalId|tacticId: habitId}, kept outside goals so an older copy of the app cannot drop it */
 function linkHabit(id,s=state){return s.links&&s.links[id]?byId(s.habits,s.links[id]):null}
@@ -1235,7 +1254,8 @@ function normalize(raw){
   s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'||/^debt:/.test(g.src||'')?g.src:'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
   if(!s.migSteps){s.goals.forEach(g=>{if(g.type==='slider'&&/leadership course/i.test(g.name)&&!g.steps.length){const k=Math.round(g.progress/100*8);g.type='steps';g.steps=Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<k}))}});s.migSteps=true}
   s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length;if(g.type==='steps'&&!g.steps.length)g.type='slider'});
-  s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done,...(t.pid?{pid:String(t.pid)}:{}),...(t.tac?{tac:String(t.tac)}:{}),...(Number(t.tw)>0?{tw:Number(t.tw)}:{}),...(typeof t.star==='string'&&t.star?{star:t.star}:{})}));
+  s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done,...(t.pid?{pid:String(t.pid)}:{}),...(t.tac?{tac:String(t.tac)}:{}),...(Number(t.tw)>0?{tw:Number(t.tw)}:{}),...(typeof t.star==='string'&&t.star?{star:t.star}:{}),...(REPS.some(x=>x[0]&&x[0]===t.rep)&&(parseD(t.ro)||parseD(t.due))?{rep:t.rep,ro:parseD(t.ro)?t.ro:t.due,rd:clamp(Number(t.rd)||parseD(t.ro||t.due).getDate(),1,31),rt:/^\d\d:\d\d$/.test(t.rt||'')?t.rt:'',rid:String(t.rid||t.id||uid())}:{}),...(t.nx?{nx:String(t.nx)}:{})}));
+  repCatchUp(s);
   {const D=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'';s.people=fixArr(s.people,p=>({id:p.id||uid(),name:String(p.name||'Someone').slice(0,60),group:PGROUPS.includes(p.group)?p.group:'Other',every:PEVERY.some(e=>e[0]===+p.every)?+p.every:30,added:D(p.added)||dkey(new Date()),log:[...new Set((Array.isArray(p.log)?p.log:[]).filter(D))].sort().slice(-60),bday:D(p.bday),anniv:D(p.anniv)}))}
   s.inbox=fixArr(s.inbox,t=>({id:t.id||uid(),text:String(t.text||'')}));
   s.events=fixArr(s.events,e=>({id:e.id||uid(),day:clamp(Number(e.day)||0,0,6),start:Number(e.start)||540,end:Number(e.end)||600,title:String(e.title||'Block'),color:COLORS[e.color]?e.color:'cyan',date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:'',rep:['daily','weekdays'].includes(e.rep)?e.rep:''}));
@@ -1360,7 +1380,7 @@ function rollover(){
     state.weekAcc.top3+=state.today.top3.filter(x=>x.d&&x.t.trim()).length;
     const left=state.today.top3.filter(x=>!x.d&&x.t.trim());
     state.today.top3=[0,1,2].map(i=>left[i]||{t:'',d:false,tid:''});
-    state.today.day=day;res='day';
+    state.today.day=day;repCatchUp();res='day';
   }
   if(state.weekKey!==wk){
     if(state.weekKey<wk){
@@ -1618,7 +1638,7 @@ function sortedTodos(){const o={high:0,med:1,low:2};return [...state.todos].sort
 function rTodoForm(idp){
   return `<form class="stack ${ui.tdOpen?'open':''}" data-form="addTodo" style="gap:6px"><div class="qa"><input type="text" name="text" placeholder="Add a next action…" aria-label="New to-do" required id="${idp}-text"><button class="btn pri" type="submit">${ic('plus','sm')}Add</button></div>
    <div class="qa-more"><select name="pri" aria-label="Priority"><option value="high">High</option><option value="med" selected>Med</option><option value="low">Low</option></select>
-   <input type="date" name="due" aria-label="Due date" value="${dkey(new Date())}"><input type="time" name="time" aria-label="Due time"><select name="dur" aria-label="Duration">${[15,30,45,60,90,120].map(d=>`<option value="${d}" ${d===30?'selected':''}>${d} min</option>`).join('')}</select></div></form>`;
+   <input type="date" name="due" aria-label="Due date" value="${dkey(new Date())}"><input type="time" name="time" aria-label="Due time"><select name="dur" aria-label="Duration">${[15,30,45,60,90,120].map(d=>`<option value="${d}" ${d===30?'selected':''}>${d} min</option>`).join('')}</select><select name="rep" aria-label="Repeat">${REPS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></form>`;
 }
 function rTodos(){
   const open=state.todos.filter(t=>!t.done).length;
@@ -1858,7 +1878,7 @@ function tTodos(){
   return `<section class="glass bt bt-todo" id="todo-card">
    <div class="bt-h"><h3>${ic('checklist')}To-do</h3><span class="row" style="gap:6px"><span class="badge b-cyan">${open.length}</span><button class="btn sm pri" data-act="todoNew" aria-label="Add a to-do">${ic('plus','sm')}</button></span></div>
    ${rLoad()}<div class="td-list">${open.map(t=>`<div class="td" data-k="td-${t.id}">${ck(false,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="td-t"><span class="ed" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit">${esc(t.text)}</span>
-     <small><i class="pd pd-${t.pri}"></i>${t.due?fmtDate(t.due):'No date'}${t.time?' · '+fmt12(toMin(t.time)):''}${t.due&&t.due<today?' · <b style="color:var(--red)">Overdue</b>':''}</small></div>${t.time?'':`<button class="mini-x sched" data-act="schedTodo" data-id="${t.id}" aria-label="Find a time for this to-do" title="Find a time">${ic('clock','sm')}</button>`}</div>`).join('')||'<div class="empty">All clear. Tap + to add your next action.</div>'}</div></section>`;
+     <small><i class="pd pd-${t.pri}"></i>${t.due?fmtDate(t.due):'No date'}${t.time?' · '+fmt12(toMin(t.time)):''}${t.due&&t.due<today?' · <b style="color:var(--red)">Overdue</b>':''}${t.rep?`<i class="rp" title="${repName(t.rep)}">${ic('habits')}</i>`:''}</small></div>${t.time?'':`<button class="mini-x sched" data-act="schedTodo" data-id="${t.id}" aria-label="Find a time for this to-do" title="Find a time">${ic('clock','sm')}</button>`}</div>`).join('')||'<div class="empty">All clear. Tap + to add your next action.</div>'}</div></section>`;
 }
 function weekStrip(){
   const wi=wakeInfo(),n=new Date(),nm=n.getHours()*60+n.getMinutes(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -2125,7 +2145,7 @@ function tdPlan(evs,nm,act,cf){
 /* to-dos grouped by when: today and overdue, coming up, anytime, then finished ones folded away */
 function tdTodos(){const tk=dkey(new Date()),o={high:0,med:1,low:2},P0=(a,b)=>o[a.pri]-o[b.pri],T=t=>t.time||'99',open=state.todos.filter(t=>!t.done),done=state.todos.filter(t=>t.done);
   const G=[['Today',open.filter(t=>t.due&&t.due<=tk).sort((a,b)=>P0(a,b)||T(a).localeCompare(T(b)))],['Coming up',open.filter(t=>t.due>tk).sort((a,b)=>a.due.localeCompare(b.due)||P0(a,b)||T(a).localeCompare(T(b)))],['Anytime',open.filter(t=>!t.due).sort(P0)]];
-  const row=t=>{const od=!t.done&&t.due&&t.due<tk,d=t.due&&t.due!==tk&&parseD(t.due),m=[t.pri==='high'&&!t.done?'<b class="hi">High</b>':'',d?`<span class="${od?'hi':''}">${od?'Was due '+fmtDate(t.due):DAYS[(d.getDay()+6)%7]+', '+fmtDate(t.due)}</span>`:'',t.time?`<span>${fmt12(toMin(t.time))}</span>`:'',`<span>${hm(Number(t.dur)||30)}</span>`].filter(Boolean).join('');
+  const row=t=>{const od=!t.done&&t.due&&t.due<tk,d=t.due&&t.due!==tk&&parseD(t.due),m=[t.pri==='high'&&!t.done?'<b class="hi">High</b>':'',d?`<span class="${od?'hi':''}">${od?'Was due '+fmtDate(t.due):DAYS[(d.getDay()+6)%7]+', '+fmtDate(t.due)}</span>`:'',t.time?`<span>${fmt12(toMin(t.time))}</span>`:'',`<span>${hm(Number(t.dur)||30)}</span>`,t.rep&&!t.done?`<span class="rp">${ic('habits')}${repName(t.rep)}</span>`:''].filter(Boolean).join('');
     return `<div class="li tdx ${t.done?'done':''}" data-k="tx-${t.id}">${ck(t.done,'toggleTodo',`data-id="${t.id}"`,'todo'+t.id)}<div class="txt" data-act="edit" data-kind="todo" data-id="${t.id}" role="button" tabindex="0" title="Edit or delete"><div class="txt-main">${esc(t.text)}</div><div class="tdx-m">${m}</div></div>${!t.done&&!t.time?`<button class="mini-x sched" data-act="schedTodo" data-id="${t.id}" aria-label="Find a time for ${esc(t.text)}" title="Find a time">${ic('clock','sm')}</button>`:''}</div>`};
   return G.map(([n,l])=>l.length?`<div class="td-g">${n}<span>${l.length}</span></div>${l.map(row).join('')}`:n==='Today'?`<div class="td-g">Today</div><div class="td-none">${done.some(t=>t.due===tk)?'All done for today':'Nothing due today'}</div>`:'').join('')
    +(done.length?`<div class="td-foldr"><button class="td-fold" data-act="uiFlip" data-v="tdDone" aria-expanded="${!!ui.tdDone}">${ic('arrowR','sm')}${done.length} done</button>${ui.tdDone?`<button class="ilink" data-act="clearDone">Clear done</button>`:''}</div>${ui.tdDone?done.map(row).join(''):''}`:'')}
@@ -2230,10 +2250,10 @@ function rProgress(){
   return `<div class="tbento pg ${fit?'fit':''}" ${fit?`style="grid-template-rows:auto repeat(${Math.ceil(as.length/2)},minmax(0,1fr))"`:''}>${top}${as.map(area).join('')}</div>`;
 }
 /* checking a to-do off also counts for the person or weekly tactic it was planned for */
-function todoLinks(t){const q=t.pid&&byId(state.people,t.pid),k=dkey(new Date());if(q){if(t.done){if(!q.log.includes(k))q.log.push(k)}else q.log=q.log.filter(x=>x!==k)}
-  let tc=null;const lh=t.tac&&linkHabit(t.tac);if(lh){const i=todayIdx();if(t.done){if(!lh.days[i])lh.days[i]=1}else lh.days[i]=0;syncLinks();if(t.done)toast(`Done, and marked in ${lh.name}`);return}
+function todoLinks(t){const nx=recur(t),sfx=nx?`. Next: ${dayName(nx)}`:'',q=t.pid&&byId(state.people,t.pid),k=dkey(new Date());if(q){if(t.done){if(!q.log.includes(k))q.log.push(k)}else q.log=q.log.filter(x=>x!==k)}
+  let tc=null;const lh=t.tac&&linkHabit(t.tac);if(lh){const i=todayIdx();if(t.done){if(!lh.days[i])lh.days[i]=1}else lh.days[i]=0;syncLinks();if(t.done)toast(`Done, and marked in ${lh.name}${sfx}`);return}
   const cw=t.done?(cycBegan()&&cycleDiff()<12?curWeek():0):t.tw||0;if(t.tac&&cw)state.progress.areas.forEach(a=>a.tactics.forEach(x=>{if(x.id!==t.tac)return;tc=x;const w=cw-1;if(a.mode==='counter')x.counts[w]=Math.max(0,(x.counts[w]||0)+(t.done?1:-1));else x.weeks[w]=t.done}));if(tc&&t.done)t.tw=cw;else delete t.tw;
-  if(t.done)toast(q?`Connected with ${q.name}`:tc?'Done, and counted in Progress':'To-do done')}
+  if(t.done)toast((q?`Connected with ${q.name}`:tc?'Done, and counted in Progress':'To-do done')+sfx)}
 /* ---------- plan ahead: place loose items on a day, see what each day can hold ---------- */
 function plOff(){return ui.plOff!=null?ui.plOff:todayIdx()>=4?1:0}
 function plWeek(){const ws=addDays(weekStart(),7*plOff()),tk=dkey(new Date());return Array.from({length:7},(_,i)=>{const d=addDays(ws,i),k=dkey(d);return {d,k,i,past:k<tk}})}
@@ -2254,7 +2274,7 @@ function rPlanWeek(){
     ${on?`<div class="pln-d">${W.map((w,i)=>`<button data-act="plPlace" data-kind="${x.k}" data-id="${esc(x.id)}" data-l="${esc(x.l||'')}" data-d="${w.k}" ${w.past?'disabled':''} aria-label="${DAYF[i]}, ${D[i].free>0?hm(D[i].free)+' free':'full'}"><b>${DAYS[i]}</b><span>${w.d.getDate()}</span></button>`).join('')}</div>`:''}</div>`};
   const day=(w,i)=>{const x=D[i],over=x.free<0,now=w.k===dkey(new Date());return `<div class="pwd ${w.past?'past':''} ${now?'now':''}"><div class="pwd-h"><b>${DAYS[i]} <span>${w.d.getDate()}</span></b><small class="${over&&!w.past?'over':''}">${w.past?'Past':over?`Over by ${hm(-x.free)}`:`${hm(x.free)} free`}</small><i class="meter"><i style="width:${w.past?100:clamp(100-x.free/x.awake*100,0,100)}%"></i></i></div>
     ${x.ev.map(e=>`<div class="pwd-e" style="--c:${ITEM_COLOR(e)}" title="${esc(e.title)}"><i></i><span>${esc(e.title)}<small>${fmt12(e.start)}</small></span></div>`).join('')}
-    ${x.td.map(t=>`<div class="pwd-t ${t.star===wk?'star':''}" data-k="pt-${t.id}"><button class="pwd-x" data-act="edit" data-kind="todo" data-id="${t.id}" title="Edit">${esc(t.text)}<small>${t.time?fmt12(toMin(t.time)):hm(Number(t.dur)||30)}</small></button><button class="pwd-s" data-act="plStar" data-id="${t.id}" aria-pressed="${t.star===wk}" aria-label="${t.star===wk?'Remove from':'Add to'} this week's top 3: ${esc(t.text)}">${ic('star','sm')}</button></div>`).join('')}</div>`};
+    ${x.td.map(t=>`<div class="pwd-t ${t.star===wk?'star':''}" data-k="pt-${t.id}"><button class="pwd-x" data-act="edit" data-kind="todo" data-id="${t.id}" title="Edit">${esc(t.text)}<small>${t.time?fmt12(toMin(t.time)):hm(Number(t.dur)||30)}${t.rep?`<i class="rp" title="${repName(t.rep)}">${ic('habits')}</i>`:''}</small></button><button class="pwd-s" data-act="plStar" data-id="${t.id}" aria-pressed="${t.star===wk}" aria-label="${t.star===wk?'Remove from':'Add to'} this week's top 3: ${esc(t.text)}">${ic('star','sm')}</button></div>`).join('')}</div>`};
   return `<div class="tbento plw ${fit?'fit':''}">
    <section class="glass card tb tb-place"><div class="card-h"><h3>${ic('inbox')}To place<span class="td-c">${n||''}</span></h3></div><div class="pln-l" data-fit="110">${L.map(([h,l])=>`<div class="td-g">${h}<span>${l.length}</span></div>${l.map(item).join('')}`).join('')||'<div class="td-none">Nothing loose. Everything has a day.</div>'}</div>${n?'<div class="td-src">Tap one, then pick a day.</div>':''}</section>
    <section class="glass card tb tb-board"><div class="card-h"><h3>${ic('calendar')}${weekLabel(wk)}</h3><div class="row" style="gap:10px"><span class="td-c">Top 3: ${stars.length+(plOff()?0:state.weekAcc.star||0)} of 3</span>${unt?`<button class="btn sm" data-act="plTimes" title="Give untimed to-dos a time on their day">${ic('clock','sm')}Set times</button>`:''}</div></div>
@@ -2584,8 +2604,8 @@ const A={
   wheelSnap(){state.wheelSnaps.push({date:dkey(new Date()),cur:state.wheel.map(w=>w.cur)});if(state.wheelSnaps.length>24)state.wheelSnaps.shift();toast('Wheel snapshot saved')},
   toggleTodo(el){const t=byId(state.todos,el.dataset.id);if(t){t.done=!t.done;pop='todo'+t.id;todoLinks(t)}},
   pplDone(el){const p=byId(state.people,el.dataset.id);if(!p)return 'skip';const k=dkey(new Date()),i=p.log.indexOf(k);pop='pp'+p.id;if(i>=0){p.log.splice(i,1);return}
-    const t=pplPlanned(p),hit=t&&t.due<=k?t:null;p.log.push(k);if(hit)hit.done=true;const f=pplInfo(p);
-    toast(`Connected with ${p.name}${f.due?`. Next around ${fmtDate(f.due)}`:''}`,false,()=>{const q=byId(state.people,p.id);if(q)q.log=q.log.filter(x=>x!==k);if(hit){const h=byId(state.todos,hit.id);if(h)h.done=false}save();render()})},
+    const t=pplPlanned(p),hit=t&&t.due<=k?t:null;p.log.push(k);if(hit){hit.done=true;recur(hit)}const f=pplInfo(p);
+    toast(`Connected with ${p.name}${f.due?`. Next around ${fmtDate(f.due)}`:''}`,false,()=>{const q=byId(state.people,p.id);if(q)q.log=q.log.filter(x=>x!==k);if(hit){const h=byId(state.todos,hit.id);if(h){h.done=false;recur(h)}}save();render()})},
   pplAdd(){return A.pplEdit({dataset:{}})},
   pplEdit(el){const p=byId(state.people,el.dataset.id),last=p?p.log[p.log.length-1]||'':'';
     openModal({title:p?p.name:'Add person',fields:[{key:'name',label:'Name',value:p?p.name:'',required:true},{key:'group',label:'Group',type:'select',value:p?p.group:'Family',options:PGROUPS.map(g=>[g,g]),full:false},{key:'every',label:'Connect',type:'select',value:String(p?p.every:30),options:PEVERY.map(e=>[String(e[0]),e[1]]),full:false},{key:'last',label:'Last time you connected (optional)',type:'date',value:last},{key:'bday',label:'Birthday (any year)',type:'date',value:p?p.bday:'',full:false},{key:'anniv',label:'Anniversary (any year)',type:'date',value:p?p.anniv:'',full:false}],okText:p?'Save':'Add person',
@@ -2597,7 +2617,7 @@ const A={
   pplPlan(el){const p=byId(state.people,el.dataset.id);if(!p)return 'skip';const f=pplInfo(p),tk=dkey(new Date()),l=el.dataset.l;
     openModal({title:`Plan time with ${p.name}`,text:'This adds a to-do. With a time, it also shows in your Planner. Check it off and they count as connected.',fields:[{key:'text',label:'What',value:l?`${l}: ${p.name}`:`Call ${p.name}`,required:true},{key:'due',label:'Date',type:'date',value:el.dataset.due||(f.due>tk?f.due:tk),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false},{key:'dur',label:'Minutes',type:'number',value:30,min:5,step:5,full:false}],okText:'Add to plan',
       onOk:v=>{if(!v.text.trim())return false;if(!v.due){toast('Pick a date',true);return false}const id=uid();state.todos.push({id,text:v.text.trim(),pri:'med',due:v.due,time:v.time||'',dur:Math.max(5,Number(v.dur)||30),done:false,pid:p.id});save();render();toast(`Planned for ${dayName(v.due)}`);setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
-  delTodo(el){const i=state.todos.findIndex(t=>t.id===el.dataset.id);if(i<0)return;const [t]=state.todos.splice(i,1);toast('To-do deleted',false,()=>{if(!byId(state.todos,t.id))state.todos.splice(i,0,t);save();render()})},
+  delTodo(el){const i=state.todos.findIndex(t=>t.id===el.dataset.id);if(i<0)return;const [t]=state.todos.splice(i,1);toast(t.rep&&!t.done?'To-do deleted, it won’t repeat':'To-do deleted',false,()=>{if(!byId(state.todos,t.id))state.todos.splice(i,0,t);save();render()})},
   rfView(el){ui.rfView=el.dataset.v;ui.plSel=null},
   plOffset(el){ui.plOff=+el.dataset.v;ui.plSel=null},
   plPick(el){ui.plSel=ui.plSel===el.dataset.v?null:el.dataset.v},
@@ -2615,8 +2635,8 @@ const A={
   clearDone(){const gone=state.todos.filter(t=>t.done);if(!gone.length)return;const wa=state.weekAcc,n0=wa.star||0;wa.star=n0+gone.filter(t=>t.star===dkey(weekStart())).length;state.todos=state.todos.filter(t=>!t.done);toast(`Cleared ${gone.length} finished to-do${gone.length===1?'':'s'}`,false,()=>{gone.forEach(t=>{if(!byId(state.todos,t.id))state.todos.push(t)});if(state.weekAcc===wa)wa.star=n0;save();render()})},
   delInbox(el){state.inbox=state.inbox.filter(t=>t.id!==el.dataset.id)},
   sortDump(){const lines=String(state.brainDump||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Write a thought first, one per line');$('#bd-ov')?.focus();return 'skip'}lines.reverse().forEach(t=>state.inbox.unshift({id:uid(),text:t.slice(0,200)}));state.brainDump='';toast(`Sorted ${lines.length} thought${lines.length>1?'s':''}. Tap the arrow to move one into today`)},
-  todoNew(){openModal({title:'New next action',fields:[{key:'text',label:'Action',value:'',required:true},{key:'pri',label:'Priority',type:'select',value:'med',options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Length',type:'select',value:'30',options:[15,30,45,60,90,120].map(d=>[String(d),d+' min']),full:false},{key:'due',label:'Due',type:'date',value:dkey(new Date()),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false}],okText:'Add',
-    onOk:v=>{const text=v.text.trim();if(!text)return false;const id=uid();state.todos.push({id,text,pri:v.pri,due:v.due||'',time:v.time||'',dur:+v.dur||30,done:false});save();render();toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
+  todoNew(){openModal({title:'New next action',fields:[{key:'text',label:'Action',value:'',required:true},{key:'pri',label:'Priority',type:'select',value:'med',options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Length',type:'select',value:'30',options:[15,30,45,60,90,120].map(d=>[String(d),d+' min']),full:false},{key:'due',label:'Due',type:'date',value:dkey(new Date()),full:false},{key:'time',label:'Time (optional)',type:'time',value:'',full:false},{key:'rep',label:'Repeat',type:'select',value:'',options:REPS}],okText:'Add',
+    onOk:v=>{const text=v.text.trim();if(!text)return false;const id=uid();state.todos.push({id,text,pri:v.pri,due:v.due||'',time:v.time||'',dur:+v.dur||30,done:false});setRep(state.todos.at(-1),v.rep);save();render();toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}});return 'skip'},
   planInbox(el){const x=byId(state.inbox,el.dataset.id);if(!x)return;state.inbox=state.inbox.filter(i=>i!==x);state.todos.push({id:uid(),text:x.text,pri:'med',due:dkey(new Date()),time:'',dur:30,done:false});toast('Moved into Priority To-Do for today')},
   goalDay(el){const g=byId(state.goals,el.dataset.id);if(!g)return;const i=+el.dataset.i;if(i>todayIdx())return;const lh=linkHabit(g.id);if(lh){lh.days[i]=lh.days[i]?0:1;syncLinks()}else{g.days[i]=!g.days[i];g.count=g.days.filter(Boolean).length}pop='gd'+g.id;recordHistory();if(g.days[i]&&g.count!==g.target)haptic();if(g.days[i]&&g.count===g.target)toast(`Weekly target hit: ${g.name}`)},
   goalStep(el){const g=byId(state.goals,el.dataset.id);if(!g||!isSteps(g))return;const x=g.steps[+el.dataset.i];if(!x)return;x.done=!x.done;recordHistory();if(x.done)toast(g.steps.every(y=>y.done)?`${g.name}: all steps done`:`Done: ${x.t}`)},
@@ -2722,8 +2742,8 @@ function delBtn(fn,what='Deleted'){return [{label:'Delete',icon:'trash',cls:'dan
 function editItem(kind,el){
   const d=el.dataset,fin=msg=>{save();render();if(msg)toast(msg)},txt=(label,value)=>({key:'text',label,value,required:true});
   if(kind==='todo'){const t=byId(state.todos,d.id);if(!t)return;
-    openModal({title:'Edit to-do',fields:[txt('Next action',t.text),{key:'pri',label:'Priority',type:'select',value:t.pri,options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Minutes',type:'number',value:t.dur,min:5,step:5,full:false},{key:'due',label:'Due date',type:'date',value:t.due,full:false},{key:'time',label:'Time',type:'time',value:t.time,full:false}],
-      extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>A.delTodo({dataset:{id:t.id}})||(save(),render())}],onOk:v=>{if(!v.text.trim())return false;Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});fin('To-do updated')}})}
+    openModal({title:'Edit to-do',fields:[txt('Next action',t.text),{key:'pri',label:'Priority',type:'select',value:t.pri,options:[['high','High'],['med','Med'],['low','Low']],full:false},{key:'dur',label:'Minutes',type:'number',value:t.dur,min:5,step:5,full:false},{key:'due',label:'Due date',type:'date',value:t.due,full:false},{key:'time',label:'Time',type:'time',value:t.time,full:false},...(t.done?[]:[{key:'rep',label:'Repeat',type:'select',value:t.rep||'',options:REPS}])],
+      extra:[{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>A.delTodo({dataset:{id:t.id}})||(save(),render())}],onOk:v=>{if(!v.text.trim())return false;const same=t.rep&&v.rep===t.rep&&v.due===t.due,ch=!t.done&&((v.rep||'')!==(t.rep||'')||v.due!==t.due||v.time!==t.time);Object.assign(t,{text:v.text.trim(),pri:v.pri,dur:Math.max(5,Number(v.dur)||t.dur),due:v.due,time:v.time});if(ch)setRep(t,v.rep||'',same);fin('To-do updated')}})}
   else if(kind==='goal'){const g=byId(state.goals,d.id);if(!g)return;
     openModal({title:'Edit goal',fields:[{key:'name',label:'Goal',value:g.name,required:true},{key:'area',label:'Life area',type:'select',value:g.area,options:AREAS.map(a=>[a,a]),full:false},TRACK(isAuto(g)?(g.src==='cc'?'debt:cc':g.src):g.type),{key:'target',label:'Times per week (counter)',type:'number',value:g.target,min:1,full:false},{key:'count',label:'Done this week (counter)',type:'number',value:g.count,min:0,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:g.progress,min:0,full:false},{key:'hid',label:'Sync with a habit (counter)',type:'select',value:linkHabit(g.id)?state.links[g.id]:'',options:habitOpts()},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:(g.steps||[]).map(x=>x.t).join('\n'),h:90}],
       extra:delBtn(()=>{state.goals=state.goals.filter(x=>x!==g);recordHistory()},'Goal deleted'),onOk:v=>{if(!v.name.trim())return false;const tr=trackOf(v.track),steps=parseSteps(v.steps,g.steps||[]);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}if(v.hid&&(tr.type!=='count'||Number(v.target)>7)){toast('Only a counter of up to 7 times per week can sync with a habit',true);return false}Object.assign(g,{name:v.name.trim(),area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||g.target,1,50),count:Math.max(0,Math.round(Number(v.count))||0)});setLink(g,v.hid,'goal');syncLinks();recordHistory();fin('Goal updated')}})}
@@ -2786,7 +2806,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   const text=(f.elements.text?.value||'').trim();if(!text)return;
   const k=f.dataset.form;
-  if(k==='addTodo'){const id=uid();state.todos.push({id,text,pri:f.elements.pri.value,due:f.elements.due.value,time:f.elements.time.value,dur:+f.elements.dur.value||30,done:false});toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}
+  if(k==='addTodo'){const id=uid();state.todos.push({id,text,pri:f.elements.pri.value,due:f.elements.due.value,time:f.elements.time.value,dur:+f.elements.dur.value||30,done:false});setRep(state.todos.at(-1),f.elements.rep.value);toast('Action added');setTimeout(()=>warnConflicts('todo',id),0)}
   else if(k==='addInbox')state.inbox.unshift({id:uid(),text});
   else if(k==='stepAdd')getPath(f.dataset.path).push({id:uid(),text,done:false});
   else if(k==='rotItem'){const r=byId(state.rotations,f.dataset.id);if(r)r.items.push({id:uid(),text,date:f.elements.date.value||'',done:false})}
