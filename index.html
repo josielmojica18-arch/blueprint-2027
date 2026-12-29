@@ -933,6 +933,13 @@ html.light{--glass:var(--sf)}
 .sb-m u{display:none}.sb-m.line u{display:block;position:absolute;left:-7px;top:-7px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--ac);border:2.5px solid var(--ink);transition:transform .14s var(--out)}
 .sb-b{display:flex;flex-direction:column;gap:1px;max-width:230px;padding:7px 11px 8px;border-radius:11px;background:var(--ink);color:var(--sf);text-align:center;white-space:nowrap;transition:transform .14s var(--out)}.sb-b b{font-size:15px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.sb-b span,.sb-b em{font-size:12px;font-style:normal;font-weight:500;line-height:1.3;opacity:.8;overflow:hidden;text-overflow:ellipsis}.sb-b em:empty{display:none}
 @media(prefers-reduced-motion:reduce){#sb,#sb *{transition:none!important}}
+/* finished moments and the + menu */
+.nx-in{position:absolute;pointer-events:none;font-style:normal}
+.shine{inset:0;overflow:hidden;border-radius:inherit;z-index:2}.shine u{position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 42%,transparent) 50%,transparent)}
+.t3-r{inset:0;overflow:hidden;border-radius:inherit;z-index:2}.t3-r u{position:absolute;border-radius:50%;background:var(--ac)}.t3-r u+u{background:none;border:3px solid var(--ac);box-sizing:border-box}
+.gq.goal.dim,.gq.goal.dim:hover{background:color-mix(in srgb,var(--ac) 22%,var(--sf));color:var(--ink)}.gq.goal.dim::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--ac)}.gq.goal>b{position:relative;z-index:1}.gq-l{left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border-radius:50%;background:var(--ac)}
+.gm-mini i[data-lit="1"]{background:var(--ac)}.gm-mini i[data-lit="0"]{background:color-mix(in srgb,var(--ac) 22%,var(--sf))}
+.q-sheet{animation:none!important}.qk{position:fixed;z-index:56;pointer-events:none;box-sizing:border-box}.d-add .ico{transition:transform .3s var(--spring)}.d-add[aria-expanded=true] .ico{transform:rotate(45deg)}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1254,7 +1261,7 @@ function merge(def,saved){
   return out;
 }
 /* goal map: one goal, 8 areas (the wheel's), up to 8 actions each. k: h habit, r repeating to-do, t one-time to-do; ref = habit id, series id or to-do id */
-const gmFix=g=>({goal:String(g.goal||'').slice(0,120),a:Array.from({length:8},(_,i)=>{const a=isObj(g.a?.[i])?g.a[i]:{};return {n:String(a.n||''),x:Array.from({length:8},(_,j)=>{const x=a.x?.[j];return isObj(x)&&x.text?{id:String(x.id||uid()),text:String(x.text).slice(0,120),k:['h','r','t'].includes(x.k)?x.k:'',ref:String(x.ref||''),per:clamp(Number(x.per)||7,1,7),last:String(x.last||''),lp:String(x.lp||''),d:!!x.d,s:String(x.s||'')}:null})}}),
+const gmFix=g=>({goal:String(g.goal||'').slice(0,120),key:String(g.key||'').slice(0,40),a:Array.from({length:8},(_,i)=>{const a=isObj(g.a?.[i])?g.a[i]:{};return {n:String(a.n||''),x:Array.from({length:8},(_,j)=>{const x=a.x?.[j];return isObj(x)&&x.text?{id:String(x.id||uid()),text:String(x.text).slice(0,120),k:['h','r','t'].includes(x.k)?x.k:'',ref:String(x.ref||''),per:clamp(Number(x.per)||7,1,7),last:String(x.last||''),lp:String(x.lp||''),d:!!x.d,s:String(x.s||'')}:null})}}),
   hist:(Array.isArray(g.hist)?g.hist:[]).filter(h=>isObj(h)&&h.w&&isObj(h.v)).slice(-12)});
 const GM=()=>state.gmap||gmFix({}),gmOwn=()=>state.gmap||(state.gmap=gmFix({}));
 const gmName=i=>state.wheel[i]?state.wheel[i].name:GM().a[i].n||'New area';
@@ -1274,17 +1281,22 @@ function gmSync(){const g=state&&state.gmap;if(!g||!g.a.some(a=>a.x.some(Boolean
   g.a.forEach(a=>a.x.forEach(x=>{if(!x||x.k!=='t')return;const t=byId(state.todos,x.ref);if(t)x.d=t.done}));
   const wk=dkey(weekStart()),v={};g.a.forEach((a,i)=>{const p=gmPct(i);if(p!=null&&state.wheel[i])v[i]=[p,state.wheel[i].cur]});
   let e=g.hist.find(x=>x.w===wk);if(!e){e={w:wk,v:{}};g.hist.push(e);if(g.hist.length>12)g.hist.shift()}e.v=v}
+/* the action that stands for the main goal: chosen, or the one whose words match it best */
+function gmKeyAct(){const g=GM(),hs=g.a.flatMap(a=>a.x.filter(x=>x&&x.k==='h'&&byId(state.habits,x.ref)));if(g.key==='all')return null;const c=hs.find(x=>x.id===g.key);if(c)return c;
+  const W=t=>new Set(t.toLowerCase().match(/[\p{L}\d:]{4,}/gu)||[]),G=W(g.goal);let b=null,m=0;hs.forEach(x=>{const n=[...W(x.text)].filter(w=>G.has(w)).length;if(n>m){m=n;b=x}});return b}
+/* 0 to 1: how much of this week's main goal is done (null when nothing counts toward it) */
+function gmLit(){const k=gmKeyAct();if(k)return gmStat(k).bar;const hs=GM().a.flatMap(a=>a.x.filter(x=>x&&x.k==='h')).map(gmStat).filter(q=>q.on);return hs.length?hs.reduce((a,q)=>a+(q.full?1:q.bar),0)/hs.length:null}
 function gmRep(t){if(!t.rid||!state.gmap)return;state.gmap.a.forEach(a=>a.x.forEach(x=>{if(!x||x.k!=='r'||x.ref!==t.rid)return;if(t.done){x.lp=x.last;x.last=dkey(new Date())}else{x.last=x.lp;x.lp=''}}))}
 const GSLOT=[0,1,2,3,5,6,7,8];
 function gmBlock(i,big){const g=GM();return `<div class="gb">${Array.from({length:9},(_,c)=>{if(c===4)return `<button class="gq ar" data-act="gmArea" data-i="${i}"><b>${esc(gmName(i))}</b>${gmLabel(i)}</button>`;const j=GSLOT.indexOf(c),x=g.a[i].x[j];if(!x)return `<button class="gq e" data-act="gmAct" data-i="${i}" data-j="${j}" aria-label="Add an action to ${esc(gmName(i))}">${ic('plus','sm')}</button>`;const q=gmStat(x);
     return `<button class="gq a ${q.full?'dn':''}" data-act="gmAct" data-i="${i}" data-j="${j}" data-q="${esc(x.id)}" data-lv="${q.full?1:+q.bar.toFixed(3)}" ${q.bar&&!q.full?`style="--p:${Math.round(q.bar*100)}%"`:''}><b>${esc(x.text)}</b><small>${esc(q.meta)}</small></button>`}).join('')}</div>`}
 function rGoalMap(){const g=GM(),all=g.a.flatMap(a=>a.x.filter(Boolean)).map(gmStat).filter(q=>q.on),ok=all.filter(q=>q.v==null||q.v>=.7).length,fc=gmFocus(),wide=VW()>=1000,fit=isFit();
-  const goal=`<button class="gq goal ${g.goal.length>30?'lg':''}" data-act="gmGoal"><b>${esc(g.goal)||'Write your main goal'}</b></button>`;
+  const lit=gmLit(),dim=g.goal&&lit!=null&&lit<1,kx=gmKeyAct(),goal=`<button class="gq goal ${g.goal.length>30?'lg':''} ${dim?'dim':''}" ${lit==null?'':`data-lit="${lit>=1?1:0}" title="${kx?esc(kx.text)+': '+gmStat(kx).meta:Math.round(lit*100)+'% of this week’s actions'}"`} ${dim?`style="--p:${Math.round(lit*100)}%"`:''} data-act="gmGoal"><b>${esc(g.goal)||'Write your main goal'}</b></button>`;
   const note=all.length?`<b>${ok} of ${all.length}</b> action${all.length===1?'':'s'} on track`:'Start small: one goal, two or three areas, a few actions.';
   if(wide){const mid=`<div class="gb m">${Array.from({length:9},(_,c)=>{if(c===4)return goal;const i=GSLOT.indexOf(c);return `<button class="gq ar" data-act="gmArea" data-i="${i}"><b>${esc(gmName(i))}</b>${gmLabel(i)}${fc.includes(i)?'<em>Focus</em>':''}</button>`}).join('')}</div>`;
     return {note,html:`<div class="gmap" ${fit?`style="height:${Math.floor(VH()-PLTOP)}px"`:''}>${[0,1,2,3].map(i=>gmBlock(i)).join('')}${mid}${[4,5,6,7].map(i=>gmBlock(i)).join('')}</div>`}}
   const i=clamp(ui.gmA||0,0,7);
-  return {note,html:`<section class="glass card gm-hd"><div class="gm-mini" role="group" aria-label="Choose an area">${Array.from({length:9},(_,c)=>{const j=GSLOT.indexOf(c);return c===4?'<i></i>':`<button class="${j===i?'on':''} ${gmActs(j).length?'has':''}" data-act="gmGo" data-i="${j}" aria-label="${esc(gmName(j))}"></button>`}).join('')}</div>
+  return {note,html:`<section class="glass card gm-hd"><div class="gm-mini" role="group" aria-label="Choose an area">${Array.from({length:9},(_,c)=>{const j=GSLOT.indexOf(c);return c===4?(l=>`<i ${l==null?'':`data-lit="${l>=1?1:0}"`}></i>`)(gmLit()):`<button class="${j===i?'on':''} ${gmActs(j).length?'has':''}" data-act="gmGo" data-i="${j}" aria-label="${esc(gmName(j))}"></button>`}).join('')}</div>
     <div class="gm-t"><button class="gm-g" data-act="gmGoal">${esc(g.goal)||'Write your main goal'}</button><h3>${esc(gmName(i))}</h3><span>${gmLabel(i)}${fc.includes(i)?'<em>Focus</em>':''}</span></div></section>
    <div class="gm-one" data-k="gm-${i}">${gmBlock(i,1)}</div><p class="gm-tip">${all.length?note+'. ':''}Swipe to change area.</p>`}}
 function openGmAct(i,j){const x=GM().a[i].x[j],q=x&&gmStat(x),t=x&&q.on&&x.k!=='h'?gmTodo(x):null,tk=dkey(new Date()),k=x&&q.on?x.k:'',hs=state.habits;
@@ -1914,7 +1926,7 @@ function nxNode(o,n,cx){
   nxKids(o,n,cx);
   if(o.nodeName==='SELECT'&&o!==document.activeElement&&o.value!==n.value)o.value=n.value}
 function nxKids(a,b,cx){
-  const old=[...a.childNodes].filter(x=>!(x.nodeType===1&&(x.classList.contains('pill-rb')||x.classList.contains('nx-ghost')))),keyed=new Map(),free=[];
+  const old=[...a.childNodes].filter(x=>!(x.nodeType===1&&(x.classList.contains('pill-rb')||x.classList.contains('nx-ghost')||x.classList.contains('nx-in')))),keyed=new Map(),free=[];
   old.forEach(x=>{const k=nxKey(x);if(k)keyed.set(k,x);else free.push(x)});
   const plan=[...b.childNodes].map(n=>{const k=nxKey(n);let m=null;
     if(k){m=keyed.get(k)||null;if(m&&m.nodeName===n.nodeName)keyed.delete(k);else m=null}
@@ -1966,7 +1978,7 @@ function nxPaint(app,html){
       e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,delay:hold,easing:'cubic-bezier(.22,1.1,.36,1)',fill:'backwards'})})}}
 /* ---------- moments: show what a tap changed ---------- */
 let whLast=null,lkSeen=null,gmSeen=null;
-function nxJoy(tabCh){const wait=tabCh?240:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0))}catch(e){console.error(e)}}
+function nxJoy(tabCh){const wait=tabCh?240:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
 /* wheel: a slice stretches to its new score, with a faint line where it was */
 function joyWheel(wait){const svg=document.querySelector('#wheel-card .wh-c');if(!svg||ui.whOpen!=null)return;const now=state.wheel.map(w=>w.cur),was=whLast;whLast=now;if(!was||was.length!==now.length||nxCalm()||document.hidden)return;
   const n=now.length,sl=360/n,st=8.8,C=120,P=(a,r)=>{const t=(a-90)*Math.PI/180;return (C+Math.cos(t)*r).toFixed(2)+','+(C+Math.sin(t)*r).toFixed(2)};let hit=0;
@@ -1979,7 +1991,7 @@ function joyLinks(wait){const first=!lkSeen;if(first)lkSeen=new Map();document.q
   [...g.querySelectorAll('.lk')].filter(e=>!was.has(e.dataset.d)).forEach((e,i)=>e.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:460,delay:wait+120+i*120,fill:'backwards',easing:'cubic-bezier(.45,.05,.25,1)'}))})}
 /* goal map: what you checked off elsewhere rises like water the next time you look */
 const GMSEEN='blueprint2027.gmseen';
-function joyWater(wait){const cs=[...document.querySelectorAll('.gq.a[data-q]')];if(!cs.length||document.hidden)return;
+function joyWater(wait){const cs=[...document.querySelectorAll('.gq.a[data-q]')],ct=document.querySelector('[data-lit]');if(!cs.length&&!ct||document.hidden)return;
   if(!gmSeen){try{gmSeen=JSON.parse(localStorage.getItem(GMSEEN)||'{}')}catch(e){}if(!isObj(gmSeen))gmSeen={}}
   const up=[];cs.forEach(c=>{const v=+c.dataset.lv,o=gmSeen[c.dataset.q];gmSeen[c.dataset.q]=v;if(o!=null&&v>o+.001)up.push([c,o,v])});let end=0;
   if(!nxCalm())up.slice(0,12).forEach(([c,o,v],i)=>{const dl=wait+i*100,full=v>=1,w=document.createElement('i');w.className='gq-w';w.setAttribute('aria-hidden','true');w.innerHTML='<svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M0 6Q12.5 0 25 6T50 6T75 6T100 6T125 6T150 6T175 6T200 6V12H0Z"/></svg><b></b>';c.classList.add('wet');c.prepend(w);
@@ -1990,7 +2002,44 @@ function joyWater(wait){const cs=[...document.querySelectorAll('.gq.a[data-q]')]
   /* then the area's number catches up */
   document.querySelectorAll('.gq.ar[data-i] .p,.gm-t .p').forEach(e=>{const k='p'+(e.closest('[data-i]')?e.closest('[data-i]').dataset.i:ui.gmA||0),t=e.firstChild,v=t.data,o=gmSeen['_'+k];if(up.length&&o&&o!==v&&!nxCalm()){t.data=o;setTimeout(()=>{if(e.isConnected)nxRoll(t,o,v,480)},end)}e._k='_'+k;e._v=v});
   document.querySelectorAll('.gq.ar .p,.gm-t .p').forEach(e=>{if(e._k)gmSeen[e._k]=e._v});
+  /* the center lights up once the week of your main goal is complete */
+  if(ct){const on=ct.dataset.lit==='1',o=gmSeen._lit,wk=dkey(weekStart());if(on&&o!=null&&o!==wk&&!nxCalm())joyLight(ct,wait+(end?end-wait+120:0));gmSeen._lit=on?wk:''}
   const ids=new Set(GM().a.flatMap(a=>a.x.filter(Boolean).map(x=>x.id)));Object.keys(gmSeen).forEach(k=>{if(k[0]!=='_'&&!ids.has(k))delete gmSeen[k]});try{localStorage.setItem(GMSEEN,JSON.stringify(gmSeen))}catch(e){}}
+function joyLight(ct,dl){const E='cubic-bezier(.2,.8,.2,1)',dim='color-mix(in srgb,var(--ac) 22%,var(--sf))';
+  if(ct.classList.contains('goal')){const w=document.createElement('i');w.className='gq-l nx-in';w.setAttribute('aria-hidden','true');ct.prepend(w);ct.animate([{backgroundColor:dim,color:'var(--ink)'},{backgroundColor:dim,color:'var(--ink)',offset:.55},{}],{duration:760,delay:dl,fill:'backwards'});
+    w.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:620,delay:dl,fill:'both',easing:E}).onfinish=()=>w.remove();
+    ct.animate([{transform:'scale(1)'},{transform:'scale(1.07)',offset:.4},{transform:'scale(1)'}],{duration:640,delay:dl+240,easing:E});
+    /* and the light reaches the areas around it */
+    [...ct.parentElement.children].filter(x=>x!==ct).forEach((x,i)=>x.animate([{},{backgroundColor:'color-mix(in srgb,var(--ac) 45%,var(--sf3))',offset:.35},{}],{duration:720,delay:dl+420+(i%2?0:90),easing:'ease-out'}))}
+  else ct.animate([{backgroundColor:dim,transform:'scale(1)'},{transform:'scale(1.35)',offset:.45},{transform:'scale(1)'}],{duration:760,delay:dl,fill:'backwards',easing:E});haptic()}
+/* a finished week: one soft sweep across the row, the next time that row is on screen */
+let wkWas=null,wkNew=new Set();
+function weekHits(){const m=new Map(),C=curWeek()-1,ti=todayIdx(),acts=GM().a.flatMap(a=>a.x.filter(x=>x&&x.k==='h'));
+  state.goals.forEach(g=>{if(isCount(g)&&g.target>1)m.set('g'+g.id,g.count>=g.target)});
+  state.progress.areas.forEach(a=>a.tactics.forEach(t=>{const lh=cycleDiff()<12&&linkHabit(t.id);if((lh||a.mode==='counter')&&t.target>1)m.set('t'+t.id,(lh?lh.days.filter((v,i)=>v&&i<=ti).length:t.counts[C]||0)>=t.target)}));
+  state.habits.forEach(h=>{const x=acts.find(q=>q.ref===h.id),g=state.goals.find(q=>isCount(q)&&linkHabit(q.id)===h);m.set('h'+h.id,h.days.filter((v,i)=>v&&i<=ti).length>=(x?x.per:g?g.target:7))});return m}
+const WKSEL={g:i=>`#gc-${CSS.escape(i)},#ov-g-${CSS.escape(i)}`,t:i=>`.pg .tactic[data-k="tc-${CSS.escape(i)}"]`,h:i=>`.hw-r:has([data-lks="h${CSS.escape(i)}"])`};
+function joyWeek(wait){const now=weekHits(),was=wkWas;wkWas=now;if(!was)return;now.forEach((v,k)=>{if(v&&was.get(k)===false)wkNew.add(k);else if(!v)wkNew.delete(k)});
+  if(document.hidden||modalCfg||ui.quick)return;let n=0;[...wkNew].forEach(k=>{if(k[0]==='t'&&pgWeek()!==curWeek())return;const e=document.querySelector(WKSEL[k[0]](k.slice(1)));if(!e)return;wkNew.delete(k);if(!nxCalm())shine(e,wait+260+n++*140)})}
+function shine(e,dl){const w=document.createElement('i');w.className='shine nx-in';w.setAttribute('aria-hidden','true');w.innerHTML='<u></u>';if(getComputedStyle(e).position==='static')e.style.position='relative';e.append(w);
+  w.firstChild.animate([{transform:'translateX(-110%) skewX(-18deg)'},{transform:'translateX(260%) skewX(-18deg)'}],{duration:950,delay:dl,fill:'both',easing:'cubic-bezier(.45,.05,.35,1)'}).onfinish=()=>w.remove()}
+/* Top 3 all done: color ripples out from the last check */
+let t3Was=null,t3New=false;
+function joyTop3(wait){const l=state.today.top3||[],d=l.map(x=>!!x.d&&!!(x.t||'').trim()),was=t3Was;t3Was=d;const all=d.length>0&&d.every(Boolean);if(!all)t3New=false;else if(was&&!was.every(Boolean))t3New=true;
+  const c=document.querySelector('.tb-top3');if(!t3New||!c||document.hidden||modalCfg||ui.quick)return;t3New=false;haptic();if(nxCalm())return;
+  const j=was?was.indexOf(false):0,ks=[...c.querySelectorAll('.li .ck')],k=ks[j<0?0:j]||c,R=c.getBoundingClientRect(),q=k.getBoundingClientRect(),x=(q.left+q.width/2-R.left)/ZM,y=(q.top+q.height/2-R.top)/ZM,rad=Math.hypot(Math.max(x,R.width/ZM-x),Math.max(y,R.height/ZM-y));
+  const w=document.createElement('i');w.className='t3-r nx-in';w.setAttribute('aria-hidden','true');w.innerHTML='<u></u><u></u>';if(getComputedStyle(c).position==='static')c.style.position='relative';c.append(w);
+  [...w.children].forEach((u,i)=>{Object.assign(u.style,{left:x-rad+'px',top:y-rad+'px',width:2*rad+'px',height:2*rad+'px'});const a=u.animate([{transform:'scale(.04)',opacity:i?.9:.5},{transform:'scale(1)',opacity:0}],{duration:i?980:820,delay:wait+200+i*110,fill:'both',easing:'cubic-bezier(.25,.7,.35,1)'});if(i)a.onfinish=()=>w.remove()});
+  ks.forEach((e,i)=>e.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.4},{transform:'scale(1)'}],{duration:380,delay:wait+320+i*90,easing:'cubic-bezier(.3,1.2,.5,1)'}))}
+/* the + button opens into its menu, and the menu folds back into it */
+let qkOn=false,qkR=null;
+function joyQuick(){const on=!!ui.quick,sh=document.querySelector('.q-sheet'),ch=on!==qkOn;qkOn=on;if(!ch){if(sh)qkR=nxRect(sh);return}
+  const b=[...document.querySelectorAll('[data-act=quick][aria-expanded]')].find(x=>x.offsetWidth),was=qkR;qkR=sh?nxRect(sh):null;document.querySelectorAll('.qk').forEach(x=>x.remove());if(!b||nxCalm()||(!on&&(!was||modalCfg)))return;
+  const A=nxRect(b),B=on?qkR:was,bs=getComputedStyle(b),ph=innerWidth<=720,rB=ph?'24px 24px 0px 0px':'24px',cA=/rgba\(0, 0, 0, 0\)|transparent/.test(bs.backgroundColor)?'var(--sf3)':bs.backgroundColor,g=document.createElement('i');g.className='qk';g.setAttribute('aria-hidden','true');document.body.append(g);
+  const box=(q,rd,c)=>({left:q.x/ZM+'px',top:q.y/ZM+'px',width:q.w/ZM+'px',height:q.h/ZM+'px',borderRadius:rd,backgroundColor:c}),a={...box(A,Math.min(A.w/ZM/2,A.h/ZM/2,ph?99:18)+'px',cA)},z={...box(B,rB,'var(--sf)')};
+  setTimeout(()=>g.remove(),700);if(on){g.animate([a,z],{duration:300,fill:'both',easing:'cubic-bezier(.3,.85,.3,1)'});g.animate([{opacity:1},{opacity:0}],{duration:130,delay:250,fill:'both'}).onfinish=()=>g.remove();sh.animate([{opacity:0},{opacity:0,offset:.99},{opacity:1}],{duration:250,fill:'backwards'});
+    [...sh.querySelectorAll('.q-tile,h4,.sheet-item')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,delay:190+Math.min(i,14)*20,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}))}
+  else g.animate([{...z,opacity:1},{...a,opacity:1,offset:.85},{...a,opacity:0}],{duration:280,fill:'both',easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>g.remove()}
 /* ---------- slide a finger (or hover) across a chart to read it ---------- */
 let sb=null,sbT=0,sbClick=0;
 /* what is under the pointer: the marker box, the value and its label */
@@ -2820,7 +2869,7 @@ const A={
   theme(el){nxRipple(el,()=>{state.theme=state.theme==='light'?'dark':'light';ui.menu=false;save();render()});return 'skip'},
   accent(el){nxRipple(el,()=>{nxAc=ACS[(ACS.indexOf(nxAc)+1)%ACS.length];document.documentElement.dataset.ac=nxAc;try{localStorage.setItem(AKEY,nxAc)}catch(e){}ui.menu=false;render()});return 'skip'},
   gmPlan(){openGmPlan();return 'skip'},
-  gmGoal(){openModal({title:'Your main goal',text:'The one thing everything on this map leads to.',fields:[{key:'g',label:'Main goal',value:GM().goal}],onOk:v=>{gmOwn().goal=v.g.trim().slice(0,120);save();render()}});return 'skip'},
+  gmGoal(){openModal({title:'Your main goal',text:'The one thing everything on this map leads to.',fields:[{key:'g',label:'Main goal',value:GM().goal},...(hs=>hs.length?[{key:'k',label:'The center lights up when you reach your week on',type:'select',value:(gmKeyAct()||{id:'all'}).id,options:[...hs.map(x=>[x.id,`${x.text}, ${x.per} day${x.per===1?'':'s'}`]),['all','All your daily actions']]}]:[])(GM().a.flatMap(a=>a.x.filter(x=>x&&x.k==='h'&&byId(state.habits,x.ref))))],onOk:v=>{const g=gmOwn();g.goal=v.g.trim().slice(0,120);if(v.k)g.key=v.k;save();render()}});return 'skip'},
   gmArea(el){openGmArea(+el.dataset.i);return 'skip'},
   gmAct(el){openGmAct(+el.dataset.i,+el.dataset.j);return 'skip'},
   gmGo(el){ui.gmA=+el.dataset.i;render();return 'skip'},
@@ -3034,7 +3083,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
   if(!el){if(ui.menu&&!e.target.closest('.menu')){ui.menu=false;render()}return}
   const fn=A[el.dataset.act];if(!fn)return;
-  if(el.dataset.qclose&&ui.quick){ui.quick=false;render()}
+  if(el.dataset.qclose&&ui.quick){ui.quick=false;qkR=null;render()}
   const r=fn(el,e);
   if(r==='skip')return;
   if(el.dataset.act!=='menu'&&!el.closest('.menu'))ui.menu=false;
@@ -3114,7 +3163,7 @@ function glide(els,change){const at=new Map(els().map(x=>[x,x.getBoundingClientR
     if(!st.on){if(dy>6&&dy>Math.abs(dx)&&st.sh.scrollTop<=0){st.on=true;st.t=Date.now();st.sh.style.animation='none';st.sh.style.transition='none'}else if(Math.abs(dy)>6||Math.abs(dx)>6){st=null;return}else return}
     e.preventDefault();st.dy=Math.max(0,dy-6);st.sh.style.transform=`translateY(${st.dy}px)`},{passive:false});
   const end=()=>{if(!st||!st.on){st=null;return}const {sh,dy,t}=st;st=null;const v=dy/Math.max(1,Date.now()-t);
-    if(dy>110||(v>.5&&dy>30)){sh.style.transition='transform .2s ease-in';sh.style.transform='translateY(110%)';setTimeout(()=>{if(sh.classList.contains('modal'))closeModal();else{ui.more=false;ui.quick=false;render()}},190)}
+    if(dy>110||(v>.5&&dy>30)){sh.style.transition='transform .2s ease-in';sh.style.transform='translateY(110%)';setTimeout(()=>{if(sh.classList.contains('modal'))closeModal();else{ui.more=false;ui.quick=false;qkR=null;render()}},190)}
     else{sh.style.transition='transform .28s cubic-bezier(.2,.9,.25,1)';sh.style.transform=''}};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 })();
