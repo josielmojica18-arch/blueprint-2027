@@ -940,6 +940,8 @@ html.light{--glass:var(--sf)}
 .gq.goal.dim,.gq.goal.dim:hover{background:color-mix(in srgb,var(--ac) 22%,var(--sf));color:var(--ink)}.gq.goal.dim::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--ac)}.gq.goal>b{position:relative;z-index:1}.gq-l{left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border-radius:50%;background:var(--ac)}
 .gm-mini i[data-lit="1"]{background:var(--ac)}.gm-mini i[data-lit="0"]{background:color-mix(in srgb,var(--ac) 22%,var(--sf))}
 .q-sheet{animation:none!important}.qk{pointer-events:none!important}.qk-bg{position:fixed;inset:0;z-index:55;background:rgba(3,6,8,.3)}.d-add .ico{transition:transform .5s var(--spring)}.d-add[aria-expanded=true] .ico{transform:rotate(45deg)}.ph-add .ico{transition:transform .5s var(--spring)}
+/* cards on the move between tabs */
+.nx-sh{position:fixed;z-index:-1;pointer-events:none;box-sizing:border-box;border:1px solid transparent;contain:strict}.nx-mv main{overflow:clip}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1013,7 +1015,6 @@ html.light .pill-rb,html.light .pills:not(.rb-ready) .pill.on{background:var(--s
 .nx-ghost.fin .td-t>span{background:linear-gradient(currentColor,currentColor) 0 52%/0 1.5px no-repeat;animation:nxStrike .28s .1s var(--out) forwards}
 @keyframes nxStrike{to{background-size:100% 1.5px;opacity:.6}}
 @media(prefers-reduced-motion:no-preference){
-.view:not(.first) .bento>*,.view:not(.first)>*:not(.ovb){animation:nxIn .34s var(--out) backwards}
 .first .bento>*{animation:nxRise .6s var(--out) backwards;animation-delay:calc(var(--i,0)*55ms)}
 .first .h-ring circle+circle{animation:nxDash 1.1s .25s var(--out) backwards}
 .first .gm .stp.on,.first .meter i,.first .h-bar i,.first .sc2 .h-bar i{transform-origin:0 50%;animation:nxX .7s .35s var(--out) backwards}
@@ -1939,19 +1940,42 @@ const nxRect=e=>{const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.
 function nxSeen(e,r){const p=e.closest('.td-list,.gm-grid,.chips,.bt');if(!p)return true;const q=p.getBoundingClientRect();return r.y+r.h/2>q.top&&r.y+r.h/2<q.bottom}
 function nxGhost(e,r,parent){const g=e.cloneNode(true);g.removeAttribute('id');delete g.dataset.k;g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.classList.add('nx-ghost');g.setAttribute('aria-hidden','true');g.inert=true;
   Object.assign(g.style,{left:r.x/ZM+'px',top:r.y/ZM+'px',width:r.w/ZM+'px',height:r.h/ZM+'px'});(parent||document.body).appendChild(g);return g}
+/* ---------- moving between tabs: the cards travel and reshape into the next ones ---------- */
+const NXT='.bt,.glass.card,.gc,.gt,.gb,.tb,.gc-add,.mcard,main .glass',MORPH=640;
+/* the outermost cards, and what stands beside them (pills, notes) */
+function nxTiles(root){const t=[],rest=[],go=n=>{for(const c of n.children){if(c.matches(NXT)||c.matches('.glass'))t.push(c);else if(c.querySelector(NXT))go(c);else rest.push(c)}};if(root)go(root);return {t,rest}}
+function nxLook(e){const r=nxRect(e),c=getComputedStyle(e);return {...r,bg:c.backgroundColor,bc:c.borderTopWidth==='0px'?'transparent':c.borderTopColor,rd:c.borderTopLeftRadius}}
+const nxOn=r=>r.w>8&&r.h>8&&r.x<innerWidth&&r.x+r.w>0&&r.y<innerHeight&&r.y+r.h>0;
+const nxShells=()=>[...document.querySelectorAll('.nx-sh')];
+const nxView=()=>[state.activeTab,state.activeTab==='goals'?state.goalFilter:state.activeTab==='planner'?state.plannerView:state.activeTab==='reflect'?ui.rfView||'':''].join('|');
+function nxMorph(main,was,tabCh,old){if(nxMorph.end)nxMorph.end();nxShells().forEach(x=>x.remove());const {t,rest}=nxTiles(main.firstElementChild),E='cubic-bezier(.42,.06,.14,1.03)';
+  if(tabCh)rest.forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:260,delay:140,fill:'backwards',easing:'ease-out'}));
+  const now=t.map(e=>({e,...nxLook(e)})).filter(nxOn).slice(0,18);
+  /* going to a card further down a long page: that page scrolls, so only fade */
+  if(!was.length||!now.length||flashTarget&&document.documentElement.scrollHeight>innerHeight+20){now.forEach(n=>n.e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,fill:'backwards',easing:'ease-out'}));return}
+  const D=(a,b)=>Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)+.35*(Math.abs(a.w-b.w)+Math.abs(a.h-b.h)),near=(a,l)=>l.reduce((m,b)=>D(a,b)<D(a,m)?b:m),ps=[],uo=new Set(),un=new Set();
+  was.flatMap(o=>now.map(n=>[D(o,n),o,n])).sort((a,b)=>a[0]-b[0]).forEach(([,o,n])=>{if(uo.has(o)||un.has(n))return;uo.add(o);un.add(n);ps.push([o,n,0])});
+  const sp=new Set();now.forEach(n=>{if(!un.has(n)){const o=near(n,was);sp.add(o);ps.push([o,n,0])}});was.forEach(o=>{if(!uo.has(o))ps.push([o,near(o,now),1])});
+  const box=q=>({left:q.x/ZM+'px',top:q.y/ZM+'px',width:q.w/ZM+'px',height:q.h/ZM+'px',borderRadius:q.rd,backgroundColor:q.bg,borderColor:q.bc}),all=[],f=document.createDocumentFragment(),sh=ps.map(([o,n,x])=>{const i=document.createElement('i');i.className='nx-sh';i.setAttribute('aria-hidden','true');f.prepend(i);return [i,o,n,x]});document.body.append(f);document.documentElement.classList.add('nx-mv');
+  const mv=(a,b)=>`translate(${((b.x-a.x)/ZM).toFixed(1)}px,${((b.y-a.y)/ZM).toFixed(1)}px)`,T=MORPH,no={backgroundColor:'transparent',borderColor:'transparent',boxShadow:'none',backdropFilter:'none',webkitBackdropFilter:'none'},cut=(n,o)=>`inset(0px ${(Math.max(0,n.w-o.w)/ZM).toFixed(1)}px ${(Math.max(0,n.h-o.h)/ZM).toFixed(1)}px 0px round ${n.rd})`;
+  sh.forEach(([i,o,n,x])=>{all.push(i.animate([box(o),box(n)],{duration:T,fill:'both',easing:E}));if(x)all.push(i.animate([{opacity:1},{opacity:0}],{duration:T*.45,fill:'both'}));
+    /* the words leave with the old card and arrive with the new one */
+    const g=old[was.indexOf(o)];if(g&&!g._mv){g._mv=1;g.animate([{transform:'none'},{transform:mv(o,n)}],{duration:T,fill:'both',easing:E})}
+    if(!x)all.push(n.e.animate([no,no],{duration:T,fill:'both'}),n.e.animate([{transform:mv(n,o),clipPath:cut(n,o)},{transform:'none',clipPath:cut(n,n)}],{duration:T,fill:'both',easing:E}),n.e.animate([{opacity:0},{opacity:1}],{duration:T*(sp.has(o)?.36:.4),delay:T*(sp.has(o)?.4:.2),fill:'both',easing:'ease-out'}))});
+  let fin=0;const end=()=>{if(fin++)return;document.documentElement.classList.remove('nx-mv');removeEventListener('scroll',stop,true);all.forEach(a=>a.cancel());sh.forEach(([i])=>i.remove())},y0=scrollY,stop=e=>{if(e.target===document&&Math.abs(scrollY-y0)>2)end()};all[0].onfinish=end;setTimeout(end,MORPH+200);nxMorph.end=end;addEventListener('scroll',stop,true)}
 /* draw the page: patch what changed in place, then animate the difference */
 function nxPaint(app,html){
   const tpl=document.createElement('template');tpl.innerHTML=html;
-  const main=app.querySelector(':scope>main'),tabCh=render.lastTab!==state.activeTab,first=!main;
+  const main=app.querySelector(':scope>main'),tabCh=render.lastTab!==state.activeTab,first=!main,vk=nxView(),vCh=nxPaint.vk!=null&&nxPaint.vk!==vk;nxPaint.vk=vk;nxPaint.moved=!first&&(tabCh||vCh);
   tpl.content.querySelectorAll('.bento>*').forEach((x,i)=>x.style.setProperty('--i',i));
   if(first||!app.querySelector(':scope>header')){const v=tpl.content.querySelector('main>div');if(v&&!nxPaint.ran)v.classList.add('first');app.replaceChildren(tpl.content);
     if(!nxPaint.ran&&!nxCalm()&&state.activeTab==='overview')app.querySelectorAll('.bento '+NX_ROLL.split(',').join(',.bento ')).forEach(e=>{const t=e.firstChild;if(t&&t.nodeType===3&&/\d/.test(t.data))nxRoll(t,t.data.replace(/\d+(\.\d+)?/g,'0'),t.data,1000)});
     nxPaint.ran=true;return ()=>{}}
-  const ov=state.activeTab==='overview',cx={swap:tabCh||!ov},anim=!nxCalm();
-  if(tabCh){
-    if(anim){const st=[...main.querySelectorAll('*')].map(x=>x.scrollTop),g=nxGhost(main,nxRect(main));[...g.querySelectorAll('*')].forEach((x,i)=>{if(st[i])x.scrollTop=st[i]});g.style.zIndex=5;
-      g.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}
-    nxKids(app,tpl.content,cx);return ()=>{}}
+  const ov=state.activeTab==='overview',cx={swap:tabCh||vCh||!ov},anim=!nxCalm();
+  if(tabCh||vCh){let was=[],old=[];
+    if(anim&&!document.hidden){const ls=nxShells(),src=(ls.length?ls:nxTiles(main.firstElementChild).t).map((e,i)=>({...nxLook(e),i})).filter(nxOn).slice(0,18);was=src;document.querySelectorAll('.nx-ghost').forEach(x=>x.remove());const st=[...main.querySelectorAll('*')].map(x=>x.scrollTop),g=nxGhost(main,nxRect(main));[...g.querySelectorAll('*')].forEach((x,i)=>{if(st[i])x.scrollTop=st[i]});g.style.zIndex=5;if(!tabCh)nxTiles(g.firstElementChild).rest.forEach(x=>x.style.visibility='hidden');const gt=nxTiles(g.firstElementChild).t;if(!ls.length)old=was.map(w=>gt[w.i]);gt.forEach(x=>{x.style.background='none';x.style.borderColor='transparent';x.style.boxShadow='none';x.style.backdropFilter='none'});
+      g.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove()}
+    nxKids(app,tpl.content,cx);return ()=>{if(anim&&!document.hidden)nxMorph(app.querySelector(':scope>main'),was,tabCh,old)}}
   if((['today','progress','reflect'].includes(state.activeTab)||state.activeTab==='planner'&&state.plannerView==='people')){const K='.tdx[data-k],.tl[data-k],.tactic[data-k],.ppl[data-k],.pln[data-k],.pwd-t[data-k]',was=new Map([...main.querySelectorAll(K)].map(e=>[e.dataset.k,e.getBoundingClientRect()])),sy=[...main.querySelectorAll('.tb')].map(t=>[[...t.classList].find(c=>/^tb-/.test(c)),(t.querySelector('[data-fit]')||{}).scrollTop||0]);
     nxKids(app,tpl.content,cx);
     return ()=>{const m=app.querySelector(':scope>main');sy.forEach(([c,y])=>{const f=y&&m.querySelector('.'+c+' [data-fit]');if(f)f.scrollTop=y});if(!anim)return;
@@ -1978,7 +2002,7 @@ function nxPaint(app,html){
       e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,delay:hold,easing:'cubic-bezier(.22,1.1,.36,1)',fill:'backwards'})})}}
 /* ---------- moments: show what a tap changed ---------- */
 let whLast=null,lkSeen=null,gmSeen=null;
-function nxJoy(tabCh){const wait=tabCh?240:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
+function nxJoy(tabCh){const wait=tabCh||nxPaint.moved?560:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
 /* wheel: a slice stretches to its new score, with a faint line where it was */
 function joyWheel(wait){const svg=document.querySelector('#wheel-card .wh-c');if(!svg||ui.whOpen!=null)return;const now=state.wheel.map(w=>w.cur),was=whLast;whLast=now;if(!was||was.length!==now.length||nxCalm()||document.hidden)return;
   const n=now.length,sl=360/n,st=8.8,C=120,P=(a,r)=>{const t=(a-90)*Math.PI/180;return (C+Math.cos(t)*r).toFixed(2)+','+(C+Math.sin(t)*r).toFixed(2)};let hit=0;
