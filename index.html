@@ -920,11 +920,10 @@ button.vn{border:0;background:none;padding:6px 4px;margin:-6px -4px;color:var(--
 .gq.goal.lg{padding:4px 5px}.gq.goal.lg b{font-size:12px;line-height:1.18}
 /* moments */
 .wh-was{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 4;pointer-events:none}
-.hw-days,.days7{isolation:isolate}.hw-b,.d7{position:relative}.lk{position:absolute;z-index:-1;top:50%;right:50%;width:100%;height:30px;margin-top:-15px;background:color-mix(in srgb,var(--ac) 38%,var(--sf2));transform-origin:0 50%;pointer-events:none}
-.d7 .lk{width:calc(100% + 4px);height:100%;margin:0;top:0}
+.hw-days,.days7{isolation:isolate}.hw-b,.d7{position:relative}.lk{position:absolute;z-index:-1;top:50%;right:50%;width:100%;height:8px;margin-top:-4px;background:color-mix(in srgb,var(--ac) 55%,var(--sf2));transform-origin:0 50%;pointer-events:none}
+.d7 .lk{width:calc(100% + 4px)}
 .gq.wet>b,.gq.wet>small{position:relative;z-index:1}.gq-w{position:absolute;inset:-12px 0 0;pointer-events:none;overflow:visible;display:flex;flex-direction:column}.gq-w svg{width:200%;height:12px;flex:none;display:block;margin-bottom:-1px}.gq-w path{fill:color-mix(in srgb,var(--ac) 42%,var(--sf))}.gq.a .gq-w b{display:block;flex:1;max-width:none;background:color-mix(in srgb,var(--ac) 42%,var(--sf))}
 .hw-b .hdot.v2{background:linear-gradient(to top,var(--ac) 50%,var(--sf2) 50%)}
-@media(max-width:720px){.hw-b .lk{height:34px;margin-top:-17px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1968,7 +1967,7 @@ function joyWheel(wait){const svg=document.querySelector('#wheel-card .wh-c');if
     const t0=performance.now()+wait+(m-1)*gap*.6,D=520,amp=up?.055:-.045,step=t=>{const x=(t-t0)/D;if(x>=1||!svg.isConnected){cells.forEach(c=>c.removeAttribute('transform'));return}if(x>0){const k=1+amp*Math.exp(-3.2*x)*Math.sin(x*Math.PI*2.4);cells.slice(0,Math.max(v,1)).forEach(c=>c.setAttribute('transform',`translate(${C} ${C}) scale(${k.toFixed(4)}) translate(${-C} ${-C})`))}requestAnimationFrame(step)};requestAnimationFrame(step)})}
 /* streaks: today's check reaches back and joins yesterday */
 function joyLinks(wait){const first=!lkSeen;if(first)lkSeen=new Map();document.querySelectorAll('[data-lks]').forEach(g=>{const id=g.dataset.lks,was=lkSeen.get(id),now=new Set([...g.querySelectorAll('.lk')].map(e=>e.dataset.d));lkSeen.set(id,now);if(!was||nxCalm())return;
-  [...g.querySelectorAll('.lk')].filter(e=>!was.has(e.dataset.d)).forEach((e,i)=>e.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:380,delay:wait+90+i*110,fill:'backwards',easing:'cubic-bezier(.3,1.2,.5,1)'}))})}
+  [...g.querySelectorAll('.lk')].filter(e=>!was.has(e.dataset.d)).forEach((e,i)=>e.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:460,delay:wait+120+i*120,fill:'backwards',easing:'cubic-bezier(.45,.05,.25,1)'}))})}
 /* goal map: what you checked off elsewhere rises like water the next time you look */
 const GMSEEN='blueprint2027.gmseen';
 function joyWater(wait){const cs=[...document.querySelectorAll('.gq.a[data-q]')];if(!cs.length||document.hidden)return;
