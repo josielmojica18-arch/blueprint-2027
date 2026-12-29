@@ -939,7 +939,7 @@ html.light{--glass:var(--sf)}
 .t3-r{inset:0;overflow:hidden;border-radius:inherit;z-index:2}.t3-r u{position:absolute;border-radius:50%;background:var(--ac)}.t3-r u+u{background:none;border:3px solid var(--ac);box-sizing:border-box}
 .gq.goal.dim,.gq.goal.dim:hover{background:color-mix(in srgb,var(--ac) 22%,var(--sf));color:var(--ink)}.gq.goal.dim::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--ac)}.gq.goal>b{position:relative;z-index:1}.gq-l{left:50%;top:50%;width:150%;aspect-ratio:1;margin:-75% 0 0 -75%;border-radius:50%;background:var(--ac)}
 .gm-mini i[data-lit="1"]{background:var(--ac)}.gm-mini i[data-lit="0"]{background:color-mix(in srgb,var(--ac) 22%,var(--sf))}
-.q-sheet{animation:none!important}.qk{position:fixed;z-index:56;pointer-events:none;box-sizing:border-box}.d-add .ico{transition:transform .3s var(--spring)}.d-add[aria-expanded=true] .ico{transform:rotate(45deg)}
+.q-sheet{animation:none!important}.qk{pointer-events:none!important}.qk-bg{position:fixed;inset:0;z-index:55;background:rgba(3,6,8,.3)}.d-add .ico{transition:transform .5s var(--spring)}.d-add[aria-expanded=true] .ico{transform:rotate(45deg)}.ph-add .ico{transition:transform .5s var(--spring)}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -2031,15 +2031,30 @@ function joyTop3(wait){const l=state.today.top3||[],d=l.map(x=>!!x.d&&!!(x.t||''
   const w=document.createElement('i');w.className='t3-r nx-in';w.setAttribute('aria-hidden','true');w.innerHTML='<u></u><u></u>';if(getComputedStyle(c).position==='static')c.style.position='relative';c.append(w);
   [...w.children].forEach((u,i)=>{Object.assign(u.style,{left:x-rad+'px',top:y-rad+'px',width:2*rad+'px',height:2*rad+'px'});const a=u.animate([{transform:'scale(.04)',opacity:i?.9:.5},{transform:'scale(1)',opacity:0}],{duration:i?980:820,delay:wait+200+i*110,fill:'both',easing:'cubic-bezier(.25,.7,.35,1)'});if(i)a.onfinish=()=>w.remove()});
   ks.forEach((e,i)=>e.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.4},{transform:'scale(1)'}],{duration:380,delay:wait+320+i*90,easing:'cubic-bezier(.3,1.2,.5,1)'}))}
-/* the + button opens into its menu, and the menu folds back into it */
-let qkOn=false,qkR=null;
-function joyQuick(){const on=!!ui.quick,sh=document.querySelector('.q-sheet'),ch=on!==qkOn;qkOn=on;if(!ch){if(sh)qkR=nxRect(sh);return}
-  const b=[...document.querySelectorAll('[data-act=quick][aria-expanded]')].find(x=>x.offsetWidth),was=qkR;qkR=sh?nxRect(sh):null;document.querySelectorAll('.qk').forEach(x=>x.remove());if(!b||nxCalm()||(!on&&(!was||modalCfg)))return;
-  const A=nxRect(b),B=on?qkR:was,bs=getComputedStyle(b),ph=innerWidth<=720,rB=ph?'24px 24px 0px 0px':'24px',cA=/rgba\(0, 0, 0, 0\)|transparent/.test(bs.backgroundColor)?'var(--sf3)':bs.backgroundColor,g=document.createElement('i');g.className='qk';g.setAttribute('aria-hidden','true');document.body.append(g);
-  const box=(q,rd,c)=>({left:q.x/ZM+'px',top:q.y/ZM+'px',width:q.w/ZM+'px',height:q.h/ZM+'px',borderRadius:rd,backgroundColor:c}),a={...box(A,Math.min(A.w/ZM/2,A.h/ZM/2,ph?99:18)+'px',cA)},z={...box(B,rB,'var(--sf)')};
-  setTimeout(()=>g.remove(),700);if(on){g.animate([a,z],{duration:300,fill:'both',easing:'cubic-bezier(.3,.85,.3,1)'});g.animate([{opacity:1},{opacity:0}],{duration:130,delay:250,fill:'both'}).onfinish=()=>g.remove();sh.animate([{opacity:0},{opacity:0,offset:.99},{opacity:1}],{duration:250,fill:'backwards'});
-    [...sh.querySelectorAll('.q-tile,h4,.sheet-item')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,delay:190+Math.min(i,14)*20,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}))}
-  else g.animate([{...z,opacity:1},{...a,opacity:1,offset:.85},{...a,opacity:0}],{duration:280,fill:'both',easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>g.remove()}
+/* the + button grows into its menu, and the menu gathers back into the button. The menu itself is the shape: a spring drives it, tall first, then wide */
+let qkOn=false,qkEl=null,qkR=null,qkA=null;
+const qkSpring=(t,w,z)=>{if(z>=1)return 1-(1+w*t)*Math.exp(-w*t);const d=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))};
+function qkFrames(A,B,open,from,ms,ph){const N=Math.round(ms/16),L=(a,b,p)=>a+(b-a)*p,rx=A.x+A.w/2>B.x+B.w/2,by=A.y+A.h/2>B.y+B.h/2,rA=Math.min(A.w/2,A.h/2,ph?99:18),k=[];
+  for(let i=0;i<=N;i++){const t=i*ms/N/1000,go=(w,z)=>i===N?1:qkSpring(t,w,z),sx=open?go(9.5,.8):go(13,1),sy=open?go(11.5,.76):go(14.5,1),px=open?L(from,1,sx):L(from,0,sx),py=open?L(from,1,sy):L(from,0,sy),cx=clamp(px,0,1),cy=clamp(py,0,1),m=(cx+cy)/2;
+    const l=L(A.x,B.x,cx),r=L(A.x+A.w,B.x+B.w,cx),tp=L(A.y,B.y,cy),bt=L(A.y+A.h,B.y+B.h,cy),tx=rx?r-B.x-B.w:l-B.x,ty=by?bt-B.y-B.h:tp-B.y,n=v=>(Math.max(0,v)/ZM).toFixed(2)+'px',rr=(L(rA,24,m)+20*Math.sin(Math.PI*m)).toFixed(1)+'px',re=ph?(L(rA,0,m)+20*Math.sin(Math.PI*m)).toFixed(1)+'px':rr;
+    k.push({offset:i/N,transform:`translate(${(tx/ZM).toFixed(2)}px,${(ty/ZM).toFixed(2)}px) scale(${(1+Math.max(0,px-1)*.7).toFixed(4)},${(1+Math.max(0,py-1)*.7).toFixed(4)})`,transformOrigin:`${rx?'100%':'0%'} ${by?'100%':'0%'}`,clipPath:`inset(${n(tp-B.y-ty)} ${n(B.x+B.w+tx-r)} ${n(B.y+B.h+ty-bt)} ${n(l-B.x-tx)} round ${rr} ${rr} ${re} ${re})`})}
+  return k}
+/* how far open it is right now, so a quick second tap carries on from there */
+const qkNow=()=>{if(!qkA)return qkOn?1:0;const t=(performance.now()-qkA.t)/1000;return qkA.open?Math.min(1,qkA.from+(1-qkA.from)*qkSpring(t,10.5,.8)):Math.max(0,qkA.from*(1-qkSpring(t,14,1)))};
+function joyQuick(){const on=!!ui.quick,sh=document.querySelector('#app .q-sheet'),ch=on!==qkOn;if(!ch){if(sh){qkEl=sh;if(!qkA)qkR=nxRect(sh)}return}
+  const p0=qkNow(),el=on?sh:qkEl,R=qkR,b=[...document.querySelectorAll('[data-act=quick][aria-expanded]')].find(x=>x.offsetWidth);qkOn=on;qkA=null;qkEl=sh;qkR=sh?nxRect(sh):null;document.querySelectorAll('.qk').forEach(x=>x.remove());if(!b||!el||nxCalm()||(!on&&(!R||modalCfg)))return;
+  const ph=innerWidth<=720,A=nxRect(b),B=on?qkR:R,ms=on?700:520,bc=getComputedStyle(b).backgroundColor,cA=/rgba\(0, 0, 0, 0\)|transparent/.test(bc)?'var(--sf3)':bc,me=qkA={t:performance.now(),open:on,from:p0};
+  if(on){const a=el.animate(qkFrames(A,B,true,p0,ms,ph),{duration:ms,fill:'backwards'});a.onfinish=()=>{if(qkA===me)qkA=null};const nb={backdropFilter:'none',webkitBackdropFilter:'none'};el.animate([nb,nb],{duration:ms});
+    el.animate([{backgroundColor:cA,boxShadow:'none'},{backgroundColor:'var(--sf)',boxShadow:'none',offset:.24},{backgroundColor:'var(--sf)',boxShadow:'none',offset:.8},{}],{duration:ms+160,easing:'linear'});
+    const up=A.y+A.h/2>B.y+B.h/2,rows=[...el.children].flatMap(x=>x.classList.contains('q-grid')?[...x.children]:[x]).filter(x=>x.offsetTop<el.clientHeight);if(up)rows.reverse();rows.forEach((x,i)=>x.animate([{opacity:0,transform:`translateY(${up?16:-16}px) scale(.96)`},{opacity:1,transform:'none'}],{duration:380,delay:60+Math.min(i,16)*22,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}));
+    b.animate([{transform:'scale(1)'},{transform:'scale(.9)',offset:.25},{transform:'scale(1)'}],{duration:520,easing:'cubic-bezier(.3,0,.3,1)'});return}
+  const g=el.cloneNode(true),bg=document.createElement('i');g.classList.add('qk');g.inert=true;g.setAttribute('aria-hidden','true');Object.assign(g.style,{left:B.x/ZM+'px',top:B.y/ZM+'px',right:'auto',bottom:'auto',width:B.w/ZM+'px',height:B.h/ZM+'px',maxHeight:'none',overflow:'hidden',transform:'',transition:'none',backdropFilter:'none',webkitBackdropFilter:'none'});bg.className='qk qk-bg';document.body.append(bg,g);
+  bg.animate([{opacity:1},{opacity:0}],{duration:380,fill:'both',easing:'ease-out'});
+  [...g.children].forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:200,fill:'both',easing:'ease-in'}));
+  g.animate([{backgroundColor:'var(--sf)',boxShadow:'none',opacity:1},{backgroundColor:'var(--sf)',boxShadow:'none',opacity:1,offset:.3},{backgroundColor:cA,boxShadow:'none',opacity:1,offset:.78},{backgroundColor:cA,boxShadow:'none',opacity:0}],{duration:ms,fill:'both'});
+  const end=()=>{g.remove();bg.remove();if(qkA===me)qkA=null};g.animate(qkFrames(A,B,false,p0,ms,ph),{duration:ms,fill:'both'}).onfinish=end;setTimeout(end,ms+200);
+  /* the button takes it back in with a small bounce */
+  b.animate([{transform:'scale(1)'},{transform:'scale(1.13)',offset:.4},{transform:'scale(.97)',offset:.72},{transform:'scale(1)'}],{duration:420,delay:ms*.6,easing:'ease-in-out'})}
 /* ---------- slide a finger (or hover) across a chart to read it ---------- */
 let sb=null,sbT=0,sbClick=0;
 /* what is under the pointer: the marker box, the value and its label */
