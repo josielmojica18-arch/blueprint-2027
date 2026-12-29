@@ -916,6 +916,8 @@ button.vn{border:0;background:none;padding:6px 4px;margin:-6px -4px;color:var(--
 @media(max-width:999px){.gm-note{display:none}}@media(max-width:480px){#goal-pills{flex-wrap:nowrap;width:100%;gap:0}#goal-pills .pill{flex:1 1 auto;padding-left:5px;padding-right:5px}}
 .gk{display:flex;flex-direction:column;gap:6px}.modal .gk-o{display:flex!important;flex-direction:row;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;background:var(--sf2);cursor:pointer;color:var(--ink)}.gk-o input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;min-height:0;padding:0;margin:0;border-radius:50%;border:1.5px solid var(--mute);background:none}.gk-o input:checked{border:6px solid var(--ac)}.gk-o b{font-size:14.5px;font-weight:600}.gk-o small{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--mute)}
 .gk-o:has(input:checked){background:color-mix(in srgb,var(--ac) 20%,var(--sf))}.gk-x{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:4px}.gk-o:has(input:checked)+.gk-x{display:grid}.gk-x>*{min-width:0;width:100%;min-height:42px}
+@media(max-width:720px){.gz-top:has(.gm-st){flex-wrap:wrap}.gz-top .gm-st{display:inline-flex!important;justify-content:center;width:100%;min-height:44px}}
+.gq.goal.lg{padding:4px 5px}.gq.goal.lg b{font-size:12px;line-height:1.18}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1237,14 +1239,14 @@ function merge(def,saved){
   return out;
 }
 /* goal map: one goal, 8 areas (the wheel's), up to 8 actions each. k: h habit, r repeating to-do, t one-time to-do; ref = habit id, series id or to-do id */
-const gmFix=g=>({goal:String(g.goal||'').slice(0,120),a:Array.from({length:8},(_,i)=>{const a=isObj(g.a?.[i])?g.a[i]:{};return {n:String(a.n||''),x:Array.from({length:8},(_,j)=>{const x=a.x?.[j];return isObj(x)&&x.text?{id:String(x.id||uid()),text:String(x.text).slice(0,120),k:['h','r','t'].includes(x.k)?x.k:'',ref:String(x.ref||''),per:clamp(Number(x.per)||7,1,7),last:String(x.last||''),lp:String(x.lp||''),d:!!x.d}:null})}}),
+const gmFix=g=>({goal:String(g.goal||'').slice(0,120),a:Array.from({length:8},(_,i)=>{const a=isObj(g.a?.[i])?g.a[i]:{};return {n:String(a.n||''),x:Array.from({length:8},(_,j)=>{const x=a.x?.[j];return isObj(x)&&x.text?{id:String(x.id||uid()),text:String(x.text).slice(0,120),k:['h','r','t'].includes(x.k)?x.k:'',ref:String(x.ref||''),per:clamp(Number(x.per)||7,1,7),last:String(x.last||''),lp:String(x.lp||''),d:!!x.d,s:String(x.s||'')}:null})}}),
   hist:(Array.isArray(g.hist)?g.hist:[]).filter(h=>isObj(h)&&h.w&&isObj(h.v)).slice(-12)});
 const GM=()=>state.gmap||gmFix({}),gmOwn=()=>state.gmap||(state.gmap=gmFix({}));
 const gmName=i=>state.wheel[i]?state.wheel[i].name:GM().a[i].n||'New area';
 const gmActs=i=>GM().a[i].x.filter(Boolean),gmTodo=x=>x.k==='r'?state.todos.find(t=>t.rid===x.ref&&!t.done):x.k==='t'?byId(state.todos,x.ref):null;
 /* v = how well it is keeping up so far (null when nothing is due yet), bar = progress to show, full = done for now */
 function gmStat(x){const no={v:null,bar:0,meta:'Not started'},tk=dkey(new Date()),ti=todayIdx();
-  if(x.k==='h'){const h=byId(state.habits,x.ref);if(!h)return no;const n=h.days.filter((v,i)=>v&&i<=ti).length,ex=Math.floor(x.per*(ti+(h.days[ti]?1:0))/7+1e-9);return {on:1,v:n>=x.per?1:ex?Math.min(1,n/ex):n?1:null,bar:Math.min(1,n/x.per),full:n>=x.per,meta:`${Math.min(n,x.per)} of ${x.per} day${x.per===1?'':'s'}`,today:!!h.days[ti]}}
+  if(x.k==='h'){const h=byId(state.habits,x.ref);if(!h)return no;const n=h.days.filter((v,i)=>v&&i<=ti).length,i0=parseD(x.s)?clamp(Math.round((parseD(x.s)-weekStart())/864e5),0,7):0,ex=Math.floor(x.per*Math.max(0,ti-i0+(h.days[ti]?1:0))/7+1e-9);return {on:1,v:n>=x.per?1:ex?Math.min(1,n/ex):n?1:null,bar:Math.min(1,n/x.per),full:n>=x.per,meta:`${Math.min(n,x.per)} of ${x.per} day${x.per===1?'':'s'}`,today:!!h.days[ti]}}
   if(x.k==='r'){const t=gmTodo(x);if(!t)return no;const f=!!x.last&&(!t.due||t.due>tk);return {on:1,v:f?1:t.due&&t.due<tk?0:null,bar:0,full:f,meta:repName(t.rep)}}
   if(x.k==='t'){if(x.d)return {on:1,v:1,bar:1,full:true,meta:'Done'};const t=gmTodo(x);if(!t)return no;return {on:1,v:t.due&&t.due<tk?0:null,bar:0,meta:t.due?(t.due<tk?'Was ':'')+(t.due===tk?'Today':fmtDate(t.due)):'To-do'}}
   return no}
@@ -1262,7 +1264,7 @@ const GSLOT=[0,1,2,3,5,6,7,8];
 function gmBlock(i,big){const g=GM();return `<div class="gb">${Array.from({length:9},(_,c)=>{if(c===4)return `<button class="gq ar" data-act="gmArea" data-i="${i}"><b>${esc(gmName(i))}</b>${gmLabel(i)}</button>`;const j=GSLOT.indexOf(c),x=g.a[i].x[j];if(!x)return `<button class="gq e" data-act="gmAct" data-i="${i}" data-j="${j}" aria-label="Add an action to ${esc(gmName(i))}">${ic('plus','sm')}</button>`;const q=gmStat(x);
     return `<button class="gq a ${q.full?'dn':''}" data-act="gmAct" data-i="${i}" data-j="${j}" ${q.bar&&!q.full?`style="--p:${Math.round(q.bar*100)}%"`:''}><b>${esc(x.text)}</b><small>${esc(q.meta)}</small></button>`}).join('')}</div>`}
 function rGoalMap(){const g=GM(),all=g.a.flatMap(a=>a.x.filter(Boolean)).map(gmStat).filter(q=>q.on),ok=all.filter(q=>q.v==null||q.v>=.7).length,fc=gmFocus(),wide=VW()>=1000,fit=isFit();
-  const goal=`<button class="gq goal" data-act="gmGoal"><b>${esc(g.goal)||'Write your main goal'}</b></button>`;
+  const goal=`<button class="gq goal ${g.goal.length>30?'lg':''}" data-act="gmGoal"><b>${esc(g.goal)||'Write your main goal'}</b></button>`;
   const note=all.length?`<b>${ok} of ${all.length}</b> action${all.length===1?'':'s'} on track`:'Start small: one goal, two or three areas, a few actions.';
   if(wide){const mid=`<div class="gb m">${Array.from({length:9},(_,c)=>{if(c===4)return goal;const i=GSLOT.indexOf(c);return `<button class="gq ar" data-act="gmArea" data-i="${i}"><b>${esc(gmName(i))}</b>${gmLabel(i)}${fc.includes(i)?'<em>Focus</em>':''}</button>`}).join('')}</div>`;
     return {note,html:`<div class="gmap" ${fit?`style="height:${Math.floor(VH()-PLTOP)}px"`:''}>${[0,1,2,3].map(i=>gmBlock(i)).join('')}${mid}${[4,5,6,7].map(i=>gmBlock(i)).join('')}</div>`}}
@@ -1282,11 +1284,20 @@ function openGmAct(i,j){const x=GM().a[i].x[j],q=x&&gmStat(x),t=x&&q.on&&x.k!=='
     extra:x?[{label:'Remove',icon:'trash',cls:'danger',left:true,fn:()=>{state.gmap.a[i].x[j]=null;save();render();toast(q.on?`Removed from the map. The ${k==='h'?'habit':'to-do'} stays`:'Action removed',false,()=>{const g=gmOwn();if(!g.a[i].x[j])g.a[i].x[j]=x;save();render()})}},
       ...(can?[{label:k==='h'?'Done today':'Check off',icon:'check',fn:()=>{if(k==='h'){const h=byId(state.habits,x.ref);h.days[todayIdx()]=1;haptic();syncLinks();toast(`${h.name} done today`)}else A.toggleTodo({dataset:{id:t.id}});save();render()}}]:[])]:[],
     onOk:v=>{const text=v.text.trim();if(!text)return false;const F=$('#modal-form').elements,nk=F.gk.value,g=gmOwn(),y=x?byId(g.a[i].x.filter(Boolean),x.id):{id:uid(),k:'',ref:'',per:7,last:'',lp:'',d:false};if(!y)return;y.text=text;let msg=x?'Action updated':'Added to the map';
-      if(nk==='h'){let h=byId(state.habits,F.gh.value);if(!h)h=state.habits.find(z=>z.name.trim().toLowerCase()===text.toLowerCase());if(!h){h={id:uid(),name:text,days:[0,0,0,0,0,0,0]};state.habits.push(h);msg='Added to the map and your habits'}Object.assign(y,{k:'h',ref:h.id,per:+F.gp.value})}
+      if(nk==='h'){let h=byId(state.habits,F.gh.value);if(!h)h=state.habits.find(z=>z.name.trim().toLowerCase()===text.toLowerCase());if(!h){h={id:uid(),name:text,days:[0,0,0,0,0,0,0]};state.habits.push(h);msg='Added to the map and your habits'}if(y.k!=='h'||y.ref!==h.id)y.s=tk;Object.assign(y,{k:'h',ref:h.id,per:+F.gp.value})}
       else if(nk==='r'){const due=F.gd.value||tk;if(k==='r'&&t){if(t.rep!==F.gr.value||t.due!==due){t.due=due;setRep(t,F.gr.value)}}else{const n={id:uid(),text,pri:'med',due,time:'',dur:30,done:false};state.todos.push(n);setRep(n,F.gr.value);Object.assign(y,{k:'r',ref:n.rid,last:'',lp:''});msg='Added to the map and your to-dos'}}
       else if(nk==='t'){if(k==='t'){if(t&&!t.done&&F.gt)t.due=F.gt.value}else{const n={id:uid(),text,pri:'med',due:F.gt.value,time:'',dur:30,done:false};state.todos.push(n);Object.assign(y,{k:'t',ref:n.id,d:false});msg='Added to the map and your to-dos'}}
       else Object.assign(y,{k:'',ref:'',d:false});
       g.a[i].x[j]=y;save();render();toast(msg)}})}
+/* a small ready-made start for an empty map */
+const gmEmpty=()=>!GM().a.some(a=>a.x.some(Boolean));
+const GPLAN={goal:'Lights out by 10:30, six nights a week, all of 2027',x:[['Rest',7,'Stop screens at 9:45',6,/9:45/],['Rest',7,'Lights out by 10:30',6,/lights? out|\bbed\b.*10:30|10:30.*\bbed\b/i],['Spiritual',0,'Read the Bible',7,/bible|biblia/i],['Health',1,'Strength session',4,/^(?!.*walk).*(gym|strength|lift)/i]]};
+function openGmPlan(){const hs=state.habits,opt=[['','New habit'],...hs.map(h=>[h.id,h.name])],m=GPLAN.x.map(p=>(hs.find(h=>p[4].test(h.name))||{}).id||''),sat=dkey(addDays(weekStart(),todayIdx()<=5?5:12)),had=GM().goal;
+  openModal({title:'Start with this plan',text:'Your goal and five actions. Use a habit you already have, or let it make a new one. You can edit everything later.',fields:[{key:'g',label:'Main goal',value:had||GPLAN.goal,required:true},...GPLAN.x.map((p,i)=>({key:'h'+i,label:`${p[2]}, ${p[3]===7?'every day':p[3]+' days a week'}`,type:'select',value:m[i],options:opt,full:false})),{key:'d',label:'Protected time at home, every week. First day',type:'date',value:sat,required:true}],okText:'Start',
+    onOk:v=>{const tk=dkey(new Date()),was=state.gmap?JSON.stringify(state.gmap):'',nh=[],g=gmOwn(),at=(n,i)=>{const k=state.wheel.slice(0,8).findIndex(w=>w.name.toLowerCase()===n.toLowerCase());return g.a[k<0?i:k].x},put=(l,x)=>{const j=l.indexOf(null);if(j>=0)l[j]={id:uid(),per:7,last:'',lp:'',d:false,s:tk,...x}};
+      g.goal=v.g.trim().slice(0,120);GPLAN.x.forEach((p,i)=>{let h=byId(state.habits,v['h'+i]);if(!h){h={id:uid(),name:p[2],days:[0,0,0,0,0,0,0]};state.habits.push(h);nh.push(h.id)}put(at(p[0],p[1]),{text:p[2],k:'h',ref:h.id,per:p[3]})});
+      const t={id:uid(),text:'Protected time at home',pri:'med',due:v.d||sat,time:'',dur:60,done:false};state.todos.push(t);setRep(t,'weekly');put(at('Family',4),{text:t.text,k:'r',ref:t.rid});save();render();
+      toast('Your plan is on the map',false,()=>{if(was)state.gmap=gmFix(JSON.parse(was));else delete state.gmap;state.habits=state.habits.filter(h=>!nh.includes(h.id));state.todos=state.todos.filter(x=>x.rid!==t.rid);save();render()})}})}
 function openGmArea(i){const w=state.wheel[i],p=gmPct(i),n=gmActs(i).length,s=Array.from({length:11},(_,z)=>[String(z),String(z)]);
   const text=!w?'':`${p!=null?`You’re keeping up with ${p}% of your actions here this week. `:n?'':'No actions here yet. '}${gmStuck(i)?'You’ve kept up for 3 weeks and the score hasn’t moved. Maybe try different actions.':'The score is how you feel about it, so only you set it.'}`;
   openModal({title:gmName(i),text,fields:[{key:'n',label:'Area name',value:gmName(i),required:true},...(w?[{key:'cur',label:'Wheel score now',type:'select',value:String(w.cur),options:s,full:false},{key:'tgt',label:'Target',type:'select',value:String(w.tgt),options:s,full:false}]:[])],
@@ -2158,7 +2169,7 @@ function rGoals(){
     ['Spiritual',rShepherding()],['Spiritual',rTalks()],['Health',rSleepGym()],['Finance',rCC()]].filter(w=>w[0]===f);
   return `<div class="gz ${fit?'plfit':''} ${all?'gz-all':''}" ${fit&&all?`style="min-height:${Math.floor(VH()-PLTOP+56)}px"`:''}>
    <div class="gz-top"><div class="pills" id="goal-pills">${['All',...AREAS,'Map'].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a==='Map'?(VW()<=480?'Map':'Goal map'):a}</button>`).join('')}</div>
-    ${mp?`<span class="gm-note">${mp.note}</span></div>${mp.html}</div>`:`${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</div>
+    ${mp?`${gmEmpty()?`<button class="btn sm pri gm-st" data-act="gmPlan">Start with this plan</button>`:`<span class="gm-note">${mp.note}</span>`}</div>${mp.html}</div>`:`${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</div>
    <div class="goal-cards" id="goal-cards">${gl.map(goalCard).join('')||'<div class="empty">No goals in this area yet.</div>'}${all?`<button class="gc-add ${gl.length%3?'':'ph-only'}" style="grid-column:span ${3-gl.length%3}" data-act="addGoal">${ic('plus','sm')}Add goal</button>`:''}</div>
    ${all?goalTools():`<div class="grid2 ${W.length>1?'mason':'solo'}">${W.map(w=>w[1]).join('')}</div>`}</div>`}`;
 }
@@ -2731,6 +2742,7 @@ const A={
   removeTab(el,e){e.stopPropagation();const t=byId(state.tabs,el.dataset.id);if(!t)return;confirmBox(`Remove “${t.name}”?`,'This tab and everything in it will be deleted.','Remove',()=>{state.tabs=state.tabs.filter(x=>x.id!==t.id);delete state.notes[t.id];if(state.activeTab===t.id)state.activeTab=state.tabs[0]?.id||'overview';save();render();toast('Tab removed')});return 'skip'},
   theme(el){nxRipple(el,()=>{state.theme=state.theme==='light'?'dark':'light';ui.menu=false;save();render()});return 'skip'},
   accent(el){nxRipple(el,()=>{nxAc=ACS[(ACS.indexOf(nxAc)+1)%ACS.length];document.documentElement.dataset.ac=nxAc;try{localStorage.setItem(AKEY,nxAc)}catch(e){}ui.menu=false;render()});return 'skip'},
+  gmPlan(){openGmPlan();return 'skip'},
   gmGoal(){openModal({title:'Your main goal',text:'The one thing everything on this map leads to.',fields:[{key:'g',label:'Main goal',value:GM().goal}],onOk:v=>{gmOwn().goal=v.g.trim().slice(0,120);save();render()}});return 'skip'},
   gmArea(el){openGmArea(+el.dataset.i);return 'skip'},
   gmAct(el){openGmAct(+el.dataset.i,+el.dataset.j);return 'skip'},
