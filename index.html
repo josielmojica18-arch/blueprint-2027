@@ -942,6 +942,12 @@ html.light{--glass:var(--sf)}
 .q-sheet{animation:none!important}.qk{pointer-events:none!important}.qk-bg{position:fixed;inset:0;z-index:55;background:rgba(3,6,8,.3)}.d-add .ico{transition:transform .5s var(--spring)}.d-add[aria-expanded=true] .ico{transform:rotate(45deg)}.ph-add .ico{transition:transform .5s var(--spring)}
 /* cards on the move between tabs */
 .nx-sh{position:fixed;z-index:-1;pointer-events:none;box-sizing:border-box;border:1px solid transparent;contain:strict}.nx-mv main{overflow:clip}
+/* slide a row left for its options */
+.td[data-k],.tdx[data-k],.hw-r[data-k],.tactic[data-k],.ppl[data-k],.pln[data-k]{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sw{position:fixed;z-index:6;display:flex;gap:6px;padding-left:6px;box-sizing:border-box;overflow:hidden}.sw button{flex:1 1 0;min-width:0;overflow:hidden;border:0;border-radius:12px;background:var(--sf3);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font:600 11px/1.2 Figtree,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:flex-grow .2s var(--out)}.sw button .ico{width:18px;height:18px;flex:none}.sw button>*{opacity:var(--p,1);transform:scale(calc(.7 + .3*var(--p,1)))}
+.sw .del{background:#D92D4B;color:#fff}.sw.go{gap:0;padding-left:0}.sw.go button:not(.del){flex-grow:0}
+#toasts{transition:translate .25s var(--out)}
+.sw-on,.sw-on *{cursor:grabbing!important}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -2114,6 +2120,60 @@ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType===
 addEventListener('scroll',()=>{if(sb)sbHide()},{passive:true,capture:true});
 /* letting go after a slide is not a tap */
 addEventListener('click',e=>{if(Date.now()-sbClick<350){sbClick=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+/* ---------- slide a row left for its options ---------- */
+const SWROW='.td[data-k],.tdx[data-k],.hw-r[data-k],.tactic[data-k],.ppl[data-k],.pln[data-k]';let sw=null;
+const swRun=(act,d)=>{if(A[act]({dataset:d})!=='skip'){save();render()}};
+function swOpts(row){const k=row.dataset.k,p=k.slice(0,3),id=k.slice(3),edit=fn=>({l:'Edit',i:'edit',fn}),
+  todo=i=>{const t=byId(state.todos,i);if(!t)return [];const tk=dkey(new Date()),nx=t.due>tk?tk:dkey(addDays(new Date(),1)),n=t.due>tk?'Today':'Tomorrow',del={l:'Delete',i:'trash',del:1,out:1,fn:()=>swRun('delTodo',{id:i})};
+    return t.done?[del]:[{l:n,i:n==='Today'?'today':'calendar',fn:()=>{const was=t.due;t.due=nx;save();render();toast(`Moved to ${n.toLowerCase()}`,false,()=>{const x=byId(state.todos,i);if(x)x.due=was;save();render()});if(t.time)setTimeout(()=>warnConflicts('todo',i),0)}},del]};
+  if(p==='td-'||p==='tx-')return todo(id);
+  if(p==='pn-'){const c=id.indexOf(':'),kd=id.slice(0,c),i=id.slice(c+1);return kd==='todo'?todo(i):kd==='inbox'?[{l:'Delete',i:'trash',del:1,out:1,fn:()=>swRun('plDrop',{id:i})}]:[]}
+  if(p==='hb-')return byId(state.habits,id)?[edit(()=>swRun('edit',{kind:'habit',id})),{l:'Delete',i:'trash',del:1,fn:()=>swRun('delHabit',{id})}]:[];
+  if(p==='pp-'){const q=byId(state.people,id);return q?[edit(()=>swRun('pplEdit',{id})),{l:'Remove',i:'trash',del:1,out:1,fn:()=>{const i=state.people.indexOf(q);if(i<0)return;state.people.splice(i,1);save();render();toast(`${q.name} removed`,false,()=>{if(!byId(state.people,id))state.people.splice(i,0,q);save();render()})}}]:[]}
+  if(p==='tc-')for(let a=0;a<state.progress.areas.length;a++){const t=state.progress.areas[a].tactics.findIndex(x=>x.id===id);if(t>=0)return [edit(()=>swRun('edit',{kind:'tactic',a,t})),{l:'Delete',i:'trash',del:1,out:1,fn:()=>swRun('delTactic',{a,t})}]}
+  return []}
+/* the options sit in their own layer, so redrawing the list cannot disturb them */
+function swMake(row){const o=swOpts(row);if(!o.length)return null;const r=nxRect(row),bare=/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(row).backgroundColor),p=document.createElement('div');let t=r.y,b=r.y+r.h;
+  for(let x=row.parentElement;x&&x!==document.body;x=x.parentElement)if(/auto|scroll|hidden/.test(getComputedStyle(x).overflowY)){const q=x.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom)}
+  p.className='sw';p.innerHTML=o.map((x,i)=>`<button type="button" class="${x.del?'del':''}" data-swi="${i}">${ic(x.i)}<span>${x.l}</span></button>`).join('');
+  Object.assign(p.style,{top:r.y/ZM+'px',height:r.h/ZM+'px',clipPath:`inset(${Math.max(0,t-r.y)/ZM}px 0 ${Math.max(0,r.y+r.h-b)/ZM}px 0)`});document.body.append(p);
+  /* a message lying over this row steps up, Undo included */
+  const tb=$('#toasts'),tr=tb.childElementCount&&nxRect(tb);if(tr&&tr.y<r.y+r.h&&tr.y+tr.h>r.y&&tr.x<r.x+r.w&&tr.x+tr.w>r.x)tb.style.translate=`0 ${-(tr.y+tr.h-r.y+8)/ZM}px`;
+  return {row,p,o,bare,full:r.w/ZM,right:(r.x+r.w)/ZM,W:Math.min(o.length*78+6,r.w/ZM*.72),x:0,v:0,rad:getComputedStyle(row).borderTopLeftRadius}}
+function swDraw(s,x){s.x=x;const e=s.row.style;if(x<.5){e.transform=e.clipPath=e.maskImage=e.webkitMaskImage='';s.p.style.visibility='hidden';return}
+  e.transform=`translateX(${-x}px)`;if(s.bare){const m=`linear-gradient(to right,transparent ${x}px,#000 ${x+16}px)`;e.webkitMaskImage=m;e.maskImage=m}else e.clipPath=`inset(0 0 0 ${x}px round ${s.rad})`;
+  Object.assign(s.p.style,{visibility:'',left:s.right-x+'px',width:x+'px'});s.p.style.setProperty('--p',clamp((x/s.W-.35)/.5,0,1))}
+/* a spring that picks up the speed of the finger */
+function swTo(s,to,done){cancelAnimationFrame(s.raf);s.to=to;if(nxCalm()){swDraw(s,to);if(done)done();return}
+  const x0=s.x-to,w=26,v0=s.v+w*x0;let t0=0;const step=n=>{t0=t0||n-16;const t=(n-t0)/1000,d=(x0+v0*t)*Math.exp(-w*t);swDraw(s,Math.max(0,to+d));if(t<.7&&(Math.abs(d)>.4||t<.12))s.raf=requestAnimationFrame(step);else{s.v=0;swDraw(s,to);if(done)done()}};s.raf=requestAnimationFrame(step)}
+function swEnd(s){cancelAnimationFrame(s.raf);s.x=0;const e=s.row.style;e.transform=e.clipPath=e.maskImage=e.webkitMaskImage='';s.p.remove();if(sw===s)sw=null;if(!sw)$('#toasts').style.translate=''}
+function swClose(s){if(!s||s.busy)return;if(sw===s)sw=null;s.p.style.pointerEvents='none';swTo(s,0,()=>swEnd(s))}
+/* the list was redrawn underneath: let go of the row and fade the options */
+function swDrop(s){const p=s.p;s.p=p.cloneNode(true);swEnd(s);p.style.pointerEvents='none';if(nxCalm()||!p.animate){p.remove();return}p.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'}).onfinish=()=>p.remove()}
+function swPick(s,i){const o=s.o[i];if(!o||s.busy)return;if(!o.out){swClose(s);o.fn();return}
+  /* delete stretches across the row, then the list closes the gap */
+  s.busy=true;s.p.classList.add('go');s.p.style.pointerEvents='none';let ran=false;const fin=()=>{if(ran)return;ran=true;s.busy=false;const p=s.p;s.p=document.createElement('i');s.row.style.visibility='hidden';sw=null;$('#toasts').style.translate='';o.fn();cancelAnimationFrame(s.raf);
+    if(nxCalm()||!p.animate)p.remove();else p.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scaleY(.3)'}],{duration:200,easing:'ease-in',fill:'forwards'}).onfinish=()=>p.remove()};
+  s.v=0;swTo(s,s.full,fin)}
+let swD=null;
+document.addEventListener('pointerdown',e=>{const t=e.target;if(!t.closest||e.button||modalCfg)return;if(t.closest('.sw'))return;const row=t.closest(SWROW),open=sw;swD=null;
+  if(open&&open.row!==row)swClose(open);
+  if(!row||t.closest('input,textarea,select,[contenteditable],[data-sb]')||!e.isPrimary)return;
+  swD={row,id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,t:e.timeStamp,s:open&&open.row===row?open:null,was:!!(open&&open.row===row)}});
+document.addEventListener('pointermove',e=>{const d=swD;if(!d||e.pointerId!==d.id)return;if(!d.row.isConnected){swD=null;return}const dx=e.clientX-d.x0,dy=e.clientY-d.y0;
+  if(!d.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){swD=null;return}if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;if(!d.s){if(dx>0){swD=null;return}d.s=swMake(d.row);if(!d.s){swD=null;return}sw=d.s}
+    d.on=true;d.b=d.s.x;d.x0=e.clientX;cancelAnimationFrame(d.s.raf);document.documentElement.classList.add('sw-on');return}
+  const s=d.s;if(sw!==s){swD=null;document.documentElement.classList.remove('sw-on');return}
+  const dt=Math.max(6,e.timeStamp-d.t);s.v=s.v*.5+(d.x-e.clientX)/ZM/dt*1000*.5;d.x=e.clientX;d.t=e.timeStamp;let x=Math.max(0,d.b-(e.clientX-d.x0)/ZM);if(x>s.W)x=s.W+(x-s.W)*60/(60+x-s.W);swDraw(s,x);
+  const o=x>s.W*.45;if(o!==d.o){if(o&&d.o===false)haptic();d.o=o}});
+function swUp(e,cancel){const d=swD;if(!d||e.pointerId!==d.id)return;swD=null;document.documentElement.classList.remove('sw-on');
+  if(!d.on){if(d.was&&!cancel){sbClick=Date.now();swClose(d.s)}return}
+  sbClick=Date.now();const s=d.s;if(sw!==s)return;if(e.timeStamp-d.t>90)s.v=0;s.v=clamp(s.v,-1600,1600);if(!cancel&&(s.v>260||s.v>-260&&s.x>s.W*.45))swTo(s,s.W);else swClose(s)}
+document.addEventListener('pointerup',e=>swUp(e));document.addEventListener('pointercancel',e=>swUp(e,true));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sw [data-swi]');if(!b)return;e.stopPropagation();if(sw&&sw.p.contains(b))swPick(sw,+b.dataset.swi)},true);
+addEventListener('scroll',()=>{if(sw&&!sw.busy&&!(swD&&swD.on))swClose(sw)},{passive:true,capture:true});
+addEventListener('resize',()=>{if(sw&&!sw.busy)swDrop(sw)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sw)swClose(sw)});
 /* theme and accent changes spread out from the button that was tapped */
 let nxBusy=false;
 function nxRipple(el,fn){
@@ -2534,7 +2594,7 @@ function rHabits(){
   const day=(d,i)=>`<span class="hw-d ${i===ti?'today':''}"><small>${d}</small><b>${addDays(ws,i).getDate()}</b></span>`;
   return `<div class="stack" style="gap:12px"><section class="glass card" id="habit-matrix"><div class="card-h"><h3>${ic('habits')}This week${av==null?'':`<span class="hw-av">${av}% so far</span>`}</h3><div class="row"><span class="hw-tip"><i class="hdot v1"></i>Tap once: done<i class="hdot v2"></i>Twice: low-energy</span><button class="btn sm" data-act="addHabit">${ic('plus','sm')}Add habit</button></div></div>
    ${state.habits.length?`<div class="hw" data-fit="150"><div class="hw-r hw-top"><span></span><div class="hw-days">${DAYS.map(day).join('')}</div><span class="hw-s">So far</span><span class="hw-p">6 weeks</span><span></span></div>
-   ${state.habits.map(h=>{const s=habitNow(h),st=habitStreak(h);return `<div class="hw-r"><div class="hw-n"><b class="ed" data-act="edit" data-kind="habit" data-id="${h.id}" role="button" tabindex="0" title="Rename or delete">${esc(h.name)}</b><small>${st>1?`${st}-day streak`:st===1?'1 day':'No streak yet'}</small></div>
+   ${state.habits.map(h=>{const s=habitNow(h),st=habitStreak(h);return `<div class="hw-r" data-k="hb-${h.id}"><div class="hw-n"><b class="ed" data-act="edit" data-kind="habit" data-id="${h.id}" role="button" tabindex="0" title="Rename or delete">${esc(h.name)}</b><small>${st>1?`${st}-day streak`:st===1?'1 day':'No streak yet'}</small></div>
      <div class="hw-days" data-lks="h${h.id}">${h.days.map((v,d)=>`<span class="lkw"><button class="hw-b ${d>ti?'fut':''}" data-act="habit" data-id="${h.id}" data-d="${d}" aria-label="${esc(h.name)} ${DAYF[d]}: ${v===1?'done':v===2?'low-energy':'not done'}"><span class="hdot v${v}${P('h'+h.id+d)}">${v===1?ic('check'):''}</span></button>${v&&d&&d<=ti&&h.days[d-1]?`<i class="lk" data-d="${d}"></i>`:''}</span>`).join('')}</div>
      <b class="hw-s">${s==null?'–':s+'%'}</b><span class="hw-p">${spark(h.id)}</span><button class="mini-x hw-e" data-act="edit" data-kind="habit" data-id="${h.id}" aria-label="Rename or delete ${esc(h.name)}">${ic('edit','sm')}</button></div>`}).join('')}</div>`:'<div class="empty">No habits yet. Add the first one you want to keep daily.</div>'}</section>
    <div class="grid2 mason">${rHabitTrend()}${ui.habR==="past"?rWeekHistory():rHeatmap()}</div></div>`;
@@ -2673,7 +2733,7 @@ function render(){
     const banner=state.sample&&state.activeTab==='overview'?`<div class="glass banner" role="note">${ic('alert')}<span class="grow"><b>You’re looking at sample data.</b> <span class="mute">Start fresh to clear it, or keep it and edit as you go.</span></span><span class="row wrap" style="gap:8px"><button class="btn sm" data-act="keepSample">Keep items, clear fake trend</button><button class="btn sm pri" data-act="startFresh">Start fresh</button></span></div>`:'';
     const tabCh=render.lastTab!=null&&render.lastTab!==state.activeTab,after=nxPaint(app,rHeader()+`<main><div class="${render.lastTab!==state.activeTab?'view':''}">${banner}${body}</div></main>`+rBottomNav());
     render.lastTab=state.activeTab;
-    masonry(true);fitOv();fitPage();positionRibbon();positionPills();positionBar();after();nxJoy(tabCh);if(sb&&(tabCh||sb.el&&!sb.el.isConnected))sbHide();
+    masonry(true);fitOv();fitPage();positionRibbon();positionPills();positionBar();after();nxJoy(tabCh);if(sb&&(tabCh||sb.el&&!sb.el.isConnected))sbHide();if(sw&&!sw.busy)swDrop(sw);
     if(flashTarget){const id=flashTarget;flashTarget=null;requestAnimationFrame(()=>{const el=document.getElementById(id);if(!el){window.scrollTo({top:0});return}
       el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
       if(el.tagName==='TEXTAREA')el.focus({preventScroll:true})})}
