@@ -967,6 +967,19 @@ button.ml{position:relative;border:0;background:none;padding:0;min-height:30px;c
 .ovb .gm-v:has(.arr) .gm-st{color:var(--mute)}
 .lgos{display:grid;gap:8px}.lgo{display:flex;align-items:center;gap:13px;min-height:58px;padding:9px 14px;border-radius:14px;background:var(--sf2);text-align:left}.lgo>.ico{flex:none;color:var(--acT)}.lgo b,.lgb b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.lgo small,.lgb small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);line-height:1.35}.lgo:active{background:var(--sf3)}.lgos .ilink{justify-self:start;min-height:36px;color:var(--mute)}
 #lgb h4{margin:12px 0 2px;font-size:13px;font-weight:700;color:var(--mute)}#lgb h4:first-child{margin-top:0}.lgb{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 0}.lgb+.lgb{border-top:1px solid var(--line)}.lgb time{flex:none;width:50px;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}.lgb>span{flex:1;min-width:0}.lgb .btn,.lgb .mini-x{flex:none}
+/* planner: drafted like a floor plan. Outlined blocks, dimension lines, a section cut for now, revision clouds on conflicts */
+.cal .hl{border-color:color-mix(in srgb,var(--ink) 9%,transparent)}.cal .hl.half{display:none}
+.cal .cal-head b{width:27px;min-width:27px;height:27px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;padding:0}.cal .cal-head.today b{border-color:var(--ac)}
+.cal .ev{box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--c) 72%,var(--ink));border-radius:2px;background:color-mix(in srgb,var(--c) 14%,var(--sf));box-shadow:none;padding:4px 7px}.cal .ev.tiny{padding-top:0;padding-bottom:0}.cal .ev.gc{padding-right:18px}
+.cal .ev.tdo{border:1.5px dashed var(--mute);background:var(--sf)}.cal .ev.tdo .gmark,.cal .ev .cf{display:none}
+.cal .ev.nar,.cal .ev.gc.nar{padding-left:5px;padding-right:6px}.cal .ev.nar .et{display:block;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.dim{padding-right:27px}.cal .ev.dim.gc{padding-right:39px}.cal .ev.dim .gmark{right:24px}.cal .ev.dim.once::after{right:25px}
+.dmn{position:absolute;right:12px;top:9px;bottom:9px;width:1px;background:var(--mute);pointer-events:none}.dmn::before,.dmn::after{content:'';position:absolute;left:-5px;width:11px;height:1.5px;background:var(--ink);transform:rotate(-45deg)}.dmn::before{top:-1px}.dmn::after{bottom:-1px}
+.dmn b{position:absolute;left:50%;top:72%;writing-mode:vertical-rl;transform:translate(-50%,-50%) rotate(180deg);padding:5px 0;font-size:11px;font-style:normal;font-weight:700;line-height:14px;white-space:nowrap;color:var(--ink);background:color-mix(in srgb,var(--c) 14%,var(--sf))}
+.rcl{position:absolute;z-index:3;overflow:visible;pointer-events:none;fill:none;stroke:var(--late);stroke-width:1.8;stroke-linejoin:round}.ev.dragging+.rcl{display:none}.cal .ev-drop-ghost{border-radius:2px}
+.cal .now-line{left:-1px;right:-1px;height:2px;background:repeating-linear-gradient(90deg,var(--late) 0 12px,transparent 12px 16px,var(--late) 16px 19px,transparent 19px 23px)}.cal .now-line::before,.cal .now-line::after{content:'';position:absolute;top:-5px;width:9px;height:12px;border-radius:0;background:var(--late);clip-path:polygon(0 0,100% 50%,0 100%)}.cal .now-line::before{left:0}.cal .now-line::after{right:0;transform:scaleX(-1)}
+.legend .lg-t i{width:18px;height:11px;margin:0;box-sizing:border-box;border:1.5px dashed var(--mute);border-radius:2px;background:none}.legend .lg-c svg{width:24px;height:16px;overflow:visible;fill:none;stroke:var(--late);stroke-width:1.6}
+@media(max-width:1099px){.dmn{display:none}.cal .ev.dim{padding-right:7px}.cal .ev.dim.gc{padding-right:18px}.cal .ev.dim .gmark,.cal .ev.dim.once::after{right:5px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -2530,6 +2543,12 @@ function weekNavHTML(ws,off){
   return `<span class="wknav" role="group" aria-label="Choose week"><button class="prev" data-act="weekNav" data-v="-1" aria-label="Previous week" title="Previous week">${ic('arrowR')}</button><span class="lbl" aria-live="polite">${off===0?'This week':off===1?'Next week':off===-1?'Last week':(off>0?'In ':'')+Math.abs(off)+' weeks'+(off<0?' ago':'')}</span><button data-act="weekNav" data-v="1" aria-label="Next week" title="Next week">${ic('arrowR')}</button>${off?`<button class="today-btn" data-act="weekNav" data-v="0" title="Back to this week">Today</button>`:''}</span>`}
 function calWindow(ws){let a=1e9,b=-1;for(let i=0;i<7;i++)dayItems(addDays(ws,i)).forEach(x=>{if(x.end<=CAL.S*60||x.start>=CAL.E*60)return;a=Math.min(a,x.start);b=Math.max(b,x.end)});
   let vs=a<1e9?Math.floor(a/60):6,ve=b>=0?Math.ceil(b/60):23;vs=clamp(vs,CAL.S,8);ve=clamp(Math.max(ve,vs+12),vs+12,CAL.E);CAL.vs=vs;CAL.ve=ve;return [vs,ve]}
+/* revision cloud: scallops around a w x h box, drawn in real pixels, so it needs the column's width */
+let CCW=137;
+function cloudD(w,h){const n=Math.max(3,Math.round(w/11)),m=Math.max(2,Math.round(h/11)),a=w/n,b=h/m,f=v=>v.toFixed(1),A=(l,x,y)=>`A${f(l*.56)} ${f(l*.56)} 0 0 1 ${f(x)} ${f(y)}`;let d='M0 0';
+  for(let i=1;i<=n;i++)d+=A(a,a*i,0);for(let i=1;i<=m;i++)d+=A(b,w,b*i);for(let i=n-1;i>=0;i--)d+=A(a,a*i,h);for(let i=m-1;i>=0;i--)d+=A(b,0,b*i);return d+'Z'}
+const cloudW=l=>(CCW-8)/l-(l>1?2:0)-1;
+function calFit(){const c=document.querySelector('.cal-col');if(!c)return;const w=c.clientWidth;if(!w||w===CCW)return;CCW=w;document.querySelectorAll('.rcl').forEach(e=>e.firstElementChild.setAttribute('d',cloudD(cloudW(+e.dataset.l),+e.dataset.h)))}
 function rHourly(){
   calWindow(viewWeek());
   CAL.H=pgFitOn()?Math.max(22,Math.floor((VH()-240)/(CAL.ve-CAL.vs))):ui.full?Math.max(40,Math.floor((VH()-(innerWidth>720?150:190)-(navigator.standalone?50:0))/(CAL.E-CAL.S))):44;
@@ -2538,21 +2557,22 @@ function rHourly(){
   const lines=[];for(let h=CAL.S;h<=CAL.E;h++){lines.push(`<i class="hl" style="top:${(h-CAL.S)*CAL.H}px"></i>`);if(h<CAL.E)lines.push(`<i class="hl half" style="top:${(h-CAL.S)*CAL.H+CAL.H/2}px"></i>`)}
   const gridLines=lines.join('');
   const body=(CAL.E-CAL.S)*CAL.H;
-  const cols=DAYS.map((d,i)=>{const day=addDays(ws,i),cf=new Set();conflictsOn(day).forEach(c=>{cf.add(c.a.kind+c.a.id);cf.add(c.b.kind+c.b.id)});
+  const cols=DAYS.map((d,i)=>{const day=addDays(ws,i),cf=new Set(),cl=new Set();conflictsOn(day).forEach(({a,b})=>{cf.add(a.kind+a.id);cf.add(b.kind+b.id);/* the shorter one gets the cloud */const x=a.end-a.start<b.end-b.start||a.end-a.start===b.end-b.start&&a.kind==='todo'?a:b;cl.add(x.kind+x.id)});
     const items=lanes(dayItems(day));
     return `<div class="cal-col ${i===ti?'today':''}" data-day="${i}" style="height:${body}px">${gridLines}
      ${items.map(x=>{const top=(Math.max(x.start,CAL.S*60)-CAL.S*60)*CAL.H/60,h=Math.max(18,(Math.min(x.end,CAL.E*60)-Math.max(x.start,CAL.S*60))*CAL.H/60);if(x.end<=CAL.S*60||x.start>=CAL.E*60)return '';
-       const pos=`top:${top}px;height:${h}px;left:calc(4px + (100% - 8px) * ${x.lane} / ${x.lanes});right:auto;width:calc((100% - 8px) / ${x.lanes} - ${x.lanes>1?2:0}px)`,isC=cf.has(x.kind+x.id),tag=isC?`<em class="cf" title="Conflict" aria-label="Conflict">${ic('alert','sm')}</em>`:'',tm=`<small>${x.lanes>1?fmtTight(x.start)+'–'+fmtTight(x.end):fmtRange(x.start,x.end)}</small>`;
-       if(x.kind==='todo')return `<div class="ev tdo ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="td-${esc(x.id)}" data-act="edit" data-kind="todo" data-id="${esc(x.id)}" role="button" tabindex="0" title="To-do · tap to edit" style="${pos}"><span class="gmark">${ic('checklist')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
-       if(x.kind==='gc')return `<div class="ev gc ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="gc-${esc(x.id)}" data-act="gcalEvent" data-gid="${esc(x.id)}" role="button" tabindex="0" title="Google Calendar${x.cal?' · '+esc(x.cal):''} · tap for details" style="${pos};--c:${gcCol(x)}"><span class="gmark">${ic('calendar')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`;
-       const c=COLORS[x.color];return `<div class="ev ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${x.once?'once':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="ev-${x.id}" data-ev="${x.id}" style="${pos};--c:${c}" tabindex="0" title="${x.once?'One-time block':'Repeats every week'}"><span class="et">${esc(x.title)}</span>${tag}${tm}</div>`}).join('')}
+       const pos=`top:${top}px;height:${h}px;left:calc(4px + (100% - 8px) * ${x.lane} / ${x.lanes});right:auto;width:calc((100% - 8px) / ${x.lanes} - ${x.lanes>1?2:0}px)`,isC=cf.has(x.kind+x.id),tag=isC?`<em class="cf" title="Conflict" aria-label="Conflict">${ic('alert','sm')}</em>`:'',tm=`<small>${x.lanes>1?fmtTight(x.start)+'–'+fmtTight(x.end):fmtRange(x.start,x.end)}</small>`,dim=x.lanes===1&&x.kind!=='todo'&&h>=Math.max(76,CAL.H*2.5),dm=dim?`<i class="dmn" aria-hidden="true"><b>${hm(x.end-x.start)}</b></i>`:'',
+        cloud=cl.has(x.kind+x.id)?`<svg class="rcl" data-l="${x.lanes}" data-h="${h+9}" aria-hidden="true" style="top:${top-4.5}px;left:calc(4.5px + (100% - 8px) * ${x.lane} / ${x.lanes});width:1px;height:1px"><path d="${cloudD(cloudW(x.lanes),h+9)}"/></svg>`:'';
+       if(x.kind==='todo')return `<div class="ev tdo ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="td-${esc(x.id)}" data-act="edit" data-kind="todo" data-id="${esc(x.id)}" role="button" tabindex="0" title="To-do · tap to edit${isC?' · Conflict':''}" style="${pos}"><span class="gmark">${ic('checklist')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}${dm}</div>${cloud}`;
+       if(x.kind==='gc')return `<div class="ev gc ${dim?'dim':''} ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="gc-${esc(x.id)}" data-act="gcalEvent" data-gid="${esc(x.id)}" role="button" tabindex="0" title="Google Calendar${x.cal?' · '+esc(x.cal):''} · tap for details${isC?' · Conflict':''}" style="${pos};--c:${gcCol(x)}"><span class="gmark">${ic('calendar')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}${dm}</div>${cloud}`;
+       const c=COLORS[x.color];return `<div class="ev ${dim?'dim':''} ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${x.once?'once':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="ev-${x.id}" data-ev="${x.id}" style="${pos};--c:${c}" tabindex="0" title="${x.once?'One-time block':'Repeats every week'}${isC?' · Conflict':''}"><span class="et">${esc(x.title)}</span>${tag}${tm}${dm}</div>${cloud}`}).join('')}
      ${i===ti&&nm>=CAL.S*60&&nm<=CAL.E*60?`<div class="now-line" style="top:${(nm-CAL.S*60)*CAL.H/60}px"></div>`:''}</div>`}).join('');
   return `<section class="glass card" id="hourly-card"><div class="card-h"><h3>${ic('calendar')}${weekRange(ws)}</h3><div class="row">${weekNavHTML(ws,off)}${gcalChip()}<span class="mute hide-sm" style="font-size:12.5px">Drag to move · tap to edit</span><button class="btn sm" data-act="plannerFull" title="${ui.full?'Exit full screen (Esc)':'Full screen planner'}">${ic(ui.full?'minimize':'maximize','sm')}<span class="hide-sm">${ui.full?'Exit':'Full screen'}</span></button><button class="btn sm pri" data-act="addEvent">${ic('plus','sm')}Block</button></div></div>
    <div class="cal-scroll"><div class="cal" id="cal"><div class="cal-head"></div>${DAYS.map((d,i)=>`<div class="cal-head ${i===ti?'today':''}"><small>${d}</small><b>${addDays(ws,i).getDate()}</b></div>`).join('')}
     <div class="hours" style="height:${body}px">${hrs.join('')}</div>${cols}</div></div>
    ${(()=>{const nx=dkey(addDays(ws,7)),nz=dkey(addDays(ws,13)),lbl=off===0?'Coming next week':'The week after',up=state.events.filter(e=>e.date&&e.date>=nx&&e.date<=nz).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
      return up.length?`<div class="faint" style="font-size:12.5px;margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="color:var(--mute)">${lbl}:</b>${up.map(e=>`<button class="badge link" data-act="editEvent" data-id="${e.id}" title="Edit">${esc(e.title)} · ${DAYS[e.day]} ${fmtDate(e.date)} ${fmt12(e.start)}</button>`).join('')}</div>`:''})()}
-   <div class="legend"><span>${ic('checklist','sm')}To-do</span>${gcal.enabled&&gcal.fetched?`<span>${ic('calendar','sm')}Google Calendar</span>`:''}<span class="lg-c"><i></i>Conflict</span><span><b>1×</b>One-time block</span></div></section>`;
+   <div class="legend"><span class="lg-t"><i></i>To-do</span>${gcal.enabled&&gcal.fetched?`<span>${ic('calendar','sm')}Google Calendar</span>`:''}<span class="lg-c"><svg viewBox="-3 -3 30 18" aria-hidden="true"><path d="${cloudD(24,12)}"/></svg>Conflict</span><span><b>1×</b>One-time block</span></div></section>`;
 }
 const visitOrder=(f,r)=>state.families.indexOf(f)*100+r;
 function rMonthly(){
@@ -2852,7 +2872,7 @@ function render(){
     const banner=state.sample&&state.activeTab==='overview'?`<div class="glass banner" role="note">${ic('alert')}<span class="grow"><b>You’re looking at sample data.</b> <span class="mute">Start fresh to clear it, or keep it and edit as you go.</span></span><span class="row wrap" style="gap:8px"><button class="btn sm" data-act="keepSample">Keep items, clear fake trend</button><button class="btn sm pri" data-act="startFresh">Start fresh</button></span></div>`:'';
     const tabCh=render.lastTab!=null&&render.lastTab!==state.activeTab,after=nxPaint(app,rHeader()+`<main><div class="${render.lastTab!==state.activeTab?'view':''}">${banner}${body}</div></main>`+rBottomNav());
     render.lastTab=state.activeTab;
-    masonry(true);fitOv();fpFit();fitPage();positionRibbon();positionPills();positionBar();after();nxJoy(tabCh);if(sb&&(tabCh||sb.el&&!sb.el.isConnected))sbHide();if(sw&&!sw.busy)swDrop(sw);
+    masonry(true);fitOv();fpFit();calFit();fitPage();positionRibbon();positionPills();positionBar();after();nxJoy(tabCh);if(sb&&(tabCh||sb.el&&!sb.el.isConnected))sbHide();if(sw&&!sw.busy)swDrop(sw);
     if(flashTarget){const id=flashTarget;flashTarget=null;requestAnimationFrame(()=>{const el=document.getElementById(id);if(!el){window.scrollTo({top:0});return}
       el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700);
       if(el.tagName==='TEXTAREA')el.focus({preventScroll:true})})}
@@ -3838,7 +3858,7 @@ const ro=rollover();
 if(state.history[dkey(new Date())]==null)recordHistory();
 save(false);render();
 if(ro==='week')setTimeout(()=>toast('New week: last week is saved in Habits → Past weeks'),500);
-window.addEventListener('resize',()=>requestAnimationFrame(fpFit));
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{fpFit();calFit()}));
 window.addEventListener('resize',()=>{applyZoom();const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!ui.full)return;if(state.activeTab==='overview'&&isFit()!==!!document.querySelector('.ovb.fit')){render();return}if(state.activeTab!=='overview'&&(pgFitOn()||document.documentElement.classList.contains('pgfit'))){render();return}fitOv();if(ui.full&&!drag&&!modalCfg){render();return}lastRibbon=null;masonry();positionRibbon();Object.keys(pillPos).forEach(k=>delete pillPos[k]);positionPills()});
 let lastMinute=new Date().getMinutes();
 document.addEventListener('focusin',e=>{const f=e.target.closest&&e.target.closest('.tb-todo form');if(f){ui.tdOpen=true;f.classList.add('open')}});
