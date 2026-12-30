@@ -1070,6 +1070,16 @@ svg.hm .e,html.light svg.hm .e{fill:none;stroke:var(--gl);stroke-width:.7}#habit
 .tbento.rb .rb-past .rb-scroll{gap:0}.tbento.rb .pwk{grid-template-columns:32px minmax(0,1fr);gap:2px 11px;align-items:start;background:none;border-radius:0;border-bottom:1.2px solid var(--gl);padding:9px 2px}.pwk .kn{grid-row:1/4}.pwk>:not(.kn){grid-column:2}
 .pwk-h{display:grid;grid-template-columns:32px minmax(0,1fr);gap:11px;padding:0 2px 7px;margin-bottom:-10px;font-size:12px;font-weight:600;color:var(--mute);border-bottom:1.2px solid var(--gl)}
 @media(max-width:1099px){.tbento.rb textarea{min-height:152.4px;flex:none;height:152.4px}.tbento.rb #rf-weekly{height:182.4px}}
+/* ---------- Overview tiles in the drawing look: goal rooms, a compass wheel, today's open time as rooms ---------- */
+.ovb .bento .bt{--gl:color-mix(in srgb,var(--ink) 26%,var(--sf));--dim:color-mix(in srgb,var(--ink) 45%,var(--sf));--ht:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 60%,transparent) 0 1.4px,transparent 1.4px 6px),color-mix(in srgb,var(--ac) 20%,var(--sf))}
+.ovb .bento .gm{padding:8px 14px 9px;--sf:var(--sf2)}.ovb .bento .gm-add{background:none;border:1.3px dashed var(--dim)}
+.gz .plan{gap:12px;padding:0;background:none;border:0;border-radius:0}.gz .plan>*{border-radius:20px;border:1px solid var(--line)}.gz .plan>.gc-add{border:1.3px dashed var(--dim);background:none}
+.ovb .bento .gm-v{font-size:25px}.ovb .bento .gm-st.behind{color:var(--late)!important}.ovb .bento .gm-st.do{color:var(--acT)!important}
+.ovb .bento .gm-c{gap:0}.ovb .bento .gm .bay{height:26px}.ovb .bento .gm .bay>*{font-size:11.5px}.ovb .bento .gm .bay>.on>span{padding:0 4px}.ovb .bento .gm .bay>.nx{box-shadow:0 0 0 1.7px var(--acT)}
+.ovb .bento .gm .gc-f{min-height:26px;margin-top:3px;font-size:12px}.ovb .bento .gm .gc-f .btn{min-height:24px;padding:0 9px;font-size:12px}.ovb .bento .gm .gc-f:empty{display:none}.ovb .bento .gm .gc-f .counter{height:26px;min-height:0;padding:0;align-self:center}.ovb .bento .gm .gc-f .counter button{height:24px;min-height:0}.ovb .bento .gm .gc-f button{position:relative}.ovb .bento .gm .gc-f button::after{content:"";position:absolute;inset:-9px -4px -6px}.ovb .bento .gm .dm{height:20px;margin-top:3px}.ovb .bento .gm .dm>span{font-size:11.5px}.ovb .bento .gm .gc-c{padding:0}
+.wh-c .tk{stroke:var(--dim);stroke-width:1;fill:none}.wh-c .tk.m{stroke:var(--ink);stroke-width:1.5}.wh-c .wl-lab.gap{fill:var(--acT)}
+.ovb .bento .bt-head textarea{background:repeating-linear-gradient(transparent 0 25px,color-mix(in srgb,var(--ink) 13%,var(--sf)) 25px 26px) local;border:solid var(--gl);border-width:1.2px 0;border-radius:0;line-height:26px;padding:0 4px}.ovb .bento .chip{background:none;border-radius:9px;border:1.2px solid var(--gl)}.ovb .bento .chip{padding-top:0;padding-bottom:0}.ovb .bento .chips{gap:8px 5px}
+.ovb .bento .load-bar{height:9px;border-radius:0;background:none;border:1.2px solid var(--dim);box-sizing:border-box}.ovb .bento .load-bar i{border-radius:0}.ovb .bento .pd-med{background:var(--ink)}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1673,9 +1683,6 @@ function autoStatus(g){const G='var(--limeT)',C='var(--cyanT)',Y='var(--med, #FB
   const now=new Date();if(now<PLAN0)return ['Starts Jan 1',C];
   const late=state.families.filter(f=>!f.done[rs.r]&&f.months[rs.r]<now.getMonth()).length;
   return late?[`${late} behind pace`,Y]:[`On pace · ${rs.n-rs.d} to go`,C]}
-function autoBar(g){const a=autoInfo(g);
-  if(g.src==='visits'){const rs=roundStats();if(rs.n&&rs.n<=14)return `<div class="steps sm abar" aria-label="${rs.d} of ${rs.n} families visited">${Array.from({length:rs.n},(_,i)=>`<span class="stp ${i<rs.d?'on':''} ${i===rs.d?'nx':''}"></span>`).join('')}</div>`}
-  return `<div class="meter abar" style="height:10px" aria-label="${a.pct}% done"><i style="width:${a.pct}%;background:linear-gradient(90deg,#10B981,#A3E635)"></i></div>`}
 const goalVal=g=>isAuto(g)?autoInfo(g).pct:isCount(g)?pacePct(g):isSteps(g)?stepsPct(g):g.progress;
 const debtOf=src=>state.debts.find(d=>src==='cc'?d.id==='cc':'debt:'+d.id===src);
 const debtPct=c=>c.total>0?clamp(Math.round(c.paid/c.total*100),0,100):0;
@@ -2422,12 +2429,12 @@ function goalSpark(){
   const W=86,H=26,xs=i=>2+i*(W-4)/(pts.length-1),ys=v=>3+(1-v/100)*(H-6);
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${spline(idx.map(i=>[xs(i),ys(pts[i])]))}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/></svg>`}
 function goalMini(g){
-  let val,ctl;
+  let val,ctl;const sc=t=>/behind/.test(t)?'behind':/^(Set|Add|Relink)/.test(t)?'do':'';
   if(goalDone(g)){val=`<span class="arr">Arrived</span><span class="gm-st">${arrDay(g.at)}</span>`;ctl=`<div class="ldg-r">${ldg()}${ldgBtn(g)}</div>`}
-  else if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`${autoBar(g)}<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button>`;const st=autoStatus(g);val+=`<span class="gm-st" style="color:${st[1]}">${esc(st[0])}</span>`}
-  else if(isCount(g)){val=`${g.count}<small>/${g.target} this week</small>`;val+=`<span class="gm-st" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>`;ctl=goalCounter(g)}
-  else if(isSteps(g)){const d=g.steps.filter(x=>x.done).length;val=`${d}<small>/${g.steps.length} steps</small>`;ctl=goalSteps(g)}
-  else{val=`${g.progress}<small>%</small>`;ctl=goalPctStep(g)}
+  else if(isAuto(g)){const a=autoInfo(g);q=g.src==='visits'&&roundStats();val=q&&q.n?`${q.d}<small>/${q.n} this round</small>`:`${a.pct}<small>%</small>`;ctl=goalBays(g,a);const st=autoStatus(g);val+=`<span class="gm-st ${sc(st[0])}">${esc(st[0])}</span>`}
+  else if(isCount(g)){val=`${g.count}<small>/${g.target} this week</small>`;val+=`<span class="gm-st ${sc(paceText(g)[0])}">${paceText(g)[0]}</span>`;ctl=goalBays(g)}
+  else if(isSteps(g)){const d=g.steps.filter(x=>x.done).length;val=`${d}<small>/${g.steps.length} steps</small>`;ctl=goalBays(g)}
+  else{val=`${g.progress}<small>%</small>`;ctl=goalBays(g)}
   return `<div class="gm" id="ov-g-${g.id}"><div class="gm-h"><button class="glink" data-act="go" data-tab="goals" data-filter="${g.area}" data-target="gc-${g.id}" title="Open in My Goals">${esc(g.name)}</button><span class="gm-a">${g.area}</span></div>
    <div class="gm-v">${val}</div><div class="gm-c">${ctl}</div></div>`;
 }
@@ -2451,10 +2458,11 @@ function wheelClassic(w,ed){
   const cells=w.map((x,i)=>{const a0=i*sl-sl/2+1.2,a1=a0+sl-2.4;let o='';for(let k=1;k<=10;k++){const r1=R0+(k-1)*st+.6,r2=R0+k*st-.6,on=k<=x.cur;
       o+=`<path d="${sec(a0,a1,r1,r2)}" class="wc ${on?'on':''}" style="${on?`opacity:${(.45+k*.055).toFixed(2)}`:''}" data-act="wheelSet" data-i="${i}" data-v="${k}"><title>${esc(x.name)}: set ${ed?'target':'score'} to ${k}</title></path>`}
     const rt=R0+x.tgt*st;return o+`<path d="M${P(a0,rt)} A${rt},${rt} 0 0 1 ${P(a1,rt)}" class="wt ${ed?'ed':''}"/>`}).join('');
-  const labels=w.map((x,i)=>{const a=i*sl,[lx,ly]=P(a,R+10).split(',').map(Number),anc=Math.abs(lx-c)<6?'middle':lx>c?'start':'end',g=x.tgt-x.cur;
+  const labels=w.map((x,i)=>{const a=i*sl,[lx,ly]=P(a,R+(i%(n/2)?17:21)).split(',').map(Number),anc=Math.abs(lx-c)<6?'middle':lx>c?'start':'end',g=x.tgt-x.cur;
     const wd=x.name.length*8+8,hx=anc==='middle'?lx-wd/2:anc==='start'?lx-4:lx-wd+4;
     return `<g data-act="whOpen" data-i="${i}" role="button" aria-label="Edit ${esc(x.name)}: score ${x.cur}, target ${x.tgt}"><rect class="wl-hit" x="${hx.toFixed(1)}" y="${(ly-12).toFixed(1)}" width="${wd}" height="22"/><text x="${lx}" y="${ly+5}" text-anchor="${anc}" class="wl-lab ${ui.whOpen===i?'sel':''} ${g===maxGap&&g>0?'gap':''}">${esc(x.name)}</text></g>`}).join('');
-  return `<svg class="chart wh-c" viewBox="-44 0 328 242" role="img" aria-label="Wheel of life: ${w.map(x=>esc(x.name)+' '+x.cur+' of 10, target '+x.tgt).join('; ')}">${cells}${labels}</svg>`;
+  const tk=Array.from({length:72},(_,i)=>{const m=i%9===0;return `<path class="tk ${m?'m':''}" d="M${P(i*5,R+4)}L${P(i*5,R+(m?11:i%3?7:9))}"/>`}).join('');
+  return `<svg class="chart wh-c" viewBox="-50 -12 340 264" role="img" aria-label="Wheel of life: ${w.map(x=>esc(x.name)+' '+x.cur+' of 10, target '+x.tgt).join('; ')}">${tk}${cells}${labels}</svg>`;
 }
 function tWheel(){
   const w=state.wheel,n=w.length,ed=state.wheelEdit,op=ui.whOpen;
