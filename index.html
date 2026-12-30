@@ -959,6 +959,7 @@ html.light{--glass:var(--sf)}
 .first .fp-l{animation:fpW 1.5s .3s cubic-bezier(.3,0,.15,1) backwards}.first .fp-p{animation:fpP 1.5s .3s cubic-bezier(.3,0,.15,1) backwards}@keyframes fpW{from{width:0}}@keyframes fpP{from{left:0}}
 @container (max-height:150px){.bt-hero .clock{font-size:38px}.h-mid .h-next{margin-top:1px}.fp{height:19px;margin-bottom:-2px}.h-next .fp-n{margin-top:0}}
 @media(max-width:720px){.bt-hero .h-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}.bt-hero .h-mid>div{display:contents}.h-mid .h-next{grid-column:1/-1;order:3;margin-top:0}.h-next .fp-n{margin-top:5px}}
+.tm-row{position:relative;flex:none}.ovb .tm-row .tq{position:absolute;right:0;top:2px;flex-direction:row;gap:5px;min-height:36px;padding:0 11px 0 9px}.tm-row .tq::after{content:"";position:absolute;inset:-4px}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -2291,12 +2292,10 @@ function weekStrip(){
 }
 function tTime(){
   const wi=wakeInfo(),ml=mentalLoad(),mc=ml.score>70?'var(--redT)':ml.score>40?'var(--amberT)':'var(--limeT)';
-  const q=(k,icon,label)=>`<button class="tq ${state[k]?'on':''}" data-act="qt" data-v="${k}" aria-pressed="${!!state[k]}" title="${label}">${ic(icon,'sm')}<span>${label}</span></button>`;
   return `<section class="glass bt bt-time emerald" id="time-card">
    <div class="bt-h"><h3>${ic('clock')}Free today</h3><span class="ml" style="color:${mc}" title="Mental weight load: ${ml.score}%">${ic('brain','sm')}${ml.score}%</span></div>
-   <button class="tm-big link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${fmtH(wi.free)} free. Open the planner"><b>${fmtH(wi.free)}</b><small>until ${fmt12(wi.bed%1440)} · ${fmtH(wi.planned)} planned${state.lowEnergy?' · Low-Energy':''}</small></button>
-   ${weekStrip()}
-   <div class="tq-row">${q('lowEnergy','bolt','Low energy')}${q('alertMode','shield','Alert')}${q('sleep1030','moon','10:30')}</div></section>`;
+   <div class="tm-row"><button class="tm-big link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${fmtH(wi.free)} free. Open the planner"><b>${fmtH(wi.free)}</b><small>until ${fmt12(wi.bed%1440)} · ${fmtH(wi.planned)} planned</small></button><button class="tq ${state.lowEnergy?'on':''}" data-act="qt" data-v="lowEnergy" aria-pressed="${!!state.lowEnergy}" title="Count only 70% of the time you have left today">${ic('bolt','sm')}<span>Low energy</span></button></div>
+   ${weekStrip()}</section>`;
 }
 function rOverview(){
   const w=state.ovw;
@@ -3049,9 +3048,7 @@ const A={
   goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
   awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
   qt(el){const k=el.dataset.v;state[k]=!state[k];
-    if(k==='sleep1030'){if(state.sleep1030){state.sleep.bed='22:30';state.awake=clamp(Math.round(((toMin('22:30')-toMin(state.sleep.wake)+1440)%1440)/30)/2,8,20);toast(`Bedtime anchored at 10:30 PM · awake budget ${state.awake}h`)}}
-    if(k==='lowEnergy')toast(state.lowEnergy?'Low-energy mode: budget reduced to 70%':'Back to active mode');
-    if(k==='alertMode')toast(state.alertMode?'Alert Check on: alerts silenced, distractions go to the inbox':'Alert Check off: alerts back on');
+    if(k==='lowEnergy')toast(state.lowEnergy?'Low energy on: counting 70% of the time you have left':'Low energy off');
     if(k==='brainDumpOpen'&&state.brainDumpOpen)setTimeout(()=>$('#bd-side')?.focus(),50)},
   selDay(el){state.selDay=+el.dataset.v},
   stepToggle(el){const l=getPath(el.dataset.path),s=l[+el.dataset.i];if(s){s.done=!s.done;pop=el.dataset.path+s.id}},
