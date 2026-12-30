@@ -1091,6 +1091,32 @@ svg.hm .e,html.light svg.hm .e{fill:none;stroke:var(--gl);stroke-width:.7}#habit
 @media(max-width:720px){.tbento.plw .pwd{border-right:0;border-bottom:1.2px solid var(--gl);padding:12px 2px 14px}.tbento.plw .pwd:last-child{border-bottom:0}.tbento.plw .pwd.past{padding-bottom:10px}.tbento.plw .pwd.past .meter{display:none}}
 /* Free today: blocks are hatched in their own color */
 .ovb .ws-b{box-sizing:border-box;border:1.3px solid var(--wc);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 80%,transparent) 0 1.4px,transparent 1.4px 5px),color-mix(in srgb,var(--c) 24%,var(--sf));--wc:color-mix(in srgb,var(--c) 82%,var(--ink))}.ovb .ws-b.td{opacity:1;min-height:0;padding:0;border:1.3px dashed var(--wc);border-radius:4px;background:color-mix(in srgb,var(--c) 14%,var(--sf))}.ovb .ws-b.past{opacity:.45}
+/* ---------- the cards under each goal area, and the Goal map, in the drawing look ---------- */
+.gz,#habit-trend{--hs:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 34%,transparent) 0 1.4px,transparent 1.4px 6px),color-mix(in srgb,var(--ac) 20%,var(--sf));--gl:color-mix(in srgb,var(--ink) 26%,var(--sf));--dim:color-mix(in srgb,var(--ink) 45%,var(--sf));--ht:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 60%,transparent) 0 1.4px,transparent 1.4px 6px),color-mix(in srgb,var(--ac) 20%,var(--sf))}
+.gz .grid2 .card-h h3>.ico{display:none}.gz .grid2 .badge{background:none;padding:2px 0;font-size:12.5px}
+/* one straight bar cut in cells: months, visits, gym days */
+.gz .months,.gz .gym{gap:0}.gz .vr{gap:0;flex-wrap:nowrap}
+.gz .mo,.gz .vbtn,.gz .gym button{border:1.3px dashed var(--dim);border-left-width:0;border-radius:0;background:none;color:var(--ink)}.gz .mo:first-child,.gz .vbtn:first-child,.gz .gym button:first-child{border-left-width:1.3px}
+.gz .mo:not(.sch):not(.full){color:var(--faint)}.gz .mo.full,.gz .vbtn.on,.gz .gym button[aria-pressed="true"]{border-style:solid;border-color:var(--ink);background:var(--hs);color:var(--ink)}
+.gz .mo:has(+.full),.gz .vbtn:has(+.on),.gz .gym button:has(+[aria-pressed="true"]){border-right:1.3px solid var(--ink)}
+.gz .vbtn.on small,.gz .mo.full small{color:var(--ink);opacity:1}.gz .gym button{padding:9px 0 8px;font-size:12.5px}.gz .gym .faint{font-size:11.5px!important;color:var(--mute)}
+/* ruled rows */
+.gz #shep-card>.stack,.gz #talks-card>.stack{gap:0!important;border-top:1.6px solid var(--dim)}.gz .fam,.gz #talks-card .li{background:none;border:0;border-radius:0;border-bottom:1.2px solid var(--gl);padding:6px 0}.gz #talks-card .li{min-height:56px}
+.gz [data-act=talkPrep]{background:none;border:1.3px dashed var(--dim);border-radius:3px;color:var(--mute)}.gz [data-act=talkPrep].on{background:none;border:1.3px solid var(--acT);color:var(--acT)}
+.gz .step-line{display:none}.gz .stepper{border-top:1.6px solid var(--dim)}.gz .step{border-bottom:1.2px solid var(--gl);padding:9px 0}
+.gz .grid2 input[type=time],.gz .grid2 .qa input{border-radius:3px;background:none;border:1.2px solid var(--gl)}
+.gz.plfit #shep-card{gap:8px}.gz.plfit .fam{padding:5px 0}.gz .gq.goal b{font-size:12.5px;line-height:1.15}
+.gz .fam-h.many .vr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 0}.gz .fam-h.many .vbtn{min-width:0}.gz .fam-h.many .vbtn:nth-child(6n+1){border-left-width:1.3px}
+/* debts: the same bar as the goal, paid is hatched */
+.gz .debt{background:none;border-radius:0;padding:10px 0 12px;border-bottom:1.2px solid var(--gl)}.gz .debt:first-child{border-top:1.6px solid var(--dim)}.gz #cc-card>.stack{gap:0!important}.gz .debt .meter{height:26px!important;margin:2px 0;border-radius:0;background:none;border:1.3px dashed var(--dim);box-sizing:border-box;overflow:visible}.gz .debt .meter i{box-sizing:border-box;height:calc(100% + 2.6px);margin:-1.3px;border-radius:0;border:1.3px solid var(--ink);background:var(--ht)!important}.gz .debt .meter i[style*="width:0%"]{display:none}.gz .debt .meter i[style*="width:100%"]{width:calc(100% + 2.6px)!important}.gz #cc-card [style*="--emT"]{color:var(--ink)!important}
+/* Goal map: dashed is empty, solid is written, hatched is how far along */
+.gz .gb{gap:5px;padding:8px}.gz .gq,.gm-mini>*{border-radius:0;box-sizing:border-box}.gz .gq{background:none;border:1.2px solid var(--dim)}.gz .gq.e{box-shadow:none;border:1.2px dashed var(--gl)}.gz .gq:hover{background:var(--sf2)}
+.gz .gq.ar{background:none;border:1.4px solid var(--ink)}.gz .gq.ar:hover{background:var(--sf2)}.gz .gq.dn,.gz .gq.dn:hover{background:var(--hs);border-color:var(--ink)}.gz .gq.dn>*{position:relative}.gz .gq.a[style]:not(.dn)::after{height:6px;background:var(--ht);border:solid var(--ink);border-width:1.2px 1.2px 0 0;box-sizing:border-box}
+.gz .gq.goal,.gz .gq.goal:hover{background:var(--ac);border-color:var(--ac)}.gz .gq em,.gm-t em{background:none;color:var(--acT);padding:1px 0 0;border-radius:0}
+.gm-mini>*{background:none;border:1.2px dashed var(--dim)}.gm-mini .has{background:none;border:1.2px solid var(--ink)}.gm-mini .on{background:var(--ht);border:1.4px solid var(--ink)}
+#week-history{--ht:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 60%,transparent) 0 1.4px,transparent 1.4px 6px),color-mix(in srgb,var(--ac) 20%,var(--sf))}#week-history .stack{gap:0!important;border-top:1.6px solid var(--dim)}#week-history .hist-row{background:none;border:0;border-bottom:1.2px solid var(--gl);border-radius:0;padding:10px 2px}#week-history .meter{height:12px;border-radius:0;background:none;border:1.2px dashed var(--dim);box-sizing:border-box;overflow:visible}#week-history .meter i{box-sizing:border-box;height:calc(100% + 2.4px);margin:-1.2px;border-radius:0;border:1.2px solid var(--ink);background:var(--ht)!important}#week-history .meter i[style="width:0%"]{display:none}#week-history .meter i[style="width:100%"]{width:calc(100% + 2.4px)!important}
+/* weekly score: a column per week on the ground line */
+#habit-trend .hb{fill:url(#hbh);stroke:var(--ac);stroke-width:1.5}#habit-trend .hb.now{stroke-dasharray:4 3}#habit-trend .hf{fill:none;stroke:var(--gl);stroke-dasharray:4 4}#habit-trend .hv{font-weight:700;fill:var(--ink)}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -2563,7 +2589,7 @@ function rShepherding(){
      ${f.done.some(Boolean)?`<div class="row wrap" style="gap:6px;font-size:12.5px"><span class="mute">Visit dates:</span>${VR().filter(r=>f.done[r]).map(r=>`<label class="row" style="gap:4px"><span class="faint">V${r+1}</span><input type="date" value="${esc(f.dates[r])}" data-bind="families.${fi}.dates.${r}" data-rerender="1" style="width:auto;min-height:34px;padding:4px 8px;font-size:14px" aria-label="V${r+1} visit date"></label>`).join('')}</div>`:''}`:''}</div>`).join('');
   const rs=roundStats(),rc='var(--ac)';
   return `<section class="glass card" id="shep-card"><div class="card-h"><h3>${ic('users')}Shepherding visits</h3><label class="vfreq" title="How many times a year each family is visited"><select data-act-change="visitN" aria-label="Visits per year">${[1,2,3,4,6,12].map(n=>`<option value="${n}" ${n===VN()?'selected':''}>${n}× a year</option>`).join('')}</select></label><button class="badge b-cyan link" data-act="go" data-tab="planner" data-view="monthly" title="Open 2027 in the Planner">Year ${d} / ${t}${ic('arrowR','sm')}</button></div>
-   <div class="row" style="gap:14px">${ring(rs.pct,rc,52,6,rs.pct+'%')}<div class="stack" style="gap:2px"><b style="font-size:15px">Round ${rs.r+1} · ${rs.label} <span class="faint" style="font-weight:600">(V${rs.r+1})</span></b>
+   <div class="row" style="gap:14px"><div class="stack" style="gap:2px"><b style="font-size:15px">Round ${rs.r+1} · ${rs.label} <span class="faint" style="font-weight:600">(V${rs.r+1})</span></b>
     <span class="mute" style="font-size:12.5px">${rs.d} of ${rs.n} families visited · next round ${MON[((rs.r+1)*VL())%12]} 1</span></div></div>
    <div class="months">${months}</div>
    <div class="stack" style="gap:8px">${fams||'<div class="empty">No families yet.</div>'}</div>
@@ -2898,18 +2924,19 @@ function rWeekHistory(){
 function rHabitTrend(){
   const past=[...state.weekHistory].sort((a,b)=>a.week.localeCompare(b.week)).slice(-7);
   const pts=[...past.map(w=>({v:Math.round(Number(w.habitAvg)||0),l:'Week of '+fmtDate(w.week)})),{v:habitNowAvg()??0,l:'This week (so far)'}];
-  const W=520,H=isFit()?clamp(Math.round((VH()-300-52*Math.max(1,state.habits.length))*520/((VW()-142)/2-36)),150,300):190,L=32,R=24,T=18,B=26,n=pts.length,none=habitNowAvg()==null;
-  const xs=i=>n===1?(L+W-R)/2:L+i*(W-L-R)/(n-1),ys=v=>T+(1-v/100)*(H-T-B);
-  const xy=pts.map((p,i)=>[xs(i),ys(p.v)]),line=n>1?spline(xy):'',area=n>1?(n>2?spline(xy.slice(0,n-1)):`M${xy[0][0]},${xy[0][1]}`)+` L${xy[n-1][0]},${xy[n-1][1]} L${xy[n-1][0]},${H-B} L${xy[0][0]},${H-B} Z`:'';
+  const W=520,H=isFit()?clamp(Math.round((VH()-300-52*Math.max(1,state.habits.length))*520/((VW()-142)/2-36)),150,300):190,L=32,R=12,T=24,B=32,n=pts.length,none=habitNowAvg()==null;
+  const cw=(W-L-R)/8,bw=Math.round(Math.min(40,cw*.6)),xs=i=>L+cw*(i+.5),ys=v=>T+(1-v/100)*(H-T-B);
+  const xy=pts.map((p,i)=>[xs(i),ys(p.v)]);
   const last=pts[n-1].v,prev=n>1?pts[n-2].v:null,ch=prev==null?null:last-prev;
   return `<section class="glass card" id="habit-trend"><div class="card-h"><h3>${ic('trend')}Weekly score</h3></div>
-   <div class="htrend-head"><div class="big-num">${none?'–':last+'<small>%</small>'}</div><div class="mute">${none?'New week. Check a habit to start':'this week so far'}<br>${prev==null?'Your line grows one point each week':none?`Last week <b>${prev}%</b>`:`<b>${ch===0?'Same as':Math.abs(ch)+' points '+(ch>0?'above':'below')}</b> last week, ${prev}%`}</div></div>
+   <div class="htrend-head"><div class="big-num">${none?'–':last+'<small>%</small>'}</div><div class="mute">${none?'New week. Check a habit to start':'this week so far'}<br>${prev==null?'A new column goes up each week':none?`Last week <b>${prev}%</b>`:`<b>${ch===0?'Same as':Math.abs(ch)+' points '+(ch>0?'above':'below')}</b> last week, ${prev}%`}</div></div>
    <svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" data-sb="tr" data-p="${esc(JSON.stringify(pts.map((q,i)=>[+xy[i][0].toFixed(1),+xy[i][1].toFixed(1),i===n-1&&none?'–':q.v+'%',i===n-1?'This week so far':q.l])))}" data-y="${T},${H-B},${W},${H}" role="img" aria-label="Weekly habit score: ${pts.map((q,i)=>q.l+' '+(i===n-1&&none?'nothing yet':q.v+'%')).join(', ')}">
-    <defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".26"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient></defs>
-    ${[0,50,100].map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke-dasharray="4 5"/><text x="${L-6}" y="${ys(v)+3}" text-anchor="end">${v}</text>`).join('')}
-    ${n>1?`<path d="${area}" fill="url(#hlg)"/>${liveLine(xy,true)}`:''}
-    ${xy.map((q,j)=>j===n-1?`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="var(--ac)"/>`:`<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="var(--bg)" stroke="var(--ac)" stroke-width="2.2"/>`).join('')}
-    ${pts.map((q,i)=>`<text x="${xs(i)}" y="${H-7}" text-anchor="middle" style="${i===n-1?'font-weight:700;fill:var(--ink)':''}">${i===n-1?'Now':fmtDate(past[i].week)}</text>`).join('')}
+    <defs><pattern id="hbh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--ac)" opacity=".2"/><rect width="1.5" height="6" style="fill:var(--ac)" opacity=".75"/></pattern><pattern id="hbg" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect width="1.2" height="9" style="fill:var(--dim)"/></pattern></defs>
+    ${[50,100].map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke-dasharray="4 5"/><text x="${L-6}" y="${ys(v)+3}" text-anchor="end">${v}</text>`).join('')}
+    ${Array.from({length:8-n},(_,j)=>`<rect class="hf" x="${(xs(n+j)-bw/2).toFixed(1)}" y="${ys(100)}" width="${bw}" height="${H-B-ys(100)}"/>`).join('')}
+    ${xy.map((q,j)=>pts[j].v>0?`<rect class="hb ${j===n-1?'now':''}" x="${(q[0]-bw/2).toFixed(1)}" y="${q[1].toFixed(1)}" width="${bw}" height="${(H-B-q[1]).toFixed(1)}"/><text class="hv" x="${q[0]}" y="${(q[1]-6).toFixed(1)}" text-anchor="middle">${pts[j].v}</text>`:'').join('')}
+    <rect x="${L}" y="${H-B}" width="${W-R-L}" height="8" fill="url(#hbg)"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" style="stroke:var(--ink)" stroke-width="2"/>
+    ${pts.map((q,i)=>`<text x="${xs(i)}" y="${H-6}" text-anchor="middle" style="${i===n-1?'font-weight:700;fill:var(--ink)':''}">${i===n-1?'Now':fmtDate(past[i].week)}</text>`).join('')}
    </svg></section>`;
 }
 /* two days or more in a row get a dimension line. An arrow on the left: it began before Monday */
