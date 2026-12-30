@@ -850,7 +850,7 @@ html.light .gc-v>.behind{color:#8A5A00}
 .rb .stepper{gap:2px}.rb .step-line{display:none}.rb .rb-scroll .qa{margin-top:8px}
 .rb-past .rb-scroll{display:flex;flex-direction:column;gap:7px}.pwk{display:grid;gap:2px;flex:none;text-align:left;background:var(--sf2);border-radius:12px;padding:10px 12px;width:100%;min-width:0}.pwk b{font-size:13.5px;font-weight:600}.pwk span{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pwk .none{color:var(--faint)}.pwk small{font-size:12px;color:var(--mute)}
 @media(max-width:720px){.tbento.rb{grid-template-areas:"week" "energy" "weekly" "reset" "cycle" "past"}.rb textarea{min-height:140px}.rb .energy button{max-width:none;height:50px}.rw{min-height:44px}}
-.gtools>.gt:first-child{grid-column:span 2}
+.plan>.gt1{grid-column:span 2}
 /* people */
 .tbento.pp{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.pp .tb-people{grid-row:1/3}.pp .tb{display:flex;flex-direction:column;gap:10px}.pp-l{display:flex;flex-direction:column;gap:6px;min-height:0}.pp.plfit .pp-l{flex:1;overflow-y:auto;overscroll-behavior:contain}.pp-l>*{flex:none}
 .ppl{display:flex;align-items:center;gap:12px;background:var(--sf2);border-radius:14px;padding:7px 12px 7px 8px;min-height:60px}.pp-m{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;min-height:44px}.pp-a{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sf3);font-size:14px;font-weight:700;color:var(--ink)}.pp-t{min-width:0}.pp-t b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pp-t small{display:block;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1012,6 +1012,26 @@ button.ml{position:relative;border:0;background:none;padding:0;min-height:30px;c
 .today-grid #bd-today{border:1.2px solid var(--ln);border-radius:3px;line-height:28px;padding:1px 12px;background:repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--ink) 11%,transparent) 27px 28px) 0 1px local}
 @media(max-width:720px){.today-grid .tb-date{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0!important;align-items:stretch}.today-grid .td-day{flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px 15px}.today-grid .td-day .td-num{font-size:44px}.td-day p{text-align:left}.today-grid .td-dow{font-size:13.5px}.today-grid .td-mon{font-size:12px}.today-grid .td-now{border-top:0;border-left:1.3px solid var(--ink)}.td-ft,.today-grid .td-ppl{grid-column:1/-1}.td-ft>span{display:flex;align-items:baseline;gap:8px;padding:8px 15px}.td-ft b{font-size:14.5px}
  .today-grid .tdx{grid-template-columns:46px auto auto auto minmax(0,1fr);grid-template-rows:auto auto;min-height:54px!important}.tdx>.ck{grid-row:1/3}.today-grid .tdx>.txt{grid-column:2/-1;padding:8px 10px 1px 11px}.tdx>.c{grid-row:2;justify-content:flex-start;border:0;padding:0 11px 8px 0}.tdx>.c:nth-of-type(1){padding-left:0}.tdx>.txt+.c{border-left:1.2px solid var(--ln);padding-left:11px}.tdx>.c.no{padding-right:0}.today-grid .timeline{max-height:none!important}}
+/* ---------- My Goals as a floor plan: a room per goal, built one bay at a time ---------- */
+.gz .plan{--wall:color-mix(in srgb,var(--ink) 26%,var(--sf));--dim:color-mix(in srgb,var(--ink) 45%,var(--sf));--ht:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 60%,transparent) 0 1.4px,transparent 1.4px 6px),color-mix(in srgb,var(--ac) 20%,var(--sf));gap:7px;padding:7px;background:var(--wall);border:1.4px solid var(--ink);border-radius:3px}
+.gz .plan>*{border-radius:0;box-shadow:none;border:1.4px solid var(--ink);background:var(--sf);min-width:0}
+.gz .plan>.gc{padding:9px 16px 11px}.plan .gc-h>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gz .plan>.gc-add{background:repeating-linear-gradient(135deg,transparent 0 9px,color-mix(in srgb,var(--ink) 7%,transparent) 9px 10px),var(--sf)}.gz .plan>.gc-add:hover{color:var(--ink)}
+.gz .plan>.empty{grid-column:1/-1;padding:26px 16px}
+.plan .gc-v{position:relative}html .plan .gc-v>.behind,html.light .plan .gc-v>.behind{color:var(--late)}.plan .gc-v>.do{color:var(--acT)}
+.plan .gc-c{padding-top:10px;gap:0}.gc-f{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:32px;margin-top:7px;font-size:12.5px;font-weight:500;color:var(--mute);text-align:left}.gc-f>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gc-f b{font-weight:600;color:var(--ink)}.gc-f .ico,.gc-f .btn,.gc-f .counter,.gc-f .spark{flex:none}.gc-f .btn{min-height:32px}
+.bay{display:flex;height:42px}.bay>*{flex:1 1 0;min-width:0;display:grid;place-items:center;padding:0;border:1.3px dashed var(--dim);border-left-width:0;background:none;border-radius:0;font:600 12.5px Figtree,Inter,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}.bay>:first-child{border-left-width:1.3px}
+.bay>.on{border-style:solid;border-color:var(--ink);background:var(--ht);color:var(--ink);font-weight:700}.bay>.on>span{background:var(--sf);padding:1px 5px;border-radius:2px}.bay>.off:has(+.on){border-right:1.3px solid var(--ink)}.bay>.nx{color:var(--acT);font-weight:700;box-shadow:0 0 0 2px var(--acT);border-color:transparent;z-index:1}.bay>.nx:has(+*){margin-right:1.3px}.bay>.miss{color:var(--late)}.bay>button{cursor:pointer}.bay>button:disabled{cursor:default}.bay>button:not(:disabled):active>span{transform:scale(.9)}
+.dm{display:flex;width:100%;height:24px;margin-top:5px;cursor:pointer;padding:0}.gc-c>.dm{margin-bottom:10px}.dm>span{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.dm>span::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.2px solid var(--dim)}.dm b{position:relative;background:var(--sf);padding:0 6px;font-weight:600}.dm .k{color:var(--ink);font-weight:700}.dm u{position:absolute;left:-1px;top:50%;height:11px;border-left:1.8px solid var(--ink);transform:translateY(-50%) rotate(45deg)}.dm u.r{left:auto;right:-1px}
+.plan>.gt{padding:9px 16px 12px;gap:0}.plan>.gt:active{transform:none}.plan .gt-h>.ico:first-child{display:none}.gt-m{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 0 8px;min-width:0}.plan .gt-v{margin:0;font-size:21px}.gt-m .gt-n{min-width:0}
+.plan .gt-p{gap:0;margin-top:auto}.plan .gt-p i{height:11px;border-radius:0;background:none;border:1.2px dashed var(--dim);border-left-width:0}.plan .gt-p i:first-child{border-left-width:1.2px}.plan .gt-p i.on,.gz .plan .gt .meter i{border:1.2px solid var(--ink);background:var(--ht)!important;border-radius:0}.plan .gt-p i.on:not(:first-child){border-left-width:0}.plan .gt-p i:not(.on):has(+.on){border-right:1.2px solid var(--ink)}.plan .gt .meter{height:13px;border-radius:0;background:none;border:1.2px dashed var(--dim);box-sizing:border-box;overflow:visible}.plan .gt .meter i{box-sizing:border-box;height:calc(100% + 2.4px);margin:-1.2px}
+.gz-all.plfit .plan{flex:1 1 auto;grid-auto-rows:auto}
+/* a finished goal is signed off like a drawing */
+.stamp{display:inline-block;flex:none;border:2px solid var(--acT);outline:1px solid var(--acT);outline-offset:2px;border-radius:3px;color:var(--acT);font:800 13px/1.15 Figtree,Inter,sans-serif;letter-spacing:.09em;padding:5px 10px 4px;transform:rotate(-7deg);text-align:center;white-space:nowrap}.stamp small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.04em;color:inherit;margin:0;line-height:1.3}
+.gc-v>span.stamp{position:absolute;right:2px;bottom:-4px;font-size:13px;font-weight:800;color:var(--acT)}.gc.arrd .gc-t{padding-right:118px}
+.lgb .stamp{flex:none;margin:7px 8px;font-size:12px}.lgb .stamp small{color:inherit;font-size:10px;font-weight:700;line-height:1.3}.lgb .ilink{display:block;font-size:12.5px;padding:5px 0 2px;min-height:0}
+@media(max-width:1099px){.gt-m{display:block}.plan .gt-v,.plan .gt-n{display:block}}
+@media(max-width:720px){.gc-f:empty{display:none}.gz-all .plan{grid-template-columns:repeat(2,minmax(0,1fr))}.plan>*{grid-column:1/-1!important}.plan>.gt:not(.gt1){grid-column:auto!important;min-height:112px;padding:10px 13px 12px}.plan>.gt1{min-height:0}.bay{height:46px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1632,7 +1652,7 @@ function paceText(g){if(g.count>=g.target)return ['Weekly target hit','var(--lim
 function goalCounter(g){if(g.target<=7&&g.days){const ti=todayIdx();return `<div class="days7" data-lks="g${g.id}" role="group" aria-label="${esc(g.name)}: days done this week">${DAYS.map((d,i)=>{const on=g.days[i],miss=!on&&i<ti&&g.target===7;return `<span class="lkw"><button class="d7 ${on?'on':''} ${i===ti?'today':''} ${miss?'miss':''} ${i>ti?'fut':''}" data-act="goalDay" data-id="${g.id}" data-i="${i}" ${i>ti?'disabled':''} aria-pressed="${on}" aria-label="${DAYF[i]}${on?': done':miss?': missed':''}" title="${DAYF[i]}${on?' · done':miss?' · missed':''}">${on?ic('check'):d.slice(0,2)}</button>${on&&i&&g.days[i-1]?`<i class="lk" data-d="${i}"></i>`:''}</span>`}).join('')}</div>`}
   return `<div class="counter"><button data-act="goalCount" data-id="${g.id}" data-v="-1" aria-label="Undo one for ${esc(g.name)}">−</button><b class="${P('gcnt'+g.id).trim()}">${g.count}/${g.target}</b><button data-act="goalCount" data-id="${g.id}" data-v="1" aria-label="Log one for ${esc(g.name)}">+</button></div>`}
 function goalPctStep(g){return `<div class="counter"><button data-act="goalPct" data-id="${g.id}" data-v="-1" aria-label="Lower ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">−5%</button><button data-act="goalPct" data-id="${g.id}" data-v="1" aria-label="Raise ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">+5%</button></div>`}
-function goalWeeks(g){const w=g.weeks.slice(-6);if(!w.length)return '';return `<span class="spark" title="Past weeks: ${w.map(x=>x.count+'/'+x.target).join(', ')}">${w.map(x=>{const v=clamp(x.count/x.target*100,0,100);return `<i style="height:${Math.max(2,v/100*18)}px;background:${v>=100?'#A3E635':'#22D3EE'}"></i>`}).join('')}</span>`}
+function goalWeeks(g){const w=g.weeks.slice(-6);if(!w.length)return '';return `<span class="spark" title="Past weeks: ${w.map(x=>x.count+'/'+x.target).join(', ')}">${w.map(x=>{const v=clamp(x.count/x.target*100,0,100);return `<i style="height:${Math.max(2,v/100*18)}px;background:${v>=100?'var(--ac)':'var(--mute)'}"></i>`}).join('')}</span>`}
 /* a goal has arrived when nothing is left to do. Weekly counters start over, so they never arrive */
 function goalDone(g){if(isCount(g))return false;if(isAuto(g)){if(g.src==='visits'){const q=roundStats();return q.n>0&&q.d>=q.n}const d=debtOf(g.src);return !!d&&d.total>0&&d.paid>=d.total}return isSteps(g)?g.steps.every(x=>x.done):g.type!=='steps'&&g.progress>=100}
 /* at is the day it arrived. '-' = it was already finished before the app kept dates */
@@ -2108,7 +2128,7 @@ function nxPaint(app,html){
       e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,delay:hold,easing:'cubic-bezier(.22,1.1,.36,1)',fill:'backwards'})})}}
 /* ---------- moments: show what a tap changed ---------- */
 let whLast=null,lkSeen=null,gmSeen=null;
-function nxJoy(tabCh){const wait=tabCh||nxPaint.moved?560:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyLand(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
+function nxJoy(tabCh){const wait=tabCh||nxPaint.moved?560:0;try{joyWheel(wait);joyLinks(wait);joyBays(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyLand(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
 /* wheel: a slice stretches to its new score, with a faint line where it was */
 function joyWheel(wait){const svg=document.querySelector('#wheel-card .wh-c');if(!svg||ui.whOpen!=null)return;const now=state.wheel.map(w=>w.cur),was=whLast;whLast=now;if(!was||was.length!==now.length||nxCalm()||document.hidden)return;
   const n=now.length,sl=360/n,st=8.8,C=120,P=(a,r)=>{const t=(a-90)*Math.PI/180;return (C+Math.cos(t)*r).toFixed(2)+','+(C+Math.sin(t)*r).toFixed(2)};let hit=0;
@@ -2119,6 +2139,10 @@ function joyWheel(wait){const svg=document.querySelector('#wheel-card .wh-c');if
 /* streaks: today's check reaches back and joins yesterday */
 function joyLinks(wait){const first=!lkSeen;if(first)lkSeen=new Map();document.querySelectorAll('[data-lks]').forEach(g=>{const id=g.dataset.lks,was=lkSeen.get(id),now=new Set([...g.querySelectorAll('.lk')].map(e=>e.dataset.d));lkSeen.set(id,now);if(!was||nxCalm())return;
   [...g.querySelectorAll('.lk')].filter(e=>!was.has(e.dataset.d)).forEach((e,i)=>e.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:460,delay:wait+120+i*120,fill:'backwards',easing:'cubic-bezier(.45,.05,.25,1)'}))})}
+/* a bay you just finished gets hatched from left to right */
+let baySeen=new Map();
+function joyBays(wait){document.querySelectorAll('[data-bay]').forEach(g=>{const id=g.dataset.bay,was=baySeen.get(id),now=[...g.children].map(e=>e.classList.contains('on'));baySeen.set(id,now);if(!was||was.length!==now.length||nxCalm())return;
+  [...g.children].filter((e,i)=>now[i]&&!was[i]).slice(0,12).forEach((e,i)=>e.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:460,delay:wait+i*110,fill:'backwards',easing:'cubic-bezier(.45,.05,.25,1)'}))})}
 /* goal map: what you checked off elsewhere rises like water the next time you look */
 const GMSEEN='blueprint2027.gmseen';
 function joyWater(wait){const cs=[...document.querySelectorAll('.gq.a[data-q]')],ct=document.querySelector('[data-lit]');if(!cs.length&&!ct||document.hidden)return;
@@ -2158,7 +2182,8 @@ function joyLand(wait){const now=new Map(state.goals.map(g=>[g.id,goalDone(g)]))
 function land(c,q,dl){const p=q.querySelector('.ldg-p'),l=q.querySelector('.ldg-l'),W=q.offsetWidth-24,T=2300,o={duration:T,delay:dl,fill:'backwards'},x=[-1,-.78,-.56,-.36,-.2,-.08,-.02,0],y=[-26,-20,-13,-6,0,0,0,0],a=[5,6,7,5,0,0,0,0],z=[1.3,1.25,1.17,1.08,1,1,1,1],t=[0,.13,.27,.41,.54,.69,.85,1];
   p.animate(x.map((v,i)=>({transform:`translate(${v*W}px,${y[i]}px) rotate(${a[i]}deg) scale(${z[i]})`,opacity:i?1:0,offset:t[i]})),o);
   l.animate(x.map((v,i)=>({transform:`scaleX(${1+v})`,offset:t[i]})),o);
-  c.querySelectorAll('.arr,.ldg-b,.gm-st,.gc-v>span,.gc-n').forEach(e=>e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:420,delay:dl+T*.8,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));setTimeout(haptic,dl+T*.54)}
+  const S=c.querySelector('.stamp');if(S)S.animate([{opacity:0,transform:'rotate(-2deg) scale(1.7)'},{opacity:1,transform:'rotate(-7deg) scale(.96)',offset:.6},{opacity:1,transform:'rotate(-7deg)'}],{duration:380,delay:dl+T,fill:'backwards',easing:'cubic-bezier(.4,0,.6,1)'});
+  c.querySelectorAll('.arr,.ldg-b,.gm-st,.gc-v>span:not(.stamp),.gc-n').forEach(e=>e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:420,delay:dl+T*.8,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));setTimeout(haptic,dl+T*.54)}
 function shine(e,dl){const w=document.createElement('i');w.className='shine nx-in';w.setAttribute('aria-hidden','true');w.innerHTML='<u></u>';if(getComputedStyle(e).position==='static')e.style.position='relative';e.append(w);
   w.firstChild.animate([{transform:'translateX(-110%) skewX(-18deg)'},{transform:'translateX(260%) skewX(-18deg)'}],{duration:950,delay:dl,fill:'both',easing:'cubic-bezier(.45,.05,.35,1)'}).onfinish=()=>w.remove()}
 /* Top 3 all done: color ripples out from the last check */
@@ -2509,19 +2534,37 @@ function rCC(){
    <div class="row wrap" style="gap:8px"><button class="btn" data-act="debtAdd">${ic('plus','sm')}Add a debt</button><span style="margin-left:auto;text-align:right"><b style="color:var(--emT)">${money(c.income)}</b> <span class="mute" style="font-size:12.5px">extra income</span></span><button class="btn" data-act="ccIncome">${ic('plus','sm')}Income</button></div>
    ${log.length?`<div class="stack" style="gap:4px"><div class="faint" style="font-size:12px;font-weight:700">Recent</div>${log.map(x=>`<div class="row between" style="font-size:13px;padding:5px 8px;border-radius:10px;background:var(--chip)"><span>${esc(x.n)} <span class="faint">· ${esc(fmtDate(x.d))}</span></span><span class="row" style="gap:8px"><b style="color:${x.k==='pay'?'var(--limeT)':'var(--emT)'}">${money(x.amt)}</b><button class="mini-x" data-act="ccUndo" data-id="${x.id}" ${x.did?`data-did="${esc(x.did)}"`:''} aria-label="Remove this entry" title="Remove (undoes it)">${ic('x','sm')}</button></span></div>`).join('')}</div>`:''}</section>`;
 }
+/* bays: a cell per day, step or visit. Built = solid and hatched, next = outlined, the rest still dashed */
+const baySeg=(id,n,cell,lbl)=>`<div class="bay" data-bay="${id}" role="group" aria-label="${lbl}">${Array.from({length:n},(_,i)=>cell(i)).join('')}</div>`;
+const bayBar=(p,lbl)=>`<div class="bay" role="img" aria-label="${lbl}">${p>0?`<i class="on" style="flex:${p}"></i>`:''}${p<100?`<i style="flex:${100-p}"></i>`:''}</div>`;
+const stampH=at=>{const d=parseD(at);return `<span class="stamp">APPROVED${d?`<small>${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</small>`:''}</span>`};
+function goalBays(g,a){
+  const nm=esc(g.name),id=g.id;
+  if(a){const go=`class="gc-f" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}"`;
+    if(g.src==='visits'){const q=roundStats(),nf=state.families.filter(f=>!f.done[q.r]).sort((x,y)=>x.months[q.r]-y.months[q.r])[0];
+      return (q.n&&q.n<=14?baySeg(id,q.n,i=>`<i class="${i<q.d?'on':i===q.d?'nx':'off'}"><span>${i+1}</span></i>`,`${q.d} of ${q.n} families visited`):bayBar(a.pct,`${a.pct}% of families visited`))+`<button ${go}><span>${nf?`Next <b>${esc(nf.name)}, ${MON[nf.months[q.r]]}</b>`:esc(a.label)}</span>${ic('arrowR','sm')}</button>`}
+    const d=debtOf(g.src);if(!d||!(d.total>0))return bayBar(0,'0% done')+`<button ${go}><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`;
+    /* a dimension line under the room: paid on one side, left on the other, when both have the space */
+    const L=money(d.paid),R=`${money(d.total-d.paid)} left`,W=VW()<=720?290:250,ok=(t,p)=>fpText(t)*12/11+30<W*p/100,two=ok(L,a.pct)&&ok(R,100-a.pct);
+    return bayBar(a.pct,`${a.pct}% paid`)+`<button class="dm" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}" aria-label="${L} paid, ${R}">${two?`<span style="width:${a.pct}%"><u></u><b>${L}</b></span><span style="width:${100-a.pct}%"><u></u><b class="k">${R}</b><u class="r"></u></span>`:`<span style="width:100%"><u></u><b><span class="k">${R}</span> of ${money(d.total)}</b><u class="r"></u></span>`}</button>`}
+  if(isCount(g)){const wk=goalWeeks(g);
+    if(g.target<=7&&g.days){const ti=todayIdx();return baySeg(id,7,i=>{const on=g.days[i],miss=!on&&i<ti&&g.target===7,w=on?'done':miss?'missed':'';return `<button class="${on?'on':i===ti?'nx':'off'} ${miss?'miss':''}" data-act="goalDay" data-id="${id}" data-i="${i}" ${i>ti?'disabled':''} aria-pressed="${on}" aria-label="${DAYF[i]}${w?': '+w:''}" title="${DAYF[i]}${w?' · '+w:''}"><span>${DAYS[i].slice(0,2)}</span></button>`},`${nm}: days done this week`)+`<div class="gc-f">${wk?`<span>Past weeks</span>${wk}`:''}</div>`}
+    return (g.target<=14?baySeg(id,g.target,i=>`<i class="${i<g.count?'on':i===g.count?'nx':'off'}"><span>${i+1}</span></i>`,`${g.count} of ${g.target} this week`):bayBar(clamp(Math.round(g.count/g.target*100),0,100),`${g.count} of ${g.target} this week`))+`<div class="gc-f"><span style="line-height:0">${wk}</span>${goalCounter(g)}</div>`}
+  if(isSteps(g)){const n=g.steps.length,k=g.steps.findIndex(x=>!x.done),nx=g.steps[k];
+    return baySeg(id,n,i=>{const x=g.steps[i];return `<button class="${x.done?'on':i===k?'nx':'off'}" data-act="goalStep" data-id="${id}" data-i="${i}" aria-pressed="${x.done}" title="${esc(x.t)}${x.done?' · done':''}" aria-label="${esc(x.t)}${x.done?': done':''}">${n<=10?`<span>${i+1}</span>`:''}</button>`},`${nm}: ${n-g.steps.filter(x=>!x.done).length} of ${n} steps done`)
+      +`<div class="gc-f"><span>Next <b>${esc(nx.t)}</b></span><button class="btn sm pri" data-act="goalStep" data-id="${id}" data-i="${k}">${ic('check','sm')}Done</button></div>`}
+  return bayBar(g.progress,`${g.progress}% done`)+`<div class="gc-f"><span>Set by hand</span>${goalPctStep(g)}</div>`}
 function goalCard(g){
-  const dn=goalDone(g),vis=isAuto(g)&&g.src==='visits',st=dn?[arrDay(g.at),'']:isAuto(g)?autoStatus(g):isCount(g)?paceText(g):null,a=isAuto(g)?autoInfo(g):null,behind=st&&/med/.test(st[1]);
-  const val=dn?'<span class="arr">Arrived</span>':a?`${a.pct}<small>%</small>`:isCount(g)?`${g.count}<small>/${g.target} this week</small>`:isSteps(g)?`${g.steps.filter(x=>x.done).length}<small>/${g.steps.length} steps</small>`:`${g.progress}<small>%</small>`;
-  const ctl=dn?`${ldg()}${vis?`<button class="gc-src" data-act="go" ${a.go}><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`:`<div class="gcount"><span class="gc-n">${esc(goalHow(g))}</span>${ldgBtn(g)}</div>`}`
-    :a?`${autoBar(g)}<button class="gc-src" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}"><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`
-    :isCount(g)?`<div class="gcount">${goalCounter(g)}${goalWeeks(g)}</div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`
-    :`<div class="meter"><i style="width:${g.progress}%"></i></div><div class="gcount">${goalPctStep(g)}<span class="gc-n">Set by hand</span></div>`;
-  return `<div class="glass gc" id="gc-${g.id}"><div class="gc-h"><span>${esc(g.area)}${(h=>h&&isCount(g)?`<span class="syn" title="Synced with the habit ${esc(h.name)}">${ic('chain','sm')}${esc(h.name)}</span>`:'')(linkHabit(g.id))}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit ${esc(g.name)}">${ic('edit','sm')}</button></div>
+  const dn=goalDone(g),vis=isAuto(g)&&g.src==='visits',st=dn?null:isAuto(g)?autoStatus(g):isCount(g)?paceText(g):null,a=isAuto(g)?autoInfo(g):null,q=vis&&roundStats();
+  const val=dn?'<span class="arr">Arrived</span>':q&&q.n?`${q.d}<small>/${q.n} this round</small>`:a?`${a.pct}<small>%</small>`:isCount(g)?`${g.count}<small>/${g.target} this week</small>`:isSteps(g)?`${g.steps.filter(x=>x.done).length}<small>/${g.steps.length} steps</small>`:`${g.progress}<small>%</small>`;
+  const ctl=dn?`${ldg()}${vis?`<button class="gc-f" data-act="go" ${a.go}><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`:`<div class="gc-f"><span class="gc-n">${esc(goalHow(g))}</span>${ldgBtn(g)}</div>`}`:goalBays(g,a);
+  const sc=st&&(/behind/.test(st[0])?'behind':/^(Set|Add|Relink)/.test(st[0])?'do':'');
+  return `<div class="glass gc ${dn?'arrd':''}" id="gc-${g.id}"><div class="gc-h"><span>${esc(g.area)}${(h=>h&&isCount(g)?`<span class="syn" title="Synced with the habit ${esc(h.name)}">${ic('chain','sm')}${esc(h.name)}</span>`:'')(linkHabit(g.id))}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit ${esc(g.name)}">${ic('edit','sm')}</button></div>
      <b class="ed gc-t" data-act="edit" data-kind="goal" data-id="${g.id}" role="button" tabindex="0" title="Edit">${esc(g.name)}</b>
-     <div class="gc-v"><b>${val}</b>${st?`<span class="${behind?'behind':''}">${esc(st[0])}</span>`:''}</div><div class="gc-c">${ctl}</div></div>`}
+     <div class="gc-v"><b>${val}</b>${dn?stampH(g.at):st?`<span class="${sc}">${esc(st[0])}</span>`:''}</div><div class="gc-c">${ctl}</div></div>`}
 /* All view: one tile per tool, its key number and what is next. Details live in the area tabs */
 function goalTools(){
-  const tile=(icon,name,area,target,val,small,next,bar)=>`<button class="glass gt" data-act="go" data-tab="goals" data-filter="${area}" data-target="${target}" aria-label="Open ${name}"><span class="gt-h">${ic(icon)}<b>${name}</b>${ic('arrowR','sm')}</span><span class="gt-v">${val}${small?`<small>${small}</small>`:''}</span><span class="gt-n">${next}</span>${bar||''}</button>`;
+  const tile=(icon,name,area,target,val,small,next,bar)=>`<button class="glass gt ${name==='Shepherding'?'gt1':''}" data-act="go" data-tab="goals" data-filter="${area}" data-target="${target}" aria-label="Open ${name}"><span class="gt-h">${ic(icon)}<b>${name}</b>${ic('arrowR','sm')}</span><span class="gt-m"><span class="gt-v">${val}${small?`<small>${small}</small>`:''}</span><span class="gt-n">${next}</span></span>${bar||''}</button>`;
   const pips=(n,d)=>n>0&&n<=14?`<span class="gt-p">${Array.from({length:n},(_,i)=>`<i class="${(typeof d==='function'?d(i):i<d)?'on':''}"></i>`).join('')}</span>`:'';
   const bar=v=>`<span class="meter"><i style="width:${v}%"></i></span>`;
   const rs=roundStats(),nf=state.families.filter(f=>!f.done[rs.r]).sort((a,b)=>a.months[rs.r]-b.months[rs.r])[0];
@@ -2529,15 +2572,14 @@ function goalTools(){
   const hrs=((toMin(state.sleep.wake)-toMin(state.sleep.bed)+1440)%1440)/60,ti=todayIdx(),gy=state.gym[ti],gd=state.gym.filter(g=>g.done).length;
   const T=state.debts.reduce((a,d)=>a+d.total,0),Pd=state.debts.reduce((a,d)=>a+d.paid,0);
   const sd=state.stepper.filter(x=>x.done).length,sn=state.stepper.find(x=>!x.done);
-  return `<div class="gtools">
-   ${tile('users','Shepherding','Spiritual','shep-card',rs.d,`/${rs.n} this round`,nf?`Next: ${esc(nf.name)}, ${MON[nf.months[rs.r]]}`:rs.n?'Round complete':'Add your first family',pips(rs.n,rs.d)||bar(rs.pct))}
+  return `   ${tile('users','Shepherding','Spiritual','shep-card',rs.d,`/${rs.n} this round`,nf?`Next: ${esc(nf.name)}, ${MON[nf.months[rs.r]]}`:rs.n?'Round complete':'Add your first family',pips(rs.n,rs.d)||bar(rs.pct))}
    ${tile('mic','Talks','Spiritual','talks-card',up.length?esc(fmtDate(up[0].date)||'No date'):'None',up.length?`${up.length} upcoming`:'',up.length?esc(up[0].title):'Add your next talk',up.length?pips(up.length,i=>up[i].prepared)+`<span class="gt-k">${np?`${np} still need${np===1?'s':''} preparing`:'All prepared'}</span>`:'')}
    ${tile('moon','Sleep and gym','Health','gym-card',gd,`/7 gym days`,`Today: ${esc(gy.l||'Rest')} · ${fmtH(hrs)} sleep`,pips(7,i=>state.gym[i].done))}
    ${tile('dollar','Debt payoff','Finance','cc-card',state.debts.length?money(T-Pd):'None',state.debts.length?'left':'',state.debts.length?`${money(Pd)} paid of ${money(T)}`:'Add a debt to track it',T?bar(clamp(Math.round(Pd/T*100),0,100)):'')}
-   ${tile('checklist','Execution steps','Growth','step-card',sd,`/${state.stepper.length} done`,sn?`Next: ${esc(sn.text)}`:state.stepper.length?'All steps done':'Add your first step',pips(state.stepper.length,i=>state.stepper[i].done))}</div>`}
+   ${tile('checklist','Execution steps','Growth','step-card',sd,`/${state.stepper.length} done`,sn?`Next: ${esc(sn.text)}`:state.stepper.length?'All steps done':'Add your first step',pips(state.stepper.length,i=>state.stepper[i].done))}`}
 const logBtn=c=>(state.logbook||[]).length||state.goals.some(g=>goalDone(g)&&!(isAuto(g)&&g.src==='visits'))?`<button class="${c}" data-act="logOpen">${ic('book','sm')}Logbook${state.logbook.length?` <b>${state.logbook.length}</b>`:''}</button>`:'';
 function logBody(){const l=[...state.logbook].sort((a,b)=>(b.at==='-'?'':b.at).localeCompare(a.at==='-'?'':a.at));if(!l.length)return '<p class="mute" style="margin:0">Nothing here yet. When a goal arrives, tap What’s next on its card and move it here.</p>';
-  let y;return l.map(x=>{const d=parseD(x.at),yr=d?String(d.getFullYear()):'Date not saved',h=yr!==y?`<h4>${yr}</h4>`:'';y=yr;return `${h}<div class="lgb"><time>${d?`${MON[d.getMonth()]} ${d.getDate()}`:'–'}</time><span><b>${esc(x.name)}</b><small>${esc([x.area,x.how].filter(Boolean).join(' · '))}</small></span>${x.g?`<button type="button" class="btn sm" data-lg="back" data-id="${esc(x.id)}">Bring back</button>`:''}<button type="button" class="mini-x" data-lg="del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.name)} from the logbook">${ic('trash','sm')}</button></div>`}).join('')}
+  let y;return l.map(x=>{const d=parseD(x.at),yr=d?String(d.getFullYear()):'Date not saved',h=yr!==y?`<h4>${yr}</h4>`:'';y=yr;return `${h}<div class="lgb"><span><b>${esc(x.name)}</b><small>${esc([x.area,x.how].filter(Boolean).join(' · '))}</small>${x.g?`<button type="button" class="ilink" data-lg="back" data-id="${esc(x.id)}">Bring back</button>`:''}</span>${stampH(x.at)}<button type="button" class="mini-x" data-lg="del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.name)} from the logbook">${ic('trash','sm')}</button></div>`}).join('')}
 function logDraw(){const e=$('#lgb');if(e)e.innerHTML=logBody()}
 /* off the active list, date kept. Undo puts it back where it was */
 function goalLog(g,quiet){const i=state.goals.indexOf(g);if(i<0)return;const e={id:uid(),name:g.name,area:g.area,at:g.at||'-',how:goalHow(g),g:JSON.parse(JSON.stringify(g))};state.goals.splice(i,1);state.logbook.push(e);save();render();
@@ -2558,9 +2600,9 @@ function rGoals(){
   return `<div class="gz ${fit?'plfit':''} ${all?'gz-all':''}" ${fit&&all?`style="min-height:${Math.floor(VH()-PLTOP+56)}px"`:''}>
    <div class="gz-top"><div class="pills" id="goal-pills">${['All',...AREAS,'Map'].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a==='Map'?(VW()<=480?'Map':'Goal map'):a}</button>`).join('')}</div>
     ${mp?`${gmEmpty()?`<button class="btn sm pri gm-st" data-act="gmPlan">Start with this plan</button>`:`<span class="gm-note">${mp.note}</span>`}</div>${mp.html}</div>`:`<span class="row" style="gap:8px">${logBtn('btn sm')}${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</span></div>
-   <div class="goal-cards" id="goal-cards">${gl.map(goalCard).join('')||'<div class="empty">No goals in this area yet.</div>'}${all?`<button class="gc-add ${gl.length%3?'':'ph-only'}" style="grid-column:span ${3-gl.length%3}" data-act="addGoal">${ic('plus','sm')}Add goal</button>`:''}</div>
+   <div class="goal-cards plan" id="goal-cards" ${fit&&all?`style="grid-template-rows:repeat(${Math.floor(gl.length/3)+(gl.length%3?1:0)||1},minmax(min-content,1fr)) auto auto"`:''}>${gl.map(goalCard).join('')||'<div class="empty">No goals in this area yet.</div>'}${all?`<button class="gc-add ${gl.length%3?'':'ph-only'}" style="grid-column:span ${3-gl.length%3}" data-act="addGoal">${ic('plus','sm')}Add goal</button>${goalTools()}`:''}</div>
    ${logBtn('gc-add ph-only')}
-   ${all?goalTools():`<div class="grid2 ${W.length>1?'mason':'solo'}">${W.map(w=>w[1]).join('')}</div>`}</div>`}`;
+   ${all?'':`<div class="grid2 ${W.length>1?'mason':'solo'}">${W.map(w=>w[1]).join('')}</div>`}</div>`}`;
 }
 
 /* ================= PLANNER ================= */
@@ -3012,9 +3054,9 @@ document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-(window._barT||
   if(y<24||run<-14)c.classList.remove('bar-sm');else if(run>18&&max>160)c.classList.add('bar-sm')},{passive:true})}
 /* two independent columns so short cards don't leave holes; keeps reading order left, right, left… */
 function balanceGoalCards(){
-  document.querySelectorAll('.goal-cards').forEach(g=>{if(g.closest('.gz-all'))return;const n=g.querySelectorAll(':scope>.gc').length;if(!n){g.style.gridTemplateColumns='';return}
+  document.querySelectorAll('.goal-cards').forEach(g=>{if(g.closest('.gz-all'))return;const c=g.querySelectorAll(':scope>.gc'),n=c.length;if(!n){g.style.gridTemplateColumns='';return}
     const per=Math.max(1,Math.floor((g.clientWidth+12)/(210+12))),rows=Math.ceil(n/per),k=Math.ceil(n/rows);
-    g.style.gridTemplateColumns=`repeat(${k},minmax(0,1fr))`});
+    g.style.gridTemplateColumns=`repeat(${k},minmax(0,1fr))`;c.forEach((e,i)=>e.style.gridColumn=i===n-1&&k*rows>n?`span ${k*rows-n+1}`:'')});
 }
 function exitFull(){ui.full=false;ui.fsOn=false;CAL.H=44;if(document.fullscreenElement||document.webkitFullscreenElement){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}}
 ['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&ui.full&&ui.fsOn){ui.full=false;ui.fsOn=false;render()}}));
