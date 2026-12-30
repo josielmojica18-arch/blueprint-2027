@@ -948,6 +948,17 @@ html.light{--glass:var(--sf)}
 .sw .del{background:#D92D4B;color:#fff}.sw.go{gap:0;padding-left:0}.sw.go button:not(.del){flex-grow:0}
 #toasts{transition:translate .25s var(--out)}
 .sw-on,.sw-on *{cursor:grabbing!important}
+/* the day as a flight plan */
+.h-next{width:100%}#sb .sb-b b{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.fp{display:flex;align-items:center;gap:12px;height:22px}.h-next .fp small{flex:none;font-size:12px;font-weight:700;color:var(--ha);font-variant-numeric:tabular-nums}.fp-r{position:relative;flex:1;min-width:0;height:22px}
+.fp-r::before,.fp-l{content:"";position:absolute;left:0;top:10px;height:2px}.fp-r::before{right:0;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--acInk) 42%,transparent) 0 4px,transparent 4px 9px)}.fp-l{background:var(--acInk);border-radius:1px;transition:width 1s var(--out)}
+.fp-w{position:absolute;inset:0}.fp-w i{position:absolute;top:4px;width:13px;height:13px;margin-left:-6.5px}.fp-w svg{display:block;width:100%;height:100%;fill:var(--ac);stroke:var(--acInk);stroke-width:1.7;stroke-linejoin:round}.fp-w .past svg,.fp-w .on svg{fill:var(--acInk)}
+.fp-p{position:absolute;top:-1px;width:24px;height:24px;margin-left:-12px;transition:left 1s var(--out);pointer-events:none}.fp-p svg{display:block;width:100%;height:100%;fill:var(--acInk);stroke:var(--ac);stroke-width:3;paint-order:stroke;stroke-linejoin:round}
+.h-next .fp-n{display:flex;align-items:baseline;gap:10px;margin-top:3px;min-width:0}.h-next .fp-n b{min-width:0;flex:0 1 auto;font-size:16px;color:var(--acInk)}.h-next .fp-n span{flex:none;white-space:nowrap}
+.sb-m.wp{border-color:var(--acInk);border-radius:50%}
+.first .fp-l{animation:fpW 1.5s .3s cubic-bezier(.3,0,.15,1) backwards}.first .fp-p{animation:fpP 1.5s .3s cubic-bezier(.3,0,.15,1) backwards}@keyframes fpW{from{width:0}}@keyframes fpP{from{left:0}}
+@container (max-height:150px){.bt-hero .clock{font-size:38px}.h-mid .h-next{margin-top:1px}.fp{height:19px;margin-bottom:-2px}.h-next .fp-n{margin-top:0}}
+@media(max-width:720px){.bt-hero .h-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}.bt-hero .h-mid>div{display:contents}.h-mid .h-next{grid-column:1/-1;order:3;margin-top:0}.h-next .fp-n{margin-top:5px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1698,7 +1709,7 @@ function focusInfo(){
   const now=new Date(),m=now.getHours()*60+now.getMinutes();
   const evs=todayItems().filter(x=>!x.free),src=x=>x.kind==='bp'?'':` · ${x.kind==='gc'?'Google Calendar':'To-do'}`;
   const cur=evs.filter(e=>e.start<=m&&e.end>m).sort((a,b)=>a.end-b.end)[0];
-  if(cur) return {k:'Happening now',t:cur.title,sub:`${fmt12(cur.start)} – ${fmt12(cur.end)} · ${cur.end-m} min left${src(cur)}`,pct:(m-cur.start)/(cur.end-cur.start)*100,color:ITEM_COLOR(cur)};
+  if(cur) return {k:'Happening now',t:cur.title,sub:`${fmt12(cur.start)} – ${fmt12(cur.end)} · ${cur.end-m} min left${src(cur)}`,left:`${hm(cur.end-m)} left`,pct:(m-cur.start)/(cur.end-cur.start)*100,color:ITEM_COLOR(cur)};
   const next=evs.find(e=>e.start>m);
   if(next) return {k:'Up next',t:next.title,sub:`Starts ${fmt12(next.start)} · in ${next.start-m>=60?Math.floor((next.start-m)/60)+'h '+((next.start-m)%60)+'m':(next.start-m)+' min'}${src(next)}`,pct:0,color:ITEM_COLOR(next)};
   const td=state.todos.filter(t=>!t.done).sort((a,b)=>({high:0,med:1,low:2}[a.pri]-{high:0,med:1,low:2}[b.pri]))[0];
@@ -2093,7 +2104,9 @@ function sbRead(el,x,y){const R=el.getBoundingClientRect(),k=el.dataset.sb,near=
     return {id:q[0],kind:'line',x:ox+q[0]*z,y:oy+t*z,w:0,h:(b-t)*z,dot:(q[1]-t)*z,v:q[2],l:q[3]}}
   if(k==='hm'){const h=byId(state.habits,el.dataset.id);if(!h)return null;const a=habitDaysAll(h,26),z=R.width/261,i=clamp(Math.floor((x-R.left-z)/z/10),0,25),d=clamp(Math.floor((y-R.top-z)/z/10),0,6),j=Math.min(a.length-1,i*7+d),q=a[j],c=Math.floor(j/7),e=j%7,td=q.k===dkey(new Date());
     return {id:j,kind:'cell',x:R.left+(c*10+1)*z,y:R.top+(e*10+1)*z,w:8.2*z,h:8.2*z,v:q.v===1?'Done':q.v===2?'Low-energy':td?'Not yet':q.r?'Not done':'No record',l:td?'Today':`${DAYS[e]}, ${fmtDate(q.k)}`}}
-  const kids=[...el.children];if(!kids.length)return null;let i=near(kids.length,n=>{const c=kids[n].getBoundingClientRect();return c.left+c.width/2});
+  const kids=[...el.children];if(!kids.length)return null;
+  if(k==='fp'){const i=near(kids.length,n=>{const c=kids[n].getBoundingClientRect();return c.left+c.width/2}),c=kids[i].getBoundingClientRect(),z=c.width*.35;return {id:i,kind:'wp',x:c.left-z,y:c.top-z,w:c.width+2*z,h:c.height+2*z,v:kids[i].dataset.v,l:kids[i].dataset.l,e:kids[i].dataset.e}}
+  let i=near(kids.length,n=>{const c=kids[n].getBoundingClientRect();return c.left+c.width/2});
   if(k==='pa'){const ar=state.progress.areas[+el.dataset.i],C=Math.min(12,curWeek());if(!ar)return null;i=Math.min(i,C-1);const live=i===C-1&&doneWeeks()<12,c=kids[i].getBoundingClientRect();return {id:i,kind:'col',x:c.left,y:c.top,w:c.width,h:c.height,v:Math.round(areaWeekScore(ar,i))+'%',l:`Week ${i+1}${live?' so far':''}`}}
   const c=kids[i].getBoundingClientRect();
   if(k==='sp'){const w=state.weekHistory.slice(-6)[i],h=w&&w.habits.find(q=>q.id===el.dataset.id);return w?{id:i,kind:'col',x:c.left,y:R.top,w:c.width,h:R.height,v:h?h.score+'%':'No record',l:'Week of '+fmtDate(w.week)}:null}
@@ -2189,13 +2202,21 @@ function nxRipple(el,fn){
     const t0=performance.now(),st=n=>{const p=Math.min(1,Math.max(0,(n-t0)/D)),q=E(p)*R;cs.forEach(c=>{c.setAttribute('r',Math.max(0,q+c._d));c.style.opacity=(1-p*p)*1});if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}).catch(()=>{});
   vt.finished.catch(()=>{}).then(()=>{s.remove();nxBusy=false})}
 /* hero */
+/* ---------- the day as a flight plan: wake-up to bedtime, events as waypoints, the plane is now ---------- */
+function flightPlan(){const a=toMin(state.sleep.wake);let b=toMin(state.sleep.bed);if(b<=a)b+=1440;const n=new Date();let m=n.getHours()*60+n.getMinutes();if(b>1440&&m<b-1440)m+=1440;
+  const span=Math.max(60,b-a),pc=x=>clamp((x-a)/span*100,0,100),w=[];
+  /* after midnight it is still last night's flight until bedtime, and those events are gone */
+  if(m<1440)todayItems().filter(e=>!e.free&&e.start<b&&e.end>a).forEach(e=>{const p=pc(e.start),l=w[w.length-1],on=e.start<=m&&e.end>m;if(l&&p-l.p<5){l.t.push(e.title);l.end=Math.max(l.end,e.end);l.on=l.on||on}else w.push({p,s:e.start,end:e.end,on,t:[e.title]})});
+  return {a,b,m,p:pc(m),w}}
+function rFlight(){const f=flightPlan(),short=x=>fmt12(x).replace(':00','');
+  return `<span class="fp" aria-hidden="true"><small>${short(f.a)}</small><span class="fp-r"><i class="fp-l" style="width:${f.p.toFixed(2)}%"></i><span class="fp-w" data-sb="fp">${f.w.map(w=>`<i class="${w.end<=f.m?'past':w.on?'on':''}" style="left:${w.p.toFixed(2)}%" data-v="${esc(w.t[0])}" data-e="${esc(w.t.length>1?'and '+w.t.slice(1).join(', '):'')}" data-l="${fmt12(w.s)} – ${fmt12(w.end)}"><svg viewBox="0 0 12 12"><path d="M6 1.6 11 10.4H1Z"/></svg></i>`).join('')}</span><i class="fp-p" style="left:${f.p.toFixed(2)}%"><svg viewBox="0 0 24 24"><path d="M22.4 12c0-.9-.9-1.6-2.1-1.6h-5.2L9.9 2.8H7.5l2.5 7.6H5.2L3.4 8H1.7l1.1 4-1.1 4h1.7l1.8-2.4H10l-2.5 7.6h2.4l5.2-7.6h5.2c1.2 0 2.1-.7 2.1-1.6Z"/></svg></i></span><small>${short(f.b)}</small></span>`}
 function tHero(){
   const tp=todayPct(),f=focusInfo(),n=new Date(),w=state.ovw,ga=goalAvg(),hs=habitNowAvg()??0,es=execScore(),todos=state.todos,done=todos.filter(t=>t.done).length,C=2*Math.PI*47;
   const now=f.k==='Happening now',sc=(go,p,v,l)=>`<button class="sc2" data-act="go" ${go} aria-label="${l}: ${v}. Open details"><span>${l}<b>${v}</b></span><i class="h-bar"><i style="width:${clamp(p,0,100)}%"></i></i></button>`;
   return `<section class="glass bt bt-hero" id="focus">
    <div class="h-top"><span>${DAYF[todayIdx()]}, ${MON[n.getMonth()]} ${n.getDate()}</span><button class="mini-x" data-act="ovCustom" aria-label="Customize overview" title="Customize overview">${ic('sliders','sm')}</button></div>
    <div class="h-mid"><div style="flex:1"><div class="clock" id="clock">${rClockText()}</div>
-     <button class="h-next" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${f.k}: ${esc(f.t)}. Open the planner"><b>${now||f.k==='Open time'?'':'Next: '}${esc(f.t)}</b><span>${esc(f.sub)}</span>${now?`<i class="h-bar"><i style="width:${clamp(f.pct,0,100)}%"></i></i>`:''}</button></div>
+     <button class="h-next" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${f.k}: ${esc(f.t)}, ${esc(f.sub)}. Open the planner">${rFlight()}<span class="fp-n"><b>${now||f.k==='Open time'?'':'Next: '}${esc(f.t)}</b><span>${now?esc(f.left):esc(f.sub.replace(/^Starts /,'').replace(/ · (Google Calendar|To-do)$/,''))}</span></span></button></div>
     <button class="h-ring" data-act="go" data-tab="today" title="Today: ${tp.done} of ${tp.tot} habits and to-dos are done" aria-label="Today ${tp.pct}% done. Open Today"><svg class="rings" viewBox="0 0 470 470" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">${Array.from({length:15},(_,i)=>`<circle cx="235" cy="235" r="${68+i*11}"/>`).join('')}</svg><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="47" fill="var(--ac)" stroke="color-mix(in srgb,var(--acInk) 18%,transparent)" stroke-width="10"/><circle cx="54" cy="54" r="47" fill="none" stroke="var(--acInk)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-tp.pct/100)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)"/></svg><span><b>${tp.pct}%</b>today</span></button></div>
    ${w.kpis?`<div class="h-sc">${sc('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,ga+'%','Goals')}${sc('data-tab="habits" data-target="habit-matrix"',hs,hs+'%','Habits')}${sc('data-tab="progress" data-target="exec-card"',es,es+'%','12-week')}${sc('data-tab="today"',todos.length?done/todos.length*100:0,`${done}/${todos.length}`,'To-dos')}</div>`:''}</section>`;
 }
