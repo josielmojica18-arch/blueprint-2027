@@ -960,6 +960,14 @@ html.light{--glass:var(--sf)}
 @container (max-height:150px){.bt-hero .clock{font-size:38px}.h-mid .h-next{margin-top:1px}.fp{height:19px;margin-bottom:-2px}.h-next .fp-n{margin-top:0}}
 @media(max-width:720px){.bt-hero .h-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}.bt-hero .h-mid>div{display:contents}.h-mid .h-next{grid-column:1/-1;order:3;margin-top:0}.h-next .fp-n{margin-top:5px}}
 .tm-row{position:relative;flex:none}.ovb .tm-row .tq{position:absolute;right:0;top:2px;flex-direction:row;gap:5px;min-height:36px;padding:0 11px 0 9px}.tm-row .tq::after{content:"";position:absolute;inset:-4px}
+/* pop-ups are solid, so the page never shows through the words */
+.modal{background:var(--sf);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* mental load */
+button.ml{position:relative;border:0;background:none;padding:0;min-height:30px;cursor:pointer}button.ml::after{content:"";position:absolute;inset:-8px -10px}
+.mld{display:grid;gap:12px}.mld-n{display:flex;align-items:baseline;gap:10px}.mld-n b{font-size:44px;font-weight:800;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums}.mld-n span{font-size:15px;font-weight:600;color:var(--mute)}
+.mld-b{display:block;height:6px;border-radius:3px;background:var(--sf3);overflow:hidden}.mld-b i{display:block;height:100%;border-radius:3px;transition:width .5s var(--out)}
+.mld-l{display:grid}.mld-l>div,.mld-f>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 0}.mld-l>div+div{border-top:1px solid var(--line)}.mld-l span,.mld-f span{min-width:0}.mld-l b,.mld-f b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mld-l small,.mld-f small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mld-l em{flex:none;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.mld h4{margin:4px 0 -4px;font-size:14px;font-weight:700}.mld-f{display:grid;gap:6px}.mld-f>div{background:var(--sf2);border-radius:12px;padding:6px 8px 6px 12px}.mld-f .btn{flex:none;min-height:36px;background:var(--sf3)}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1626,14 +1634,33 @@ function weekScore(w){const as=state.progress.areas;return as.length?Math.round(
 function execScore(){const n=doneWeeks()||1;let s=0;for(let w=0;w<n;w++)s+=weekScore(w);return Math.round(s/n)}
 function execNow(){return weekScore(curWeek()-1)}
 function todayCommitted(){const w=workload()[todayIdx()];return w.sch+w.todo}
+/* mental load: what is pressing on you now. Close and long to-dos weigh most, later ones barely count */
+function mlTodo(t,due=t.due){const d=due?daysTo(dkey(new Date()),due):99,m=Number(t.dur)||30;return (d<0?10:d===0?7:d<=6?3:.5)*(m<=15?.7:m>=60?1.4:1)}
+const mlPlanned=t=>state.todos.some(x=>x.pf==='talk:'+t.id&&!x.done);
+function mlTalk(t){if(t.delivered||t.prepared)return 0;const d=t.date?daysTo(dkey(new Date()),t.date):99;return d<0?0:(d<=7?14:d<=14?9:d<=30?5:1)*(mlPlanned(t)?.6:1)}
 function mentalLoad(){
-  const open=state.todos.filter(t=>!t.done).length,inbox=state.inbox.length,
-    talks=state.talks.filter(t=>!t.delivered&&!t.prepared).length,
-    dump=state.brainDump.split('\n').filter(x=>x.trim()).length;
-  const parts=[['Open to-dos',open,7],['Inbox items',inbox,6],['Unprepared talks',talks,8],['Brain dump lines',dump,3]];
-  const score=clamp(parts.reduce((a,p)=>a+p[1]*p[2],0),0,100);
-  return {score,parts};
-}
+  const tk=dkey(new Date()),open=state.todos.filter(t=>!t.done),at=(lo,hi)=>open.filter(t=>{const d=t.due?daysTo(tk,t.due):99;return d>=lo&&d<=hi}).sort((a,b)=>mlTodo(b)-mlTodo(a)),sum=(l,f)=>l.reduce((a,x)=>a+f(x),0);
+  const late=at(-9999,-1),now=at(0,0),wk=at(1,6),far=at(7,9999),talks=state.talks.filter(t=>mlTalk(t)>0).sort((a,b)=>mlTalk(b)-mlTalk(a)),dump=String(state.brainDump||'').split('\n').filter(x=>x.trim()).length,notes=state.inbox.length;
+  const wi=wakeInfo(),n=new Date(),m=n.getHours()*60+n.getMinutes(),from=Math.max(wi.wake,m),busy=busyHours(dayItems(new Date(n.getFullYear(),n.getMonth(),n.getDate())).filter(x=>!x.free&&x.kind!=='todo'&&x.end>from&&x.start<wi.bed).map(x=>({start:Math.max(x.start,from),end:Math.min(x.end,wi.bed)}))),left=wi.left*(state.lowEnergy?.7:1);
+  const two=(l,k)=>l.slice(0,2).map(x=>x[k]).join(', ')+(l.length>2?` +${l.length-2} more`:''),pl=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+  const parts=[['Overdue',sum(late,t=>mlTodo(t)),two(late,'text')],['Due today',sum(now,t=>mlTodo(t)),two(now,'text')],['Talks to prepare',sum(talks,mlTalk),two(talks,'title')],['Today’s calendar',left<.5?0:clamp((busy/left-.35)/.55,0,1)*25,`${fmtH(busy)} booked of the ${fmtH(wi.left)} left`],['Next 6 days',sum(wk,t=>mlTodo(t)),pl(wk.length,'to-do')],['Later',Math.min(8,sum(far,t=>mlTodo(t))),pl(far.length,'to-do')],['Loose thoughts',Math.min(12,dump*2)+Math.min(5,notes*.5),[dump?`${dump} not sorted`:'',notes?`${notes} sorted`:''].filter(Boolean).join(', ')]].map(p=>[p[0],Math.round(p[1]),p[2]]).filter(p=>p[1]>0).sort((a,b)=>b[1]-a[1]);
+  const score=clamp(parts.reduce((a,p)=>a+p[1],0),0,100);return {score,parts,late,now,talks,dump,notes}}
+const mlWord=v=>v>70?['Heavy','var(--redT)']:v>40?['Moderate','var(--amberT)']:['Light','var(--limeT)'];
+/* what would lower it most: only things you can do with one tap, and never putting off a high priority */
+function mlFixes(L){const tm=dkey(addDays(new Date(),1)),pr={low:0,med:1},o=[];
+  [...L.late,...L.now].filter(t=>t.pri!=='high'&&!t.rep&&!t.pf).map(t=>({k:'todo',id:t.id,n:mlTodo(t)-mlTodo(t,tm),p:pr[t.pri]??1,t:t.text,s:t.due<dkey(new Date())?'Overdue':'Due today',b:'Tomorrow'})).sort((a,b)=>b.n-a.n||a.p-b.p).slice(0,2).forEach(x=>o.push(x));
+  const d=Math.min(12,L.dump*2)-(Math.min(5,(L.notes+L.dump)*.5)-Math.min(5,L.notes*.5));if(L.dump)o.push({k:'sort',id:'',n:d,t:`Sort ${L.dump} thought${L.dump===1?'':'s'}`,s:'Brain dump',b:'Sort'});
+  const t=L.talks.find(t=>t.date&&!mlPlanned(t));if(t)o.push({k:'talk',id:t.id,n:mlTalk(t)*.4,t:t.title,s:'Talk on '+dayName(t.date),b:'Plan prep'});
+  return o.filter(x=>x.n>=1).sort((a,b)=>b.n-a.n).slice(0,3)}
+function mlBody(){const L=mentalLoad(),w=mlWord(L.score),fx=mlFixes(L);
+  return `<div class="mld-n"><b style="color:${w[1]}">${L.score}%</b><span>${w[0]}</span></div><i class="mld-b"><i style="width:${L.score}%;background:${w[1]}"></i></i>
+   ${L.parts.length?`<div class="mld-l">${L.parts.map(p=>`<div><span><b>${p[0]}</b><small>${esc(p[2])}</small></span><em>+${p[1]}</em></div>`).join('')}</div>`:'<p class="mute" style="margin:0">Nothing is weighing on you right now.</p>'}
+   ${fx.length?`<h4>What would lower it most</h4><div class="mld-f">${fx.map(x=>`<div><span><b>${esc(x.t)}</b><small>${esc(x.s)} · about ${Math.round(x.n)} less</small></span><button type="button" class="btn sm" data-ml="${x.k}" data-id="${esc(x.id)}">${x.b}</button></div>`).join('')}</div>`:L.score>40?'<p class="mute" style="margin:0;font-size:13.5px">Nothing quick to move. Finishing what’s due first will lower it.</p>':''}`}
+function mlRedraw(){const e=$('#mld');if(!e)return;const b=e.querySelector('.mld-n b'),was=b.textContent;e.innerHTML=mlBody();const t=e.querySelector('.mld-n b').firstChild;if(t.data!==was)nxRoll(t,was,t.data)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ml]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.ml,id=b.dataset.id;
+  if(k==='talk'){closeModal();openPrep(id);return}
+  if(k==='sort'){A.sortDump({dataset:{}});save();render();mlRedraw();return}
+  const t=byId(state.todos,id);if(!t)return;const was=t.due;t.due=dkey(addDays(new Date(),1));save();render();mlRedraw();toast('Moved to tomorrow',false,()=>{const x=byId(state.todos,id);if(x)x.due=was;save();render();mlRedraw()});if(t.time)setTimeout(()=>warnConflicts('todo',id),0)},true);
 function famStats(){let d=0,t=0;state.families.forEach(f=>f.done.forEach(x=>{t++;if(x)d++}));return {d,t}}
 function monthVisits(m){let sch=0,done=0;state.families.forEach(f=>f.months.forEach((mm,r)=>{if(mm===m){sch++;if(f.done[r])done++}}));return {sch,done}}
 function cycleDiff(){return Math.round((weekStart(new Date())-CYCLE_START)/(7*864e5))}
@@ -1892,22 +1919,6 @@ function rWorkload(){
     ${tds.map(t=>`<div class="row between"><span class="row" style="gap:7px"><i style="width:8px;height:8px;border-radius:2px;background:#A3E635;display:inline-block"></i>${esc(t.text)}</span><span class="mute">${t.dur}m</span></div>`).join('')}
     ${!evs.length&&!tds.length?'<div class="faint">Nothing on this day.</div>':''}</div>
    <button class="ilink" data-act="go" data-tab="planner" data-view="hourly" data-target="cal">${ic('calendar','sm')}Open ${DAYF[d]} in the planner${ic('arrowR','sm')}</button></div>`;
-}
-function rSide(){
-  const ml=mentalLoad(),mc=ml.score>70?'#FB7185':ml.score>40?'#FBBF24':'#10B981';
-  const q=(k,icon,label)=>`<button class="${state[k]?'on':''}" data-act="qt" data-v="${k}" aria-pressed="${!!state[k]}">${ic(icon)}${label}</button>`;
-  return `<aside class="side"><section class="glass card emerald">
-   <div class="card-h"><h3>${ic('clock')}Time availability</h3></div>
-   ${rDial()}
-   <div class="faint" style="font-size:12px;margin-top:-4px">Time left before bed, minus what's still planned today.${state.lowEnergy?' Low-Energy counts 70% of it.':''}</div>
-   <div class="qt">${q('lowEnergy','bolt','Low-Energy')}${q('alertMode','shield','Alert Check')}${q('sleep1030','moon','10:30 Sleep')}${q('brainDumpOpen','pen','Brain Dump')}</div>
-   ${state.brainDumpOpen?`<textarea data-bind="brainDump" placeholder="Empty your head here…" aria-label="Brain dump" id="bd-side">${esc(state.brainDump)}</textarea>`:''}
-   <hr class="sep">${rWorkload()}<div class="grow-gap"></div><hr class="sep">
-   <button class="collapse-h" data-act="toggle" data-path="mentalOpen"><span class="row" style="gap:7px">${ic('brain','sm')}Mental weight load</span><span class="row" style="gap:6px"><b style="color:${mc}">${ml.score}%</b>${ic('chev','sm chev '+(state.mentalOpen?'open':''))}</span></button>
-   <div class="meter"><i style="width:${ml.score}%;background:linear-gradient(90deg,#10B981,${mc})"></i></div>
-   ${state.mentalOpen?'':`<div class="faint" style="font-size:12px">${ml.parts.map(p=>p[1]+' '+(p[1]===1?p[0].toLowerCase().replace(/s$/,'').replace('lines','line'):p[0].toLowerCase())).join(' · ')}. Over 70% is heavy.</div>`}
-   ${state.mentalOpen?`<div class="stack" style="gap:5px;font-size:13px">${ml.parts.map((p,i)=>`<button class="row between link" style="padding:4px 6px;width:100%" data-act="go" ${['data-tab="overview" data-target="todo-card"','data-tab="overview" data-target="inbox-card"','data-tab="goals" data-filter="Spiritual" data-target="talks-card"','data-tab="overview" data-open="brainDumpOpen" data-target="bd-side"'][i]}><span class="mute">${p[0]}</span><b>${p[1]} <span class="faint" style="font-weight:500">· ${Math.min(100,p[1]*p[2])}%</span></b></button>`).join('')}<div class="faint" style="font-size:12px">${ml.score>70?'Heavy: clear the inbox and finish one high-priority item.':ml.score>40?'Moderate: a quick brain dump will help.':'Light: you have room to think.'}</div></div>`:''}
-  </section></aside>`;
 }
 const OV_NAMES=[['focus','Today and clock'],['kpis','Score chips'],['trend','Goals'],['side','Free today'],['todos','To-do'],['inbox','Brain dump'],['wheel','Wheel of life']];
 /* ================= OVERVIEW: bento tiles ================= */
@@ -2291,9 +2302,9 @@ function weekStrip(){
   return `<button class="ws link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="Your next 7 days at a glance. Open the planner"><div class="ws-g">${ticks.join('')}</div><div class="ws-cols" data-sb="ws">${cols}</div></button>`;
 }
 function tTime(){
-  const wi=wakeInfo(),ml=mentalLoad(),mc=ml.score>70?'var(--redT)':ml.score>40?'var(--amberT)':'var(--limeT)';
+  const wi=wakeInfo(),ml=mentalLoad(),w=mlWord(ml.score);
   return `<section class="glass bt bt-time emerald" id="time-card">
-   <div class="bt-h"><h3>${ic('clock')}Free today</h3><span class="ml" style="color:${mc}" title="Mental weight load: ${ml.score}%">${ic('brain','sm')}${ml.score}%</span></div>
+   <div class="bt-h"><h3>${ic('clock')}Free today</h3><button class="ml" data-act="mlOpen" style="color:${w[1]}" title="Mental load: ${w[0].toLowerCase()}" aria-label="Mental load ${ml.score}%, ${w[0].toLowerCase()}. See why">${ic('brain','sm')}<span>${ml.score}%</span></button></div>
    <div class="tm-row"><button class="tm-big link" data-act="go" data-tab="planner" data-view="hourly" data-target="cal" aria-label="${fmtH(wi.free)} free. Open the planner"><b>${fmtH(wi.free)}</b><small>until ${fmt12(wi.bed%1440)} · ${fmtH(wi.planned)} planned</small></button><button class="tq ${state.lowEnergy?'on':''}" data-act="qt" data-v="lowEnergy" aria-pressed="${!!state.lowEnergy}" title="Count only 70% of the time you have left today">${ic('bolt','sm')}<span>Low energy</span></button></div>
    ${weekStrip()}</section>`;
 }
@@ -3047,6 +3058,7 @@ const A={
   goalStep(el){const g=byId(state.goals,el.dataset.id);if(!g||!isSteps(g))return;const x=g.steps[+el.dataset.i];if(!x)return;x.done=!x.done;recordHistory();if(x.done)toast(g.steps.every(y=>y.done)?`${g.name}: all steps done`:`Done: ${x.t}`)},
   goalPct(el){const g=byId(state.goals,el.dataset.id);if(!g)return;g.progress=clamp(Math.round((g.progress+5*(+el.dataset.v))/5)*5,0,100);recordHistory()},
   awake(el){state.awake=clamp(state.awake+0.5*(+el.dataset.v),8,20)},
+  mlOpen(){openModal({title:'Mental load',fields:[{type:'html',html:`<div class="full mld" id="mld">${mlBody()}</div>`}],okText:null,cancelText:'Close'});return 'skip'},
   qt(el){const k=el.dataset.v;state[k]=!state[k];
     if(k==='lowEnergy')toast(state.lowEnergy?'Low energy on: counting 70% of the time you have left':'Low energy off');
     if(k==='brainDumpOpen'&&state.brainDumpOpen)setTimeout(()=>$('#bd-side')?.focus(),50)},
