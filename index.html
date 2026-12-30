@@ -968,6 +968,13 @@ button.ml{position:relative;border:0;background:none;padding:0;min-height:30px;c
 .mld-b{display:block;height:6px;border-radius:3px;background:var(--sf3);overflow:hidden}.mld-b i{display:block;height:100%;border-radius:3px;transition:width .5s var(--out)}
 .mld-l{display:grid}.mld-l>div,.mld-f>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 0}.mld-l>div+div{border-top:1px solid var(--line)}.mld-l span,.mld-f span{min-width:0}.mld-l b,.mld-f b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mld-l small,.mld-f small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mld-l em{flex:none;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 .mld h4{margin:4px 0 -4px;font-size:14px;font-weight:700}.mld-f{display:grid;gap:6px}.mld-f>div{background:var(--sf2);border-radius:12px;padding:6px 8px 6px 12px}.mld-f .btn{flex:none;min-height:36px;background:var(--sf3)}
+/* a goal that arrived, and the logbook */
+.ldg{position:relative;display:block;flex:1;height:24px;min-width:60px}.ldg::before,.ldg-l{content:"";position:absolute;left:0;right:12px;top:11px;height:2.5px;border-radius:2px;background:var(--sf3)}.ldg-l{background:var(--ac);transform-origin:0 50%}
+.ldg-p{position:absolute;right:0;top:0;width:24px;height:24px}.ldg-p svg{display:block;width:100%;height:100%;fill:var(--acT)}
+.gc-c>.ldg{flex:none}.gc-v .arr{font-size:26px;letter-spacing:-.03em}.gm-v .arr{font-size:22px;letter-spacing:-.03em}.ldg-r{display:flex;align-items:center;gap:14px}.gcount .ldg-b{margin-left:auto}.btn.ldg-b{flex:none;min-height:32px}
+.ovb .gm-v:has(.arr) .gm-st{color:var(--mute)}
+.lgos{display:grid;gap:8px}.lgo{display:flex;align-items:center;gap:13px;min-height:58px;padding:9px 14px;border-radius:14px;background:var(--sf2);text-align:left}.lgo>.ico{flex:none;color:var(--acT)}.lgo b,.lgb b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.lgo small,.lgb small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);line-height:1.35}.lgo:active{background:var(--sf3)}.lgos .ilink{justify-self:start;min-height:36px;color:var(--mute)}
+#lgb h4{margin:12px 0 2px;font-size:13px;font-weight:700;color:var(--mute)}#lgb h4:first-child{margin-top:0}.lgb{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 0}.lgb+.lgb{border-top:1px solid var(--line)}.lgb time{flex:none;width:50px;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}.lgb>span{flex:1;min-width:0}.lgb .btn,.lgb .mini-x{flex:none}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1452,7 +1459,8 @@ function normalize(raw){
   s.tabs.forEach(t=>{if(t.kind!=='builtin'){t.kind=t.kind==='checklist'?'checklist':'note';if(!isObj(s.notes[t.id]))s.notes[t.id]={text:'',items:[]};if(!Array.isArray(s.notes[t.id].items))s.notes[t.id].items=[];if(typeof s.notes[t.id].text!=='string')s.notes[t.id].text='';}});
   if(!s.tabs.some(t=>t.id===s.activeTab)) s.activeTab=s.tabs[0]?.id||'overview';
   const fixArr=(arr,fn)=>Array.isArray(arr)?arr.filter(isObj).map(fn):[];
-  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'||/^debt:/.test(g.src||'')?g.src:'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
+  s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'||/^debt:/.test(g.src||'')?g.src:'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1)),...(g.at==='-'||parseD(g.at)?{at:g.at}:{}),...(g.keep?{keep:true}:{})}));
+  s.logbook=raw&&Array.isArray(raw.logbook)?fixArr(raw.logbook,x=>({id:String(x.id||uid()),name:String(x.name||'Goal'),area:AREAS.includes(x.area)?x.area:'Growth',at:parseD(x.at)?x.at:'-',how:String(x.how||''),g:isObj(x.g)?x.g:null})):null;
   if(!s.migSteps){s.goals.forEach(g=>{if(g.type==='slider'&&/leadership course/i.test(g.name)&&!g.steps.length){const k=Math.round(g.progress/100*8);g.type='steps';g.steps=Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<k}))}});s.migSteps=true}
   s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length;if(g.type==='steps'&&!g.steps.length)g.type='slider'});
   s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done,...(t.done&&parseD(t.dd)?{dd:t.dd}:{}),...(t.pid?{pid:String(t.pid)}:{}),...(t.tac?{tac:String(t.tac)}:{}),...(Number(t.tw)>0?{tw:Number(t.tw)}:{}),...(typeof t.star==='string'&&t.star?{star:t.star}:{}),...(REPS.some(x=>x[0]&&x[0]===t.rep)&&(parseD(t.ro)||parseD(t.due))?{rep:t.rep,ro:parseD(t.ro)?t.ro:t.due,rd:clamp(Number(t.rd)||parseD(t.ro||t.due).getDate(),1,31),rt:/^\d\d:\d\d$/.test(t.rt||'')?t.rt:'',rid:String(t.rid||t.id||uid())}:{}),...(t.nx?{nx:String(t.nx)}:{}),...(typeof t.pf==='string'&&t.pf?{pf:t.pf,pa:String(t.pa||''),...(t.pm?{pm:true}:{})}:{})}));
@@ -1500,7 +1508,7 @@ function loadState(){
   try{return normalize(raw)}catch(e){console.error(e);return defaults()}
 }
 let saveTimer=null;
-function save(touch=true){if(touch){prepSync();gmSync();if(state&&state.goals)recordHistory();localVer++;try{gpushSoon()}catch(e){}if(sync.enabled){sync.dirty=true;saveSync();schedulePush()}}clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}},150)}
+function save(touch=true){if(touch){prepSync();gmSync();if(state&&state.goals)goalArrive();if(state&&state.goals)recordHistory();localVer++;try{gpushSoon()}catch(e){}if(sync.enabled){sync.dirty=true;saveSync();schedulePush()}}clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}},150)}
 function setPath(path,val){const ks=path.split('.');let o=state;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(o==null)return}o[ks[ks.length-1]]=val}
 function getPath(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],state)}
 
@@ -1567,7 +1575,17 @@ function goalCounter(g){if(g.target<=7&&g.days){const ti=todayIdx();return `<div
   return `<div class="counter"><button data-act="goalCount" data-id="${g.id}" data-v="-1" aria-label="Undo one for ${esc(g.name)}">−</button><b class="${P('gcnt'+g.id).trim()}">${g.count}/${g.target}</b><button data-act="goalCount" data-id="${g.id}" data-v="1" aria-label="Log one for ${esc(g.name)}">+</button></div>`}
 function goalPctStep(g){return `<div class="counter"><button data-act="goalPct" data-id="${g.id}" data-v="-1" aria-label="Lower ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">−5%</button><button data-act="goalPct" data-id="${g.id}" data-v="1" aria-label="Raise ${esc(g.name)} by 5%" style="width:auto;padding:0 9px">+5%</button></div>`}
 function goalWeeks(g){const w=g.weeks.slice(-6);if(!w.length)return '';return `<span class="spark" title="Past weeks: ${w.map(x=>x.count+'/'+x.target).join(', ')}">${w.map(x=>{const v=clamp(x.count/x.target*100,0,100);return `<i style="height:${Math.max(2,v/100*18)}px;background:${v>=100?'#A3E635':'#22D3EE'}"></i>`}).join('')}</span>`}
-const goalAvg=()=>state.goals.length?Math.round(state.goals.reduce((a,g)=>a+goalVal(g),0)/state.goals.length):0;
+/* a goal has arrived when nothing is left to do. Weekly counters start over, so they never arrive */
+function goalDone(g){if(isCount(g))return false;if(isAuto(g)){if(g.src==='visits'){const q=roundStats();return q.n>0&&q.d>=q.n}const d=debtOf(g.src);return !!d&&d.total>0&&d.paid>=d.total}return isSteps(g)?g.steps.every(x=>x.done):g.type!=='steps'&&g.progress>=100}
+/* at is the day it arrived. '-' = it was already finished before the app kept dates */
+function goalArrive(){const td=dkey(new Date()),old=!Array.isArray(state.logbook);if(old)state.logbook=[];state.goals.forEach(g=>{if(goalDone(g)){if(!g.at)g.at=old?'-':td}else{delete g.at;delete g.keep}})}
+const liveGoals=()=>state.goals.filter(g=>!goalDone(g));
+const arrDay=at=>{const d=parseD(at);return d?`${MON[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?`, ${d.getFullYear()}`:''}`:''};
+const goalHow=g=>{if(isAuto(g)){if(g.src==='visits'){const q=roundStats();return `${q.n} visits`}const d=debtOf(g.src);return d?`${money(d.total)} paid`:''}return isSteps(g)?`${g.steps.length} step${g.steps.length===1?'':'s'}`:''};
+/* the finished route, with the plane parked at its end */
+const ldg=()=>`<span class="ldg" aria-hidden="true"><i class="ldg-l"></i><i class="ldg-p"><svg viewBox="0 0 24 24"><path d="M22.4 12c0-.9-.9-1.6-2.1-1.6h-5.2L9.9 2.8H7.5l2.5 7.6H5.2L3.4 8H1.7l1.1 4-1.1 4h1.7l1.8-2.4H10l-2.5 7.6h2.4l5.2-7.6h5.2c1.2 0 2.1-.7 2.1-1.6Z"/></svg></i></span>`;
+const ldgBtn=g=>isAuto(g)&&g.src==='visits'?'':`<button class="btn sm ldg-b ${g.keep?'':'pri'}" data-act="goalNext" data-id="${g.id}" aria-label="What’s next for ${esc(g.name)}">${g.keep?'Options':'What’s next'}</button>`;
+const goalAvg=()=>{const l=liveGoals();return l.length?Math.round(l.reduce((a,g)=>a+goalVal(g),0)/l.length):state.goals.length?100:0};
 function recordHistory(){const k=dkey(new Date());if(!state.goals.length){delete state.history[k];return}state.history[k]=goalAvg();const ks=Object.keys(state.history).sort();if(ks.length>800)ks.slice(0,ks.length-800).forEach(k=>delete state.history[k])}
 function histAt(d){for(let i=0;i<420;i++){const v=state.history[dkey(addDays(d,-i))];if(v!=null)return v}return null}
 function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))}
@@ -1760,7 +1778,7 @@ function rKpis(){
   const prev=histAt(addDays(new Date(),-7)),delta=prev==null?null:ga-prev;
   const k=(go,pct,color,val,label,sub)=>`<button class="glass kpi" data-act="go" ${go} aria-label="${label}: ${val}. Open details">${ring(pct,color,58,7)}<div><b>${val}</b><span>${label}</span>${sub?`<div style="font-size:11.5px;font-weight:700;color:${sub[1]}">${sub[0]}</div>`:''}</div>${ic('arrowR','sm go')}</button>`;
   return `<section class="kpis">
-   ${k('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,COLORS.cyan,ga+'%','Goal progress',delta==null?[`Average of ${state.goals.length} goals`,'var(--mute)']:[`${delta>=0?'+':''}${delta} pts vs last week`,delta>=0?'var(--limeT)':'var(--red)'])}
+   ${k('data-tab="goals" data-filter="All" data-target="goal-cards"',ga,COLORS.cyan,ga+'%','Goal progress',delta==null?[`Average of ${liveGoals().length} goals`,'var(--mute)']:[`${delta>=0?'+':''}${delta} pts vs last week`,delta>=0?'var(--limeT)':'var(--red)'])}
    ${k('data-tab="habits" data-target="habit-matrix"',hs,SC(hs),hs+'%','Habit score',[`This week · ${SCW(hs)}`,SCT(hs)])}
    ${k('data-tab="progress" data-target="exec-card"',es,SC(es),es+'%','12-week execution',[(curWeek()>1?`Weeks 1–${curWeek()-1} · `:'Week 1 so far · ')+SCW(es),SCT(es)])}
    ${k('data-tab="overview" data-target="todo-card"',tp,COLORS.cyan,`${done}/${todos.length}`,'To-dos done',[`${todos.length-done} still open`,'var(--mute)'])}</section>`;
@@ -1785,7 +1803,7 @@ function rTrend(){
   return `<section class="glass card trend-card">
    <div class="card-h"><h3>${ic('trend')}${state.activeTab==='overview'&&isFit()?'Goals':'Goal progress trend'}</h3>
     <div class="pills">${[['week','Week'],['12wk','12-Week'],['year','Year']].map(([k,l])=>`<button class="pill ${state.trendRange===k?'on':''}" data-act="trendRange" data-v="${k}">${l}</button>`).join('')}</div></div>
-   <div class="row" style="gap:16px"><div class="big-num" style="color:var(--cyanT)">${last.v}%</div><div class="mute" style="font-size:13px">average across ${state.goals.length} goals<br>${enough?`<b style="color:${ch>=0?'var(--limeT)':'var(--red)'}">${ch>=0?'+':''}${ch} pts</b> over this range`:'No trend yet'}</div></div>
+   <div class="row" style="gap:16px"><div class="big-num" style="color:var(--cyanT)">${last.v}%</div><div class="mute" style="font-size:13px">average across ${liveGoals().length} active goal${liveGoals().length===1?'':'s'}<br>${enough?`<b style="color:${ch>=0?'var(--limeT)':'var(--red)'}">${ch>=0?'+':''}${ch} pts</b> over this range`:'No trend yet'}</div></div>
    ${enough?'':`<div class="empty">The app saves one point on each day you update a goal. The line appears once two days have points.</div>`}
    ${!enough?'':`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Goal progress trend">
     <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".26"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient></defs>
@@ -1795,7 +1813,7 @@ function rTrend(){
     ${pts.map((p,i)=>`<text x="${xs(i)}" y="${H-6}" text-anchor="middle">${p.l}</text>`).join('')}
    </svg>`}
    <hr class="sep">
-   <div class="row between"><button class="collapse-h" data-act="toggle" data-path="goalsOpen" style="width:auto">Active goals <span class="badge">${state.goals.length}</span>${ic('chev','sm chev '+(state.goalsOpen?'open':''))}</button>
+   <div class="row between"><button class="collapse-h" data-act="toggle" data-path="goalsOpen" style="width:auto">Goals <span class="badge">${state.goals.length}</span>${ic('chev','sm chev '+(state.goalsOpen?'open':''))}</button>
     ${state.goalsOpen?`<button class="btn sm ${state.goalsEdit?'on':''}" data-act="toggle" data-path="goalsEdit">${ic('edit','sm')}${state.goalsEdit?'Done':'Edit'}</button>`:''}</div>
    ${state.goalsOpen?`<div class="stack">${goalsList}</div>`:''}
   </section>`;
@@ -2032,7 +2050,7 @@ function nxPaint(app,html){
       e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,delay:hold,easing:'cubic-bezier(.22,1.1,.36,1)',fill:'backwards'})})}}
 /* ---------- moments: show what a tap changed ---------- */
 let whLast=null,lkSeen=null,gmSeen=null;
-function nxJoy(tabCh){const wait=tabCh||nxPaint.moved?560:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
+function nxJoy(tabCh){const wait=tabCh||nxPaint.moved?560:0;try{joyWheel(wait);joyLinks(wait);joyWater(wait+(modalCfg?260:0));joyWeek(wait);joyLand(wait);joyTop3(wait);joyQuick()}catch(e){console.error(e)}}
 /* wheel: a slice stretches to its new score, with a faint line where it was */
 function joyWheel(wait){const svg=document.querySelector('#wheel-card .wh-c');if(!svg||ui.whOpen!=null)return;const now=state.wheel.map(w=>w.cur),was=whLast;whLast=now;if(!was||was.length!==now.length||nxCalm()||document.hidden)return;
   const n=now.length,sl=360/n,st=8.8,C=120,P=(a,r)=>{const t=(a-90)*Math.PI/180;return (C+Math.cos(t)*r).toFixed(2)+','+(C+Math.sin(t)*r).toFixed(2)};let hit=0;
@@ -2075,6 +2093,14 @@ function weekHits(){const m=new Map(),C=curWeek()-1,ti=todayIdx(),acts=GM().a.fl
 const WKSEL={g:i=>`#gc-${CSS.escape(i)},#ov-g-${CSS.escape(i)}`,t:i=>`.pg .tactic[data-k="tc-${CSS.escape(i)}"]`,h:i=>`.hw-r:has([data-lks="h${CSS.escape(i)}"])`};
 function joyWeek(wait){const now=weekHits(),was=wkWas;wkWas=now;if(!was)return;now.forEach((v,k)=>{if(v&&was.get(k)===false)wkNew.add(k);else if(!v)wkNew.delete(k)});
   if(document.hidden||modalCfg||ui.quick)return;let n=0;[...wkNew].forEach(k=>{if(k[0]==='t'&&pgWeek()!==curWeek())return;const e=document.querySelector(WKSEL[k[0]](k.slice(1)));if(!e)return;wkNew.delete(k);if(!nxCalm())shine(e,wait+260+n++*140)})}
+/* a goal arrives: the plane comes down onto the line and rolls to the end, once, the next time its card is on screen */
+let ldWas=null,ldNew=new Set();
+function joyLand(wait){const now=new Map(state.goals.map(g=>[g.id,goalDone(g)])),was=ldWas;ldWas=now;if(!was)return;now.forEach((v,k)=>{if(v&&was.get(k)===false)ldNew.add(k);else if(!v)ldNew.delete(k)});ldNew.forEach(k=>{if(!now.has(k))ldNew.delete(k)});
+  if(document.hidden||modalCfg||ui.quick)return;let n=0;[...ldNew].forEach(k=>{const c=document.querySelector(WKSEL.g(k)),q=c&&c.querySelector('.ldg');if(!q)return;ldNew.delete(k);if(!nxCalm())land(c,q,wait+120+n++*260)})}
+function land(c,q,dl){const p=q.querySelector('.ldg-p'),l=q.querySelector('.ldg-l'),W=q.offsetWidth-24,T=2300,o={duration:T,delay:dl,fill:'backwards'},x=[-1,-.78,-.56,-.36,-.2,-.08,-.02,0],y=[-26,-20,-13,-6,0,0,0,0],a=[5,6,7,5,0,0,0,0],z=[1.3,1.25,1.17,1.08,1,1,1,1],t=[0,.13,.27,.41,.54,.69,.85,1];
+  p.animate(x.map((v,i)=>({transform:`translate(${v*W}px,${y[i]}px) rotate(${a[i]}deg) scale(${z[i]})`,opacity:i?1:0,offset:t[i]})),o);
+  l.animate(x.map((v,i)=>({transform:`scaleX(${1+v})`,offset:t[i]})),o);
+  c.querySelectorAll('.arr,.ldg-b,.gm-st,.gc-v>span,.gc-n').forEach(e=>e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:420,delay:dl+T*.8,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}));setTimeout(haptic,dl+T*.54)}
 function shine(e,dl){const w=document.createElement('i');w.className='shine nx-in';w.setAttribute('aria-hidden','true');w.innerHTML='<u></u>';if(getComputedStyle(e).position==='static')e.style.position='relative';e.append(w);
   w.firstChild.animate([{transform:'translateX(-110%) skewX(-18deg)'},{transform:'translateX(260%) skewX(-18deg)'}],{duration:950,delay:dl,fill:'both',easing:'cubic-bezier(.45,.05,.35,1)'}).onfinish=()=>w.remove()}
 /* Top 3 all done: color ripples out from the last check */
@@ -2239,7 +2265,8 @@ function goalSpark(){
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${spline(idx.map(i=>[xs(i),ys(pts[i])]))}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/></svg>`}
 function goalMini(g){
   let val,ctl;
-  if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`${autoBar(g)}<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button>`;const st=autoStatus(g);val+=`<span class="gm-st" style="color:${st[1]}">${esc(st[0])}</span>`}
+  if(goalDone(g)){val=`<span class="arr">Arrived</span><span class="gm-st">${arrDay(g.at)}</span>`;ctl=`<div class="ldg-r">${ldg()}${ldgBtn(g)}</div>`}
+  else if(isAuto(g)){const a=autoInfo(g);val=`${a.pct}<small>%</small>`;ctl=`${autoBar(g)}<button class="ilink gm-link" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}">${ic('chain','sm')}${esc(a.label)}</button>`;const st=autoStatus(g);val+=`<span class="gm-st" style="color:${st[1]}">${esc(st[0])}</span>`}
   else if(isCount(g)){val=`${g.count}<small>/${g.target} this week</small>`;val+=`<span class="gm-st" style="color:${paceText(g)[1]}">${paceText(g)[0]}</span>`;ctl=goalCounter(g)}
   else if(isSteps(g)){const d=g.steps.filter(x=>x.done).length;val=`${d}<small>/${g.steps.length} steps</small>`;ctl=goalSteps(g)}
   else{val=`${g.progress}<small>%</small>`;ctl=goalPctStep(g)}
@@ -2396,9 +2423,10 @@ function rCC(){
    ${log.length?`<div class="stack" style="gap:4px"><div class="faint" style="font-size:12px;font-weight:700">Recent</div>${log.map(x=>`<div class="row between" style="font-size:13px;padding:5px 8px;border-radius:10px;background:var(--chip)"><span>${esc(x.n)} <span class="faint">· ${esc(fmtDate(x.d))}</span></span><span class="row" style="gap:8px"><b style="color:${x.k==='pay'?'var(--limeT)':'var(--emT)'}">${money(x.amt)}</b><button class="mini-x" data-act="ccUndo" data-id="${x.id}" ${x.did?`data-did="${esc(x.did)}"`:''} aria-label="Remove this entry" title="Remove (undoes it)">${ic('x','sm')}</button></span></div>`).join('')}</div>`:''}</section>`;
 }
 function goalCard(g){
-  const st=isAuto(g)?autoStatus(g):isCount(g)?paceText(g):null,a=isAuto(g)?autoInfo(g):null,behind=st&&/med/.test(st[1]);
-  const val=a?`${a.pct}<small>%</small>`:isCount(g)?`${g.count}<small>/${g.target} this week</small>`:isSteps(g)?`${g.steps.filter(x=>x.done).length}<small>/${g.steps.length} steps</small>`:`${g.progress}<small>%</small>`;
-  const ctl=a?`${autoBar(g)}<button class="gc-src" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}"><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`
+  const dn=goalDone(g),vis=isAuto(g)&&g.src==='visits',st=dn?[arrDay(g.at),'']:isAuto(g)?autoStatus(g):isCount(g)?paceText(g):null,a=isAuto(g)?autoInfo(g):null,behind=st&&/med/.test(st[1]);
+  const val=dn?'<span class="arr">Arrived</span>':a?`${a.pct}<small>%</small>`:isCount(g)?`${g.count}<small>/${g.target} this week</small>`:isSteps(g)?`${g.steps.filter(x=>x.done).length}<small>/${g.steps.length} steps</small>`:`${g.progress}<small>%</small>`;
+  const ctl=dn?`${ldg()}${vis?`<button class="gc-src" data-act="go" ${a.go}><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`:`<div class="gcount"><span class="gc-n">${esc(goalHow(g))}</span>${ldgBtn(g)}</div>`}`
+    :a?`${autoBar(g)}<button class="gc-src" data-act="go" ${a.go} title="Updates automatically from ${esc(a.src)}"><span>${esc(a.label)}</span>${ic('arrowR','sm')}</button>`
     :isCount(g)?`<div class="gcount">${goalCounter(g)}${goalWeeks(g)}</div>`:isSteps(g)?`<div class="gsteps">${goalSteps(g)}</div>`
     :`<div class="meter"><i style="width:${g.progress}%"></i></div><div class="gcount">${goalPctStep(g)}<span class="gc-n">Set by hand</span></div>`;
   return `<div class="glass gc" id="gc-${g.id}"><div class="gc-h"><span>${esc(g.area)}${(h=>h&&isCount(g)?`<span class="syn" title="Synced with the habit ${esc(h.name)}">${ic('chain','sm')}${esc(h.name)}</span>`:'')(linkHabit(g.id))}</span><button class="mini-x" data-act="edit" data-kind="goal" data-id="${g.id}" aria-label="Edit ${esc(g.name)}">${ic('edit','sm')}</button></div>
@@ -2420,14 +2448,31 @@ function goalTools(){
    ${tile('moon','Sleep and gym','Health','gym-card',gd,`/7 gym days`,`Today: ${esc(gy.l||'Rest')} · ${fmtH(hrs)} sleep`,pips(7,i=>state.gym[i].done))}
    ${tile('dollar','Debt payoff','Finance','cc-card',state.debts.length?money(T-Pd):'None',state.debts.length?'left':'',state.debts.length?`${money(Pd)} paid of ${money(T)}`:'Add a debt to track it',T?bar(clamp(Math.round(Pd/T*100),0,100)):'')}
    ${tile('checklist','Execution steps','Growth','step-card',sd,`/${state.stepper.length} done`,sn?`Next: ${esc(sn.text)}`:state.stepper.length?'All steps done':'Add your first step',pips(state.stepper.length,i=>state.stepper[i].done))}</div>`}
+const logBtn=c=>(state.logbook||[]).length||state.goals.some(g=>goalDone(g)&&!(isAuto(g)&&g.src==='visits'))?`<button class="${c}" data-act="logOpen">${ic('book','sm')}Logbook${state.logbook.length?` <b>${state.logbook.length}</b>`:''}</button>`:'';
+function logBody(){const l=[...state.logbook].sort((a,b)=>(b.at==='-'?'':b.at).localeCompare(a.at==='-'?'':a.at));if(!l.length)return '<p class="mute" style="margin:0">Nothing here yet. When a goal arrives, tap What’s next on its card and move it here.</p>';
+  let y;return l.map(x=>{const d=parseD(x.at),yr=d?String(d.getFullYear()):'Date not saved',h=yr!==y?`<h4>${yr}</h4>`:'';y=yr;return `${h}<div class="lgb"><time>${d?`${MON[d.getMonth()]} ${d.getDate()}`:'–'}</time><span><b>${esc(x.name)}</b><small>${esc([x.area,x.how].filter(Boolean).join(' · '))}</small></span>${x.g?`<button type="button" class="btn sm" data-lg="back" data-id="${esc(x.id)}">Bring back</button>`:''}<button type="button" class="mini-x" data-lg="del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.name)} from the logbook">${ic('trash','sm')}</button></div>`}).join('')}
+function logDraw(){const e=$('#lgb');if(e)e.innerHTML=logBody()}
+/* off the active list, date kept. Undo puts it back where it was */
+function goalLog(g,quiet){const i=state.goals.indexOf(g);if(i<0)return;const e={id:uid(),name:g.name,area:g.area,at:g.at||'-',how:goalHow(g),g:JSON.parse(JSON.stringify(g))};state.goals.splice(i,1);state.logbook.push(e);save();render();
+  if(!quiet)toast('Moved to your logbook',false,()=>{if(byId(state.goals,g.id))return;state.logbook=state.logbook.filter(x=>x.id!==e.id);state.goals.splice(Math.min(i,state.goals.length),0,g);save();render();logDraw()})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lg]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.lg,id=b.dataset.id;
+  if(k==='back'||k==='del'){const i=state.logbook.findIndex(x=>x.id===id),x=state.logbook[i];if(!x)return;state.logbook.splice(i,1);
+    const put=k==='back'&&!byId(state.goals,x.g.id);if(put)state.goals.push({...x.g,keep:true});save();render();logDraw();
+    toast(k==='back'?'Back on your goals':'Deleted from the logbook',false,()=>{if(put)state.goals=state.goals.filter(g=>g.id!==x.g.id);if(!byId(state.logbook,x.id))state.logbook.splice(i,0,x);save();render();logDraw()});return}
+  const g=byId(state.goals,id);closeModal();if(!g)return;
+  if(k==='log')goalLog(g);
+  else if(k==='next')A.addGoal({dataset:{old:g.id}});
+  else if(k==='keep'){g.keep=true;save();render()}
+  else if(k==='undo'){if(isSteps(g))g.steps.at(-1).done=false;else g.progress=95;save();render()}},true);
 function rGoals(){
   const f=state.goalFilter,all=f==='All',mp=f==='Map'?rGoalMap():null,gl=state.goals.filter(g=>all||g.area===f),fit=isFit();
   const W=[['Growth',`<section class="glass card" id="step-card"><div class="card-h"><h3>${ic('checklist')}Execution steps</h3><span class="badge">${state.stepper.filter(s=>s.done).length}/${state.stepper.length}</span></div>${stepperHTML(state.stepper,'stepper')}</section>`],
     ['Spiritual',rShepherding()],['Spiritual',rTalks()],['Health',rSleepGym()],['Finance',rCC()]].filter(w=>w[0]===f);
   return `<div class="gz ${fit?'plfit':''} ${all?'gz-all':''}" ${fit&&all?`style="min-height:${Math.floor(VH()-PLTOP+56)}px"`:''}>
    <div class="gz-top"><div class="pills" id="goal-pills">${['All',...AREAS,'Map'].map(a=>`<button class="pill ${f===a?'on':''}" data-act="set" data-path="goalFilter" data-v="${a}">${a==='Map'?(VW()<=480?'Map':'Goal map'):a}</button>`).join('')}</div>
-    ${mp?`${gmEmpty()?`<button class="btn sm pri gm-st" data-act="gmPlan">Start with this plan</button>`:`<span class="gm-note">${mp.note}</span>`}</div>${mp.html}</div>`:`${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</div>
+    ${mp?`${gmEmpty()?`<button class="btn sm pri gm-st" data-act="gmPlan">Start with this plan</button>`:`<span class="gm-note">${mp.note}</span>`}</div>${mp.html}</div>`:`<span class="row" style="gap:8px">${logBtn('btn sm')}${all&&gl.length%3?'':`<button class="btn sm" data-act="addGoal">${ic('plus','sm')}Add goal</button>`}</span></div>
    <div class="goal-cards" id="goal-cards">${gl.map(goalCard).join('')||'<div class="empty">No goals in this area yet.</div>'}${all?`<button class="gc-add ${gl.length%3?'':'ph-only'}" style="grid-column:span ${3-gl.length%3}" data-act="addGoal">${ic('plus','sm')}Add goal</button>`:''}</div>
+   ${logBtn('gc-add ph-only')}
    ${all?goalTools():`<div class="grid2 ${W.length>1?'mason':'solo'}">${W.map(w=>w[1]).join('')}</div>`}</div>`}`;
 }
 
@@ -2754,7 +2799,7 @@ function rBottomNav(){
 function render(){
   const app=$('#app');
   try{
-    document.documentElement.classList.toggle('light',state.theme==='light');
+    document.documentElement.classList.toggle('light',state.theme==='light');goalArrive();
     if(ui.full&&!(state.activeTab==='planner'&&state.plannerView==='hourly'))exitFull();
     document.documentElement.classList.toggle('full-planner',!!ui.full);
     const t=state.tabs.find(x=>x.id===state.activeTab)||state.tabs[0];
@@ -3004,8 +3049,11 @@ const A={
   gmArea(el){openGmArea(+el.dataset.i);return 'skip'},
   gmAct(el){openGmAct(+el.dataset.i,+el.dataset.j);return 'skip'},
   gmGo(el){ui.gmA=+el.dataset.i;render();return 'skip'},
-  addGoal(){openModal({title:'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:AREAS.includes(state.goalFilter)?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('steps'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false},{key:'hid',label:'Sync with a habit (counter)',type:'select',value:'',options:habitOpts()},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:'',h:90}],okText:'Add goal',
-    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}const tr=trackOf(v.track),steps=parseSteps(v.steps);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}if(v.hid&&(tr.type!=='count'||Number(v.target)>7)){toast('Only a counter of up to 7 times per week can sync with a habit',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});setLink(state.goals.at(-1),v.hid,'goal');syncLinks();recordHistory();save();render();toast('Goal added')}});return 'skip'},
+  goalNext(el){const g=byId(state.goals,el.dataset.id);if(!g||!goalDone(g))return 'skip';const o=(k,i,t,s)=>`<button type="button" class="lgo" data-lg="${k}" data-id="${esc(g.id)}">${ic(i)}<span><b>${t}</b><small>${s}</small></span></button>`,d=arrDay(g.at),h=goalHow(g);
+    openModal({title:g.name,text:['Arrived'+(d?' '+d:''),h].filter(Boolean).join(' · '),fields:[{type:'html',html:`<div class="full lgos">${o('log','book','Move to logbook','Off your active goals, with its date saved')}${o('next','target','Set the next goal','This one goes to the logbook when you save the new one')}${g.keep?'':o('keep','check','Keep it here','Stays on your list')}${isAuto(g)?'':`<button type="button" class="ilink" data-lg="undo" data-id="${esc(g.id)}">It’s not finished yet</button>`}</div>`}],okText:null,cancelText:'Close'});return 'skip'},
+  logOpen(){openModal({title:'Logbook',fields:[{type:'html',html:`<div class="full" id="lgb">${logBody()}</div>`}],okText:null,cancelText:'Close'});return 'skip'},
+  addGoal(el){const old=el&&el.dataset&&el.dataset.old&&byId(state.goals,el.dataset.old);openModal({title:old?'Set the next goal':'Add goal',fields:[{key:'name',label:'Goal',value:'',required:true},{key:'area',label:'Life area',type:'select',value:old?old.area:AREAS.includes(state.goalFilter)?state.goalFilter:'Spiritual',options:AREAS.map(a=>[a,a]),full:false},TRACK('steps'),{key:'target',label:'Times per week (counter)',type:'number',value:7,min:1,full:false},{key:'progress',label:'Progress % (slider)',type:'number',value:0,min:0,full:false},{key:'hid',label:'Sync with a habit (counter)',type:'select',value:'',options:habitOpts()},{key:'steps',label:'Steps (checklist, one per line)',type:'textarea',value:'',h:90}],okText:'Add goal',
+    onOk:v=>{const name=v.name.trim();if(!name){toast('Name the goal',true);return false}const tr=trackOf(v.track),steps=parseSteps(v.steps);if(tr.type==='steps'&&!steps.length){toast('Add at least one step, one per line',true);return false}if(v.hid&&(tr.type!=='count'||Number(v.target)>7)){toast('Only a counter of up to 7 times per week can sync with a habit',true);return false}state.goals.push({id:uid(),name,area:v.area,progress:clamp(Number(v.progress)||0,0,100),...tr,steps,target:clamp(Math.round(Number(v.target))||7,1,50),count:0,weeks:[],days:Array(7).fill(false)});setLink(state.goals.at(-1),v.hid,'goal');syncLinks();if(old)goalLog(old,true);recordHistory();save();render();toast(old?'Goal added. The last one is in your logbook':'Goal added')}});return 'skip'},
   toggle(el){const p=el.dataset.path;setPath(p,!getPath(p))},
   ovCustom(){ui.ovCustom=!ui.ovCustom},
   ovCustomM(){ui.ovCustom=!ui.ovCustom;ui.menu=false},
@@ -3152,7 +3200,7 @@ function freshStart(){
   delete s.gmap;Object.assign(s,{goals:[],history:{},wheel:d.wheel.map(w=>({name:w.name,cur:5,tgt:5})),wheelEdit:true,wheelSnaps:[],todos:[],inbox:[],events:[],stepper:[],families:[],talks:[],habits:[],
     gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},debts:[],chain:Array(12).fill(false),
     progress:{week:1,areas:AREAS.map((a,i)=>({name:a,mode:'checklist',open:i===0,tactics:[]}))},
-    reflect:{steps:d.reflect.steps,energy:0,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekAcc:{top3:0},sample:false});
+    reflect:{steps:d.reflect.steps,energy:0,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekAcc:{top3:0},logbook:[],sample:false});
   s.today={...d.today,widgets:state.today.widgets};
   state=normalize(s);save();lastRibbon=null;render();toast('Fresh start: sample data cleared');
 }
