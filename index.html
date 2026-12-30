@@ -1100,12 +1100,15 @@ svg.hm .e,html.light svg.hm .e{fill:none;stroke:var(--gl);stroke-width:.7}#habit
 .gz .mo:not(.sch):not(.full){color:var(--faint)}.gz .mo.full,.gz .vbtn.on,.gz .gym button[aria-pressed="true"]{border-style:solid;border-color:var(--ink);background:var(--hs);color:var(--ink)}
 .gz .mo:has(+.full),.gz .vbtn:has(+.on),.gz .gym button:has(+[aria-pressed="true"]){border-right:1.3px solid var(--ink)}
 .gz .vbtn.on small,.gz .mo.full small{color:var(--ink);opacity:1}.gz .gym button{padding:9px 0 8px;font-size:12.5px}.gz .gym .faint{font-size:11.5px!important;color:var(--mute)}
+.gz .vbtn{font-size:13.5px;min-width:50px}.gz .vbtn small{font-size:12.5px}.gz .mo{font-size:13.5px}.gz .mo small{font-size:12.5px;letter-spacing:-.02em}.gz .fam-n span{font-size:12.5px}
+@media(min-width:481px){.gz .fam-h:not(.many):not(:has(.fam-e~.fam-e)) .vr{margin-right:46px}}
+@media(max-width:480px){.gz .mo small{font-size:12px;letter-spacing:-.04em}}
 /* ruled rows */
 .gz #shep-card>.stack,.gz #talks-card>.stack{gap:0!important;border-top:1.6px solid var(--dim)}.gz .fam,.gz #talks-card .li{background:none;border:0;border-radius:0;border-bottom:1.2px solid var(--gl);padding:6px 0}.gz #talks-card .li{min-height:56px}
 .gz [data-act=talkPrep]{background:none;border:1.3px dashed var(--dim);border-radius:3px;color:var(--mute)}.gz [data-act=talkPrep].on{background:none;border:1.3px solid var(--acT);color:var(--acT)}
 .gz .step-line{display:none}.gz .stepper{border-top:1.6px solid var(--dim)}.gz .step{border-bottom:1.2px solid var(--gl);padding:9px 0}
 .gz .grid2 input[type=time],.gz .grid2 .qa input{border-radius:3px;background:none;border:1.2px solid var(--gl)}
-.gz.plfit #shep-card{gap:8px}.gz.plfit .fam{padding:5px 0}.gz .gq.goal b{font-size:12.5px;line-height:1.15}
+.gz.plfit #shep-card{gap:8px}.gz.plfit .fam{padding:4px 0}.gz .gq.goal b{font-size:12.5px;line-height:1.15}
 .gz .fam-h.many .vr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 0}.gz .fam-h.many .vbtn{min-width:0}.gz .fam-h.many .vbtn:nth-child(6n+1){border-left-width:1.3px}
 /* debts: the same bar as the goal, paid is hatched */
 .gz .debt{background:none;border-radius:0;padding:10px 0 12px;border-bottom:1.2px solid var(--gl)}.gz .debt:first-child{border-top:1.6px solid var(--dim)}.gz #cc-card>.stack{gap:0!important}.gz .debt .meter{height:26px!important;margin:2px 0;border-radius:0;background:none;border:1.3px dashed var(--dim);box-sizing:border-box;overflow:visible}.gz .debt .meter i{box-sizing:border-box;height:calc(100% + 2.6px);margin:-1.3px;border-radius:0;border:1.3px solid var(--ink);background:var(--ht)!important}.gz .debt .meter i[style*="width:0%"]{display:none}.gz .debt .meter i[style*="width:100%"]{width:calc(100% + 2.6px)!important}.gz #cc-card [style*="--emT"]{color:var(--ink)!important}
@@ -1126,7 +1129,7 @@ svg.hm .e,html.light svg.hm .e{fill:none;stroke:var(--gl);stroke-width:.7}#habit
 .month-grid .talk-mini{border-top:1.2px solid var(--gl);border-radius:0;background:none;padding:8px 0 0}
 .rots .card-h h3>.ico{display:none}.rots .badge{background:none;border:0;padding:2px 0;font-size:12.5px;color:var(--mute)}.rots .li>.badge{border:1.3px dashed var(--dim);border-radius:3px;padding:4px 9px}.rots .li>.badge.b-cyan{border:1.3px solid var(--acT);color:var(--acT)}
 .rots .card>.stack:not(.rh){gap:0!important;border-top:1.6px solid var(--dim)}.rots .rot-fam,.rots .li{background:none;border:0;border-bottom:1.2px solid var(--gl);border-radius:0;padding:9px 0}
-.rots .rot-fam .meter{height:12px!important;border-radius:0;background:none;border:1.2px dashed var(--dim);box-sizing:border-box;overflow:visible}.rots .meter i{box-sizing:border-box;height:calc(100% + 2.4px);margin:-1.2px;border-radius:0;border:1.2px solid var(--ink);background:var(--ht)!important}.rots .meter i[style*="width:0%"]{display:none}.rots .meter i[style*="width:100%"]{width:calc(100% + 2.4px)!important}
+.rots .rot-fam{grid-template-columns:auto minmax(0,1fr) auto;font-size:14px}.rots .rot-fam .sub{font-size:12.5px}.rf-w{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap}.rf-w.here{color:var(--acT)}.rf-w.late{color:var(--late)}
 .rots.plfit .rot-fam,.rots.plfit .li{padding:7px 0}
 .pp .card-h h3>.ico{display:none}.pp .ppl{background:var(--sf);border-radius:0;border-bottom:1.2px solid var(--gl);padding:7px 2px}.pp .pp-l{gap:0}.pp .td-g{border-bottom:1.6px solid var(--dim);padding-bottom:6px;margin-bottom:0}.pp .ppl+.td-g{margin-top:16px}.pp .pp-a{background:none;border:1.4px solid var(--ink);box-sizing:border-box}
 .pp .pp-w{gap:0;border-bottom:2px solid var(--ink);position:relative;margin-bottom:9px}.pp .pp-w::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 2px);height:7px;background:repeating-linear-gradient(135deg,var(--dim) 0 1.2px,transparent 1.2px 7px)}.pp .pp-w u{width:62%;border-radius:0;background:none;box-sizing:border-box;border:1px dashed var(--gl);border-bottom:0;overflow:visible}.pp .pp-w i{border-radius:0;box-sizing:border-box;left:-1px;right:-1px;background:var(--ht);border:1.3px solid var(--ac);border-bottom:0}.pp .pp-w i[style="height:0%"]{display:none}.pp .pp-w .now i{background:var(--ht);border-style:dashed}
@@ -1712,15 +1715,16 @@ function respace(f,r){const gap=Math.max(1,Math.ceil(VL()/2)),out=[];let prev=f.
     const want=Math.min(11,prev+gap);if(f.months[k]<want){f.months[k]=want;out.push(`V${k+1} → ${MON[want]}`)}prev=f.months[k]}return out}
 function roundStats(r=roundIdx()){const n=state.families.length,d=state.families.filter(f=>f.done[r]).length;return {r,d,n,pct:n?Math.round(d/n*100):0,label:roundRange(r)}}
 function visitDate(f,r){if(!f.done[r])return null;let d=parseD(f.dates[r]);if(!d){const now=new Date();d=new Date(now.getFullYear(),f.months[r],1);if(d>now)d=new Date(now.getFullYear()-1,f.months[r],1)}return d}
-function famFresh(f){const x=famFresh0(f),p=famPlanned(f);return p?{...x,text:`Visit ${dayName(p.due)}${p.time?', '+fmt12(toMin(p.time)):''}`,due:p.due<dkey(new Date())}:x}
+function famFresh(f){const x=famFresh0(f),p=famPlanned(f);return p?{...x,text:`Visit ${dayName(p.due)}${p.time?', '+fmt12(toMin(p.time)):''}`,due:p.due<dkey(new Date()),w:`Planned ${fmtDate(p.due)}`,at:+parseD(p.due)}:x}
 function famFresh0(f){
   const now=new Date();let last=null,lr=-1;
   VR().forEach(r=>{const d=visitDate(f,r);if(d&&(!last||d>=last)){last=d;lr=r}});
-  if(!last){const m=f.months[0];return {pct:0,text:`No visit yet · V1 in ${MON[m]}`,col:'var(--faint)'}}
-  const nr=(lr+1)%VN(),m=f.months[nr],due=new Date(last.getFullYear()+(nr===0?1:0),m,1);
-  const pct=due>last?clamp(Math.round((1-(now-last)/(due-last))*100),0,100):0,days=Math.ceil((due-now)/864e5);
-  const when=days<=0?'due now':days>45?`due ${MON[m]} · in ${Math.round(days/30.4)} mo`:`due ${MON[m]} 1 · in ${days} day${days===1?'':'s'}`;
-  return {pct,text:`Last visit ${fmtDate(dkey(last))} · V${nr+1} ${when}`,due:days<=0,col:pct>50?'#A3E635':pct>20?'#FBBF24':'#FB7185'};
+  /* the plan starts in 2027, so nothing is due before then; a month counts as missed only once it is over */
+  const say=(Y,m)=>{const at=new Date(Y,m,1),over=now>=new Date(Y,m+1,1),here=now>=at&&!over;return {at:+at,due:over,here,w:over?`Due since ${MON[m]}`:here?'Due this month':`Due ${MON[m]}${Y>Math.max(2027,now.getFullYear())?' '+Y:''}`}};
+  if(!last){const m=f.months[0];return {...say(Math.max(2027,now.getFullYear()),m),text:`No visit yet · V1 in ${MON[m]}`,sub:'No visit yet'}}
+  const nr=(lr+1)%VN(),m=f.months[nr],x=say(Math.max(2027,last.getFullYear()+(nr===0?1:0)),m),days=Math.ceil((x.at-now)/864e5),sub=`Last visit ${fmtDate(dkey(last))}`;
+  const when=x.due?`due since ${MON[m]}`:x.here?'due this month':days>45?`due ${MON[m]} · in ${Math.round(days/30.4)} mo`:`due ${MON[m]} 1 · in ${days} day${days===1?'':'s'}`;
+  return {...x,text:`${sub} · V${nr+1} ${when}`,sub};
 }
 function autoInfo(g){
   if(g.src==='cc'||/^debt:/.test(g.src)){const c=debtOf(g.src);if(!c)return {pct:0,label:'debt removed',src:'debt payoff',go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'};return {pct:debtPct(c),label:c.total>0?`${money(c.paid)} of ${money(c.total)}`:'set the starting amount',src:`${c.name.toLowerCase()} payoff`,go:'data-tab="goals" data-filter="Finance" data-target="cc-card"'}}
@@ -2803,12 +2807,12 @@ function rPeople(){
 }
 function rRotations(){
   const up=state.talks.filter(t=>!t.delivered).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const rs=roundStats(),fams=state.families.map(f=>({f,fr:famFresh(f)})).sort((a,b)=>a.fr.pct-b.fr.pct);
+  const rs=roundStats(),fams=state.families.map(f=>({f,fr:famFresh(f)})).sort((a,b)=>a.fr.at-b.fr.at);
   const shep=`<section class="glass card"><div class="card-h"><h3>${ic('users')}Shepherding rotation</h3><button class="badge b-cyan link" data-act="go" data-tab="goals" data-filter="Spiritual" data-target="shep-card">Round ${rs.r+1} · ${rs.d}/${rs.n}${ic('arrowR','sm')}</button></div>
-   <div class="row" style="gap:12px"><div class="stack rh" style="gap:2px"><b>${rs.label} · V${rs.r+1}</b><span class="mute" style="font-size:12.5px">Check a family when you visit this round. Most overdue first.</span></div></div>
+   <div class="row" style="gap:12px"><div class="stack rh" style="gap:2px"><b>${rs.label} · V${rs.r+1}</b><span class="mute" style="font-size:12.5px">Check a family when you visit this round. Soonest first.</span></div></div>
    <div class="stack" style="gap:6px">${fams.map(({f,fr})=>`<div class="rot-fam">${ck(f.done[rs.r],'famRound',`data-id="${f.id}" data-r="${rs.r}"`,'v'+f.id+rs.r)}
-     <div style="min-width:0" data-act="visitPlan" data-id="${f.id}" role="button" tabindex="0" title="Plan a visit"><b>${esc(f.name)}</b><div class="mute sub">${esc(fr.text)}</div></div>
-     <div class="meter" style="height:6px"><i style="width:${fr.pct}%;background:${fr.col}"></i></div><b style="color:${fr.col==='#FB7185'?'var(--late)':'var(--mute)'};text-align:right;font-size:12.5px">${fr.pct}%</b></div>`).join('')||'<div class="empty">No families yet. Add them in My Goals → Shepherding visits.</div>'}</div></section>`;
+     <div style="min-width:0" data-act="visitPlan" data-id="${f.id}" role="button" tabindex="0" title="Plan a visit"><b>${esc(f.name)}</b><div class="mute sub">${esc(fr.sub)}</div></div>
+     <b class="rf-w ${fr.due?'late':fr.here?'here':''}">${esc(fr.w)}</b></div>`).join('')||'<div class="empty">No families yet. Add them in My Goals → Shepherding visits.</div>'}</div></section>`;
   return `<div class="rots ${isFit()?'plfit':''}"><div class="grid2 mason" style="align-items:start">${shep}
    <section class="glass card"><div class="card-h"><h3>${ic('mic')}Talks rotation</h3><span class="badge b-cyan">${up.length} upcoming</span></div>
    <div class="stack" style="gap:7px">${up.map(t=>`<div class="li"><div class="txt"><div>${esc(t.title)}</div><div class="meta">${esc(fmtDate(t.date)||'No date')} ${t.loc?' · '+esc(t.loc):''} · ${t.type}</div></div><span class="badge ${t.prepared?'b-cyan':''}">${t.prepared?'Prepared':t.prep?`Prep ${t.prep.filter(e=>e.d).length} of ${t.prep.length}`:'Outline'}</span></div>`).join('')||'<div class="empty">No upcoming talks. Add them in My Goals → Talks schedule.</div>'}</div>
