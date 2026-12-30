@@ -1059,6 +1059,17 @@ svg.hm .e,html.light svg.hm .e{fill:none;stroke:var(--gl);stroke-width:.7}#habit
 @media(min-width:1500px){.tbento.pg .pg-w{--bh:150px}}
 @media(max-width:720px){.tbento.pg .pg-w{padding-right:0;--bh:92px;--pt:16px}.gnd{right:0}.tbento.pg .pg-line span{bottom:auto;top:calc(-18px - var(--bh)*.15 - 3px)}.pg-line span::before{display:none}.tbento.pg .pw-v{font-size:10.5px}.pw-v u{display:none}.tbento.pg .pw b{width:22px;height:22px;font-size:11px;margin-bottom:0}.tbento.pg .pw-b{width:62%}.tbento.pg .pa-b{gap:2px}.tbento.pg .pa-b span{width:6px}}
 .pw-v u{text-decoration:none}
+/* ---------- Reflect as sheet notes: ruled lines to write on, past weeks numbered with keynote symbols ---------- */
+.tbento.rb{--gl:color-mix(in srgb,var(--ink) 26%,var(--sf));--rl:color-mix(in srgb,var(--ink) 13%,var(--sf));--dim:color-mix(in srgb,var(--ink) 45%,var(--sf));--ph:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 75%,transparent) 0 1.4px,color-mix(in srgb,var(--ac) 24%,transparent) 1.4px 6px)}
+.tbento.rb .card-h h3>.ico{display:none}.tbento.rb .card-h h3{gap:10px}
+.tbento.rb textarea{background:repeating-linear-gradient(transparent 0 29px,var(--rl) 29px 30px) local;border:solid var(--gl);border-width:1.2px 0;border-radius:0;line-height:30px;padding:0 4px;box-shadow:none}.tbento.rb textarea:focus{outline:0;border-color:var(--ac)}
+.tbento.rb .rws{gap:0;border-top:1.2px solid var(--gl)}.tbento.rb .rw{border-radius:0;border-bottom:1.2px solid var(--gl);box-shadow:none}
+.tbento.rb .energy{gap:0;border:1.2px dashed var(--dim)}.tbento.rb .energy button{border-radius:0;background:none;max-width:none;border-left:1.2px dashed var(--gl)}.tbento.rb .energy button:first-child{border-left:0}.tbento.rb .energy button.lt{background:var(--ph)}.tbento.rb .energy button.on{background:var(--ac)}
+.tbento.rb .rb-en{border-bottom:1.6px solid var(--dim)}.tbento.rb .rb-en span{background:none;border-radius:0}.tbento.rb .rb-en i{border-radius:0;background:color-mix(in srgb,var(--ac) 55%,var(--sf))}.tbento.rb .rb-en .now i{background:var(--ac)}
+.kn{width:32px;height:28px;flex:none;display:block;overflow:visible;color:var(--ink)}.kn path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}.kn text{font:700 12.5px Figtree,sans-serif;fill:currentColor;font-variant-numeric:tabular-nums}.kn.now path{fill:var(--ac);stroke:var(--ac)}.kn.now text{fill:var(--acInk)}.kn.no{color:var(--mute)}.kn.no path{stroke:var(--dim);stroke-dasharray:3 2.5}
+.tbento.rb .rb-past .rb-scroll{gap:0}.tbento.rb .pwk{grid-template-columns:32px minmax(0,1fr);gap:2px 11px;align-items:start;background:none;border-radius:0;border-bottom:1.2px solid var(--gl);padding:9px 2px}.pwk .kn{grid-row:1/4}.pwk>:not(.kn){grid-column:2}
+.pwk-h{display:grid;grid-template-columns:32px minmax(0,1fr);gap:11px;padding:0 2px 7px;margin-bottom:-10px;font-size:12px;font-weight:600;color:var(--mute);border-bottom:1.2px solid var(--gl)}
+@media(max-width:1099px){.tbento.rb textarea{min-height:152.4px;flex:none;height:152.4px}.tbento.rb #rf-weekly{height:182.4px}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -1587,6 +1598,7 @@ function normalize(raw){
   s.gym=Array.from({length:7},(_,i)=>({d:DAYS[i],l:String(s.gym?.[i]?.l||''),done:!!s.gym?.[i]?.done}));
   s.selDay=clamp(Number(s.selDay)||0,0,6);
   s.awake=clamp(Number(s.awake)||16,8,20);
+  if(s.weekBase!==undefined)s.weekBase=Math.max(0,Math.round(Number(s.weekBase))||0);
   s.weekHistory=(Array.isArray(s.weekHistory)?s.weekHistory:[]).filter(w=>isObj(w)&&typeof w.week==='string').map(w=>({week:w.week,habits:Array.isArray(w.habits)?w.habits.filter(isObj):[],habitAvg:Number(w.habitAvg)||0,gym:Number(w.gym)||0,top3:Number(w.top3)||0,reset:Array.isArray(w.reset)?[Number(w.reset[0])||0,Number(w.reset[1])||0]:[0,0],energy:Number(w.energy)||0,weekly:String(w.weekly||'')})).slice(-52);
   s.weekAcc.top3=Number(s.weekAcc.top3)||0;
   delete s.ldc;
@@ -1711,7 +1723,7 @@ function rollover(){
     if(state.weekKey<wk){
       const r=state.reflect,has=state.habits.some(h=>h.days.some(Boolean))||state.gym.some(g=>g.done)||r.steps.some(x=>x.done)||r.weekly.trim()||r.energy||state.weekAcc.top3;
       if(has&&!state.weekHistory.some(w=>w.week===state.weekKey))state.weekHistory.push({week:state.weekKey,habits:state.habits.map(h=>({id:h.id,name:h.name,days:[...h.days],score:habitScore(h)})),habitAvg:habitAvg(),gym:state.gym.filter(g=>g.done).length,top3:state.weekAcc.top3,reset:[r.steps.filter(x=>x.done).length,r.steps.length],energy:r.energy,weekly:r.weekly});
-      if(state.weekHistory.length>52)state.weekHistory=state.weekHistory.slice(-52);
+      if(state.weekHistory.length>52)state.weekBase=(Number(state.weekBase)||0)+state.weekHistory.length-52,state.weekHistory=state.weekHistory.slice(-52);
       state.goals.forEach(g=>{if(isCount(g)){g.weeks=[...g.weeks,{week:state.weekKey,count:g.count,target:g.target}].slice(-12);g.count=0;g.days=Array(7).fill(false)}});
       state.habits.forEach(h=>h.days=[0,0,0,0,0,0,0]);state.gym.forEach(g=>g.done=false);r.steps.forEach(x=>x.done=false);r.weekly='';r.energy=0;state.weekAcc={top3:0};
       res='week';
@@ -2953,10 +2965,12 @@ function rPlanWeek(){
 }
 function rReflect(){const plan=ui.rfView==='plan',o=plOff();
   return `<div><div class="pl-top rf-top"><div class="pills" id="rf-pills">${[['back','Look back'],['plan','Plan ahead']].map(([k,l])=>`<button class="pill ${plan===(k==='plan')?'on':''}" data-act="rfView" data-v="${k}">${l}</button>`).join('')}</div>${plan?`<div class="pills" id="rf-week">${['This week','Next week'].map((l,i)=>`<button class="pill ${o===i?'on':''}" data-act="plOffset" data-v="${i}">${l}</button>`).join('')}</div>`:''}</div>${plan?rPlanWeek():rLookBack()}</div>`}
+/* the keynote symbol of a week: solid is the one being written, dashed has nothing written */
+const keyN=(n,c='')=>`<svg class="kn ${c}" viewBox="0 0 32 28" aria-hidden="true"><path d="M9 2.5H23L30.5 14 23 25.5H9L1.5 14Z"/><text x="16" y="18.4" text-anchor="middle">${n}</text></svg>`;
 const EN_W=['','Drained','Low','Steady','Good','Charged'];
 function rLookBack(){
   const r=state.reflect,d=r.steps.filter(x=>x.done).length,fit=pgFitOn(),ws=weekStart(),beg=cycBegan(),cw=curWeek(),ti=todayIdx(),days=Math.ceil((CYCLE_START-new Date())/864e5);
-  const hist=[...state.weekHistory].sort((a,b)=>b.week.localeCompare(a.week)),lim=fit||ui.rfAll?52:6,last=hist[0],lastK=dkey(addDays(ws,-7));
+  const hist=[...state.weekHistory].sort((a,b)=>b.week.localeCompare(a.week)),lim=fit||ui.rfAll?52:6,last=hist[0],kn=hist.length+(state.weekBase||0),lastK=dkey(addDays(ws,-7));
   const hs=habitNowAvg(),gd=state.gym.filter(g=>g.done).length,t3=state.weekAcc.top3+state.today.top3.filter(x=>x.d&&x.t.trim()).length,tac=state.progress.areas.flatMap(a=>a.tactics.map(t=>a.mode==='counter'?(t.counts[cw-1]||0)>=t.target:t.weeks[cw-1])),td=tac.filter(Boolean).length;
   const row=(l,v,go)=>`<button class="rw" data-act="go" ${go}><span>${l}</span><b>${v}</b></button>`;
   const en=[...Array.from({length:7},(_,i)=>{const k=dkey(addDays(ws,-7*(7-i))),w=hist.find(x=>x.week===k);return {v:w?+w.energy||0:0,l:weekLabel(k)}}),{v:r.energy||0,l:'This week'}],seen=en.slice(0,7).some(x=>x.v);
@@ -2967,14 +2981,14 @@ function rLookBack(){
    <section class="glass card tb tb-reset rb-reset"><div class="card-h"><h3>${ic('checklist')}Weekly reset<span class="td-c">${d}/${r.steps.length}</span></h3>${d?`<button class="mini-x" data-act="resetReflect" title="Uncheck all steps" aria-label="Uncheck all steps">${ic('restore','sm')}</button>`:''}</div>
     <div class="rb-scroll" data-fit="110">${stepperHTML(r.steps,'reflect.steps')}</div><div class="td-src">Starts fresh ${left===1?'tomorrow':'on Monday'}</div></section>
    <section class="glass card tb rb-energy"><div class="card-h"><h3>${ic('bolt')}Energy</h3><span class="td-c">${EN_W[r.energy]||'Not set'}</span></div>
-     <div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':''}${P('en'+n)}" data-act="energy" data-v="${n}" aria-pressed="${r.energy===n}" aria-label="Energy ${n}: ${EN_W[n]}">${n}</button>`).join('')}</div>
+     <div class="energy">${[1,2,3,4,5].map(n=>`<button class="${r.energy===n?'on':n<r.energy?'lt':''}${P('en'+n)}" data-act="energy" data-v="${n}" aria-pressed="${r.energy===n}" aria-label="Energy ${n}: ${EN_W[n]}">${n}</button>`).join('')}</div>
      <div class="rb-ends"><span>Drained</span><span>Charged</span></div>
      ${seen?`<div class="rb-en" role="img" aria-label="Energy, last 8 weeks: ${en.map(x=>x.v||'not set').join(', ')}">${en.map((x,i)=>`<span class="${i===7?'now':''}" title="${esc(x.l)}: ${x.v?x.v+' of 5':'not set'}"><i style="height:${x.v/5*100}%"></i></span>`).join('')}</div><div class="rb-ends"><span>${fmtDate(dkey(addDays(ws,-49)))}</span><span>This week</span></div>`:''}</section>
-   <section class="glass card tb rb-weekly"><div class="card-h"><h3>${ic('book')}Weekly reflection</h3>${last&&last.week===lastK&&!last.weekly.trim()&&ti<3?`<button class="btn sm" data-act="pastWeek" data-w="${last.week}">Write last week’s</button>`:'<span class="td-c">Saved automatically</span>'}</div><textarea data-bind="reflect.weekly" placeholder="How did this week go?" id="rf-weekly" aria-label="Weekly reflection">${esc(r.weekly)}</textarea>
+   <section class="glass card tb rb-weekly"><div class="card-h"><h3>${keyN(kn+1,'now')}This week’s reflection</h3>${last&&last.week===lastK&&!last.weekly.trim()&&ti<3?`<button class="btn sm" data-act="pastWeek" data-w="${last.week}">Write last week’s</button>`:'<span class="td-c">Saved automatically</span>'}</div><textarea data-bind="reflect.weekly" placeholder="How did this week go?" id="rf-weekly" aria-label="Weekly reflection">${esc(r.weekly)}</textarea>
      <div class="rb-pr">${['Went well','Was hard','Next week'].map(x=>`<button class="btn sm" data-act="rfPrompt" data-v="${x}">${ic('plus','sm')}${x}</button>`).join('')}<button class="btn sm pri" data-act="rfView" data-v="plan" style="margin-left:auto">Plan ${plOff()?'next':'this'} week${ic('arrowR','sm')}</button></div></section>
    <section class="glass card tb rb-cycle"><div class="card-h"><h3>${ic('target')}12-week reflection</h3><span class="td-c">${beg?`Week ${cw} of 12`:'Starts Jan 4'}</span></div><textarea data-bind="reflect.cycle" placeholder="${beg?'How are the 12 weeks going?':'What do you want these 12 weeks to change?'}" id="rf-cycle" aria-label="12-week reflection">${esc(r.cycle)}</textarea></section>
-   <section class="glass card tb tb-past rb-past"><div class="card-h"><h3>${ic('restore')}Past weeks</h3></div>
-     <div class="rb-scroll" data-fit="90">${hist.length?hist.slice(0,lim).map(w=>{const tx=(w.weekly||'').trim();return `<button class="pwk" data-act="pastWeek" data-w="${esc(w.week)}"><b>${weekLabel(w.week)}</b><span class="${tx?'':'none'}">${tx?esc(tx):'Nothing written'}</span><small>Habits ${Math.round(w.habitAvg)}%${w.energy?` · Energy ${w.energy}`:''}</small></button>`}).join('')+(hist.length>lim?`<button class="ilink" data-act="uiFlip" data-v="rfAll">Show all ${hist.length}</button>`:''):'<div class="td-none">Each week is saved here on Monday, with what you wrote and how you did.</div>'}</div></section></div>`;
+   <section class="glass card tb tb-past rb-past"><div class="card-h"><h3>${ic('restore')}Past weeks</h3></div>${hist.length?'<div class="pwk-h" aria-hidden="true"><span>No.</span><span>Week and what you wrote</span></div>':''}
+     <div class="rb-scroll" data-fit="90">${hist.length?hist.slice(0,lim).map((w,i)=>{const tx=(w.weekly||'').trim();return `<button class="pwk" data-act="pastWeek" data-w="${esc(w.week)}">${keyN(kn-i,tx?'':'no')}<b>${weekLabel(w.week)}</b><span class="${tx?'':'none'}">${tx?esc(tx):'Nothing written'}</span><small>Habits ${Math.round(w.habitAvg)}%${w.energy?` · Energy ${w.energy}`:''}</small></button>`}).join('')+(hist.length>lim?`<button class="ilink" data-act="uiFlip" data-v="rfAll">Show all ${hist.length}</button>`:''):'<div class="td-none">Each week is saved here on Monday, with what you wrote and how you did.</div>'}</div></section></div>`;
 }
 function rCustom(t){
   const n=state.notes[t.id]||(state.notes[t.id]={text:'',items:[]});
@@ -3418,7 +3432,7 @@ function freshStart(){
   delete s.gmap;Object.assign(s,{goals:[],history:{},wheel:d.wheel.map(w=>({name:w.name,cur:5,tgt:5})),wheelEdit:true,wheelSnaps:[],todos:[],inbox:[],events:[],stepper:[],families:[],talks:[],habits:[],
     gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},debts:[],chain:Array(12).fill(false),
     progress:{week:1,areas:AREAS.map((a,i)=>({name:a,mode:'checklist',open:i===0,tactics:[]}))},
-    reflect:{steps:d.reflect.steps,energy:0,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekAcc:{top3:0},logbook:[],sample:false});
+    reflect:{steps:d.reflect.steps,energy:0,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekBase:0,weekAcc:{top3:0},logbook:[],sample:false});
   s.today={...d.today,widgets:state.today.widgets};
   state=normalize(s);save();lastRibbon=null;render();toast('Fresh start: sample data cleared');
 }
