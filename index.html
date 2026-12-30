@@ -1424,7 +1424,8 @@ function setRep(t,rep,keep){if(keep&&rep){t.rt=t.time||'';return}
   if(!t.due)t.due=dkey(new Date());if(rep==='weekdays'){let d=parseD(t.due);while(d.getDay()%6===0)d=addDays(d,1);t.due=dkey(d)}
   Object.assign(t,{rep,ro:t.due,rd:parseD(t.due).getDate(),rt:t.time||'',rid:t.rid||t.id})}
 /* returns the next date when a repeating to-do is finished; un-finishing takes the new one back */
-function recur(t){gmRep(t);if(!t.done){if(t.nx){const n=byId(state.todos,t.nx);if(!n||!n.done){state.todos=state.todos.filter(x=>x.id!==t.nx);delete t.nx}}return ''}
+/* dd is the day it was finished, so catching up on an overdue one counts for that day */
+function recur(t){gmRep(t);if(t.done)t.dd=dkey(new Date());else delete t.dd;if(!t.done){if(t.nx){const n=byId(state.todos,t.nx);if(!n||!n.done){state.todos=state.todos.filter(x=>x.id!==t.nx);delete t.nx}}return ''}
   if(!t.rep||t.nx&&byId(state.todos,t.nx))return '';const tk=dkey(new Date()),wk=dkey(weekStart()),due=repNext(t,t.ro>tk?t.ro:tk),n={id:uid(),text:t.text,pri:t.pri,due,time:t.rt||'',dur:t.dur,done:false,rep:t.rep,ro:due,rd:t.rd,rt:t.rt||'',rid:t.rid,...(t.pid?{pid:t.pid}:{}),...(t.tac?{tac:t.tac}:{})};
   state.todos=state.todos.filter(x=>x===t||!(x.done&&x.rid===t.rid&&x.due<tk&&x.star!==wk));state.todos.push(n);t.nx=n.id;return due}
 /* a missed one moves up to the latest date in its pattern, so nothing piles up */
@@ -1454,7 +1455,7 @@ function normalize(raw){
   s.goals=fixArr(s.goals,g=>({id:g.id||uid(),name:String(g.name||'Goal'),area:AREAS.includes(g.area)?g.area:'Growth',progress:clamp(Number(g.progress)||0,0,100),type:['count','auto','steps'].includes(g.type)?g.type:'slider',steps:(Array.isArray(g.steps)?g.steps:[]).filter(isObj).map(x=>({t:String(x.t||'').slice(0,120),done:!!x.done})).filter(x=>x.t).slice(0,40),src:g.src==='cc'||/^debt:/.test(g.src||'')?g.src:'visits',target:clamp(Math.round(Number(g.target))||7,1,50),count:Math.max(0,Math.round(Number(g.count))||0),weeks:(Array.isArray(g.weeks)?g.weeks:[]).filter(isObj).map(w=>({week:String(w.week||''),count:Number(w.count)||0,target:Number(w.target)||1})).slice(-12),days:Array.isArray(g.days)&&g.days.length===7?g.days.map(Boolean):Array.from({length:7},(_,i)=>i<Math.min(Math.round(Number(g.count))||0,todayIdx()+1))}));
   if(!s.migSteps){s.goals.forEach(g=>{if(g.type==='slider'&&/leadership course/i.test(g.name)&&!g.steps.length){const k=Math.round(g.progress/100*8);g.type='steps';g.steps=Array.from({length:8},(_,i)=>({t:'Module '+(i+1),done:i<k}))}});s.migSteps=true}
   s.goals.forEach(g=>{if(g.type==='count'&&g.target<=7)g.count=g.days.filter(Boolean).length;if(g.type==='steps'&&!g.steps.length)g.type='slider'});
-  s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done,...(t.pid?{pid:String(t.pid)}:{}),...(t.tac?{tac:String(t.tac)}:{}),...(Number(t.tw)>0?{tw:Number(t.tw)}:{}),...(typeof t.star==='string'&&t.star?{star:t.star}:{}),...(REPS.some(x=>x[0]&&x[0]===t.rep)&&(parseD(t.ro)||parseD(t.due))?{rep:t.rep,ro:parseD(t.ro)?t.ro:t.due,rd:clamp(Number(t.rd)||parseD(t.ro||t.due).getDate(),1,31),rt:/^\d\d:\d\d$/.test(t.rt||'')?t.rt:'',rid:String(t.rid||t.id||uid())}:{}),...(t.nx?{nx:String(t.nx)}:{}),...(typeof t.pf==='string'&&t.pf?{pf:t.pf,pa:String(t.pa||''),...(t.pm?{pm:true}:{})}:{})}));
+  s.todos=fixArr(s.todos,t=>({id:t.id||uid(),text:String(t.text||''),pri:['high','med','low'].includes(t.pri)?t.pri:'med',due:t.due||'',time:t.time||'',dur:Number(t.dur)||15,done:!!t.done,...(t.done&&parseD(t.dd)?{dd:t.dd}:{}),...(t.pid?{pid:String(t.pid)}:{}),...(t.tac?{tac:String(t.tac)}:{}),...(Number(t.tw)>0?{tw:Number(t.tw)}:{}),...(typeof t.star==='string'&&t.star?{star:t.star}:{}),...(REPS.some(x=>x[0]&&x[0]===t.rep)&&(parseD(t.ro)||parseD(t.due))?{rep:t.rep,ro:parseD(t.ro)?t.ro:t.due,rd:clamp(Number(t.rd)||parseD(t.ro||t.due).getDate(),1,31),rt:/^\d\d:\d\d$/.test(t.rt||'')?t.rt:'',rid:String(t.rid||t.id||uid())}:{}),...(t.nx?{nx:String(t.nx)}:{}),...(typeof t.pf==='string'&&t.pf?{pf:t.pf,pa:String(t.pa||''),...(t.pm?{pm:true}:{})}:{})}));
   repCatchUp(s);
   {const D=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'';s.people=fixArr(s.people,p=>({id:p.id||uid(),name:String(p.name||'Someone').slice(0,60),group:PGROUPS.includes(p.group)?p.group:'Other',every:PEVERY.some(e=>e[0]===+p.every)?+p.every:30,added:D(p.added)||dkey(new Date()),log:[...new Set((Array.isArray(p.log)?p.log:[]).filter(D))].sort().slice(-60),bday:D(p.bday),anniv:D(p.anniv)}))}
   s.inbox=fixArr(s.inbox,t=>({id:t.id||uid(),text:String(t.text||'')}));
@@ -1922,7 +1923,7 @@ function rWorkload(){
 }
 const OV_NAMES=[['focus','Today and clock'],['kpis','Score chips'],['trend','Goals'],['side','Free today'],['todos','To-do'],['inbox','Brain dump'],['wheel','Wheel of life']];
 /* ================= OVERVIEW: bento tiles ================= */
-function todayPct(){const ti=todayIdx(),today=dkey(new Date()),td=state.todos.filter(t=>t.due===today),tot=state.habits.length+td.length;
+function todayPct(){const ti=todayIdx(),today=dkey(new Date()),td=state.todos.filter(t=>t.due===today||t.done&&t.dd===today&&t.due&&t.due<today),tot=state.habits.length+td.length;
   if(!tot)return {pct:0,done:0,tot:0};
   const done=state.habits.reduce((a,h)=>a+(h.days[ti]===1?1:h.days[ti]===2?.5:0),0)+td.filter(t=>t.done).length;
   return {pct:Math.round(done/tot*100),done:Math.round(done*10)/10,tot}}
@@ -2979,7 +2980,7 @@ const A={
   quickThought(){openModal({title:'New thought',fields:[{key:'text',label:'Thought',value:'',required:true}],okText:'Add to brain dump',onOk:v=>{const t=v.text.trim();if(!t)return false;state.inbox.unshift({id:uid(),text:t});save();render();toast('Added to brain dump')}});return 'skip'},
   visitLog(){const rs=roundStats(),left=state.families.filter(f=>!f.done[rs.r]);if(!left.length){toast(`Round ${rs.r+1} is complete`);return 'skip'}
     openModal({title:`Log a visit · V${rs.r+1}`,text:`${rs.label} round · ${rs.d}/${rs.n} done`,fields:[{key:'fid',label:'Family',type:'select',value:left[0].id,options:left.map(f=>[f.id,f.name])},{key:'date',label:'Date',type:'date',value:dkey(new Date())}],okText:'Log visit',
-      onOk:v=>{const f=byId(state.families,v.fid);if(!f)return false;f.done[rs.r]=true;f.dates[rs.r]=v.date||dkey(new Date());const vm=visitMain(f,rs.r);if(vm)vm.done=true;recordHistory();save();render();const n=roundStats(rs.r);toast(`${f.name} · V${rs.r+1} logged · ${n.d}/${n.n}`)}});return 'skip'},
+      onOk:v=>{const f=byId(state.families,v.fid);if(!f)return false;f.done[rs.r]=true;f.dates[rs.r]=v.date||dkey(new Date());const vm=visitMain(f,rs.r);if(vm){vm.done=true;vm.dd=dkey(new Date())}recordHistory();save();render();const n=roundStats(rs.r);toast(`${f.name} · V${rs.r+1} logged · ${n.d}/${n.n}`)}});return 'skip'},
   installApp(){installApp();ui.menu=false;render();return 'skip'},
   syncOpen(){if(ui.menu){ui.menu=false;render()}openSync();return 'skip'},
   gcalSettings(){if(ui.menu){ui.menu=false;render()}openGcal();return 'skip'},
