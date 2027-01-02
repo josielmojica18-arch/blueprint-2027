@@ -1177,8 +1177,8 @@ body::before{background:none}
 .ovb.fit .ovs #ov-goals{flex:0 1 auto;max-height:62%}.ovb.fit .ovs #ov-goals:only-child{max-height:none}.ovb.fit .ovs #ov-goals .gm-grid{flex:0 1 auto}.ovb.fit .ovs #ov-habits{flex:0 1 auto;max-height:50%}
 @media(max-width:720px){.ov-fl .h-ring{grid-column:2;grid-row:1;justify-self:end}.ov-fl .h-next{grid-row:2}.fl-x{top:2px;right:2px}.ovb .ovs .ws{flex:none;height:250px;min-height:0}.ovb .ovs #time-card{min-height:310px}}
 /* every tab is one sheet: rooms share their lines */
-main :is(.tbento,.goal-cards.plan,.gmap,.month-grid,.grid2){--gl:var(--hl);--dim:var(--hd);gap:0!important;padding:0!important;border:1px solid var(--hd)!important;border-radius:22px!important;overflow:hidden;overflow:clip;background:none!important;box-sizing:border-box}
-main :is(.tbento>.glass,.goal-cards.plan>*,.gmap>.gb,.month-grid>.glass,.grid2>.glass,.grid2>.mcol>*){border:0!important;border-top:1px solid var(--hl)!important;border-left:1px solid var(--hl)!important;border-radius:0!important;box-shadow:none!important;margin:-1px 0 0 -1px!important;background:none!important}
+main :is(.tbento,.goal-cards.plan,.gmap,.month-grid,.grid2:not(.glass *)){--gl:var(--hl);--dim:var(--hd);gap:0!important;padding:0!important;border:1px solid var(--hd)!important;border-radius:22px!important;overflow:hidden;overflow:clip;background:none!important;box-sizing:border-box}
+main :is(.tbento>.glass,.goal-cards.plan>*,.gmap>.gb,.month-grid>.glass,.grid2:not(.glass *)>.glass,.grid2:not(.glass *)>.mcol>*){border:0!important;border-top:1px solid var(--hl)!important;border-left:1px solid var(--hl)!important;border-radius:0!important;box-shadow:none!important;margin:-1px 0 0 -1px!important;background:none!important}
 main .grid2>.mcol{gap:0!important}main .grid2>.mcol+.mcol{box-shadow:-1px 0 0 var(--hl)}main .grid2.mason{align-items:stretch}
 main>div .glass.card{border-color:var(--hd);border-radius:22px}
 .gz .plan:has(+.grid2){border-radius:22px 22px 0 0!important;border-bottom:0!important}.gz .plan+.grid2{border-radius:0 0 22px 22px!important;border-top-color:var(--hl)!important;margin-top:-12px}
@@ -1197,6 +1197,17 @@ main .glass{backdrop-filter:none!important;-webkit-backdrop-filter:none!importan
 /* thin everywhere else */
 .gz .plan,.gz,.tbento,#week-history,.hab,main{--ht:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ac) 62%,transparent) 0 1px,transparent 1px 5px)}
 .bay>.on{border-color:var(--hd)}.bay>.nx{box-shadow:0 0 0 1px var(--acT)}.gz .plan>.gc-add{background:var(--sf)}.dm u{border-left-width:1px}.stamp{border-width:1px;outline:0}
+/* ---------- finishing pass: pop-ups, panels and controls on the same thin lines ---------- */
+.modal-bg{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(3,7,9,.72)}html.light .modal-bg{background:rgba(24,38,44,.42)}
+.modal,.q-sheet,.menu,.more-sheet{background:var(--sf)!important;border:1px solid var(--hd)!important;box-shadow:none!important}
+.modal :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:none;border:1px solid var(--hl);box-shadow:none}.modal :is(input,select,textarea):focus{border-color:var(--acT);outline:0;box-shadow:0 0 0 1px var(--acT)}.modal select option{background:var(--sf);color:var(--ink)}
+main .glass :is(.qa input,select){background:none;border:1px solid var(--hl);border-radius:10px;box-shadow:none}main .glass .qa input:focus{border-color:var(--acT);box-shadow:none;outline:0}main select option{background:var(--sf);color:var(--ink)}
+.ovb .ovs .wh-ed{inset:0;border:0;border-radius:0;background:var(--sf)!important;box-shadow:none;padding:8px 16px 10px;gap:0}.ovs .whe-r{flex:1 1 0;min-height:24px;max-height:40px;border-radius:0;border-top:1px solid var(--hl)}.ovs .whe-r.hd{border-top:0}.ovs .whe-r.sel{background:none}.ovs .whe-r.sel>:first-child{color:var(--acT);font-weight:650}
+.pg .counter button,.counter button{background:none;border:1px solid var(--hl);color:var(--ink)}.counter button:active{border-color:var(--acT);color:var(--acT)}
+.gz .gq:not(.e){margin:0 -1px -1px 0}.gz .gq.e{border-color:transparent}.gz .gb{gap:0}.gz .gq.e:hover{background:none;color:var(--acT)}
+.tb-reset .li{background:none;border:0;border-top:1px solid var(--hl);border-radius:0;padding-left:0;padding-right:0}.tb-reset .stack{gap:0!important}
+main .glass .empty{border:0;padding:12px 0;text-align:left;color:var(--mute)}.gz .plan>.empty{display:grid;place-content:center}
+@media(min-width:1100px){.pgfit .stack:has(>#habit-matrix){grid-template-rows:auto minmax(0,1fr)}.pgfit #habit-matrix+.grid2>.mcol>*{flex:1}}
 /* selected pills: flat */
 .pills{background:var(--chip);border-color:transparent}
 .pill-rb,.pills:not(.rb-ready) .pill.on{background:var(--sf3);border-color:transparent;box-shadow:none}
@@ -2645,6 +2656,7 @@ function fitPage(){const de=document.documentElement,on=pgFitOn();de.classList.t
   de.classList.add('pgmeasure');
   const bottom=e=>{const col=e.closest('.mcol')||m.firstElementChild;let b=0;[...col.children].forEach(c=>{b=Math.max(b,c.getBoundingClientRect().bottom)});return b+scrollY};
   const tbg=m.querySelector('.tbento.fit');if(tbg){tbg.style.height='';tbg.style.height=Math.max(420,(target-(tbg.getBoundingClientRect().top+scrollY))/ZM)+'px'}
+  const hs=m.querySelector('.stack:has(>#habit-matrix)');if(hs){hs.style.minHeight='';hs.style.minHeight=Math.max(420,(target-(hs.getBoundingClientRect().top+scrollY))/ZM)+'px'}
   /* planner: show 6 AM – 11 PM, earlier hours scroll into view */
   const sc=m.querySelector('#hourly-card .cal-scroll'),hd=sc&&sc.querySelector('.cal-head');
   if(sc&&hd){const vs=CAL.vs||6,ve=CAL.ve||CAL.E,off=(vs-CAL.S)*CAL.H;sc.style.height=(hd.offsetHeight+(ve-vs)*CAL.H+14)+'px';sc.classList.add('vfit');{const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0)sc.style.height=(sc.offsetHeight-ov/ZM)+'px'}sc.scrollTop=ui.calTop!=null?ui.calTop:off-6;sc.onscroll=()=>{ui.calTop=sc.scrollTop}}
@@ -2816,7 +2828,7 @@ function rHourly(){
        if(x.kind==='gc')return `<div class="ev gc ${dim?'dim':''} ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="gc-${esc(x.id)}" data-act="gcalEvent" data-gid="${esc(x.id)}" role="button" tabindex="0" title="Google Calendar${x.cal?' · '+esc(x.cal):''} · tap for details${isC?' · Conflict':''}" style="${pos};--c:${gcCol(x)}"><span class="gmark">${ic('calendar')}</span><span class="et">${esc(x.title)}</span>${tag}${tm}${dm}</div>${cloud}`;
        const c=COLORS[x.color];return `<div class="ev ${dim?'dim':''} ${x.lanes>1?'nar':''} ${isC?'conflict':''} ${x.once?'once':''} ${h<46?'short':''} ${h<34?'tiny':''}" id="ev-${x.id}" data-ev="${x.id}" style="${pos};--c:${c}" tabindex="0" title="${x.once?'One-time block':'Repeats every week'}${isC?' · Conflict':''}"><span class="et">${esc(x.title)}</span>${tag}${tm}${dm}</div>${cloud}`}).join('')}
      ${i===ti&&nm>=CAL.S*60&&nm<=CAL.E*60?`<div class="now-line" style="top:${(nm-CAL.S*60)*CAL.H/60}px"></div>`:''}</div>`}).join('');
-  return `<section class="glass card" id="hourly-card"><div class="card-h"><h3>${ic('calendar')}${weekRange(ws)}</h3><div class="row">${weekNavHTML(ws,off)}${gcalChip()}<span class="mute hide-sm" style="font-size:12.5px">Drag to move · tap to edit</span><button class="btn sm" data-act="plannerFull" title="${ui.full?'Exit full screen (Esc)':'Full screen planner'}">${ic(ui.full?'minimize':'maximize','sm')}<span class="hide-sm">${ui.full?'Exit':'Full screen'}</span></button><button class="btn sm pri" data-act="addEvent">${ic('plus','sm')}Block</button></div></div>
+  return `<section class="glass card" id="hourly-card"><div class="card-h"><h3>${ic('calendar')}${weekRange(ws)}</h3><div class="row">${weekNavHTML(ws,off)}${gcalChip()}<span class="mute hide-sm" style="font-size:12.5px"></span><button class="btn sm" data-act="plannerFull" title="${ui.full?'Exit full screen (Esc)':'Full screen planner'}">${ic(ui.full?'minimize':'maximize','sm')}<span class="hide-sm">${ui.full?'Exit':'Full screen'}</span></button><button class="btn sm pri" data-act="addEvent">${ic('plus','sm')}Block</button></div></div>
    <div class="cal-scroll"><div class="cal" id="cal"><div class="cal-head"></div>${DAYS.map((d,i)=>`<div class="cal-head ${i===ti?'today':''}"><small>${d}</small><b>${addDays(ws,i).getDate()}</b></div>`).join('')}
     <div class="hours" style="height:${body}px">${hrs.join('')}</div>${cols}</div></div>
    ${(()=>{const nx=dkey(addDays(ws,7)),nz=dkey(addDays(ws,13)),lbl=off===0?'Coming next week':'The week after',up=state.events.filter(e=>e.date&&e.date>=nx&&e.date<=nz).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
@@ -3565,7 +3577,7 @@ function freshStart(){
     gym:d.gym.map(g=>({d:g.d,l:'',done:false})),cc:{total:0,paid:0,income:0},debts:[],chain:Array(12).fill(false),
     progress:{week:1,areas:AREAS.map((a,i)=>({name:a,mode:'checklist',open:i===0,tactics:[]}))},
     reflect:{steps:d.reflect.steps,energy:0,weekly:'',cycle:''},brainDump:'',weekHistory:[],weekBase:0,weekAcc:{top3:0},logbook:[],sample:false});
-  s.today={...d.today,widgets:state.today.widgets};
+  s.today={...d.today,top3:d.today.top3.map(()=>({t:'',d:false})),widgets:state.today.widgets};
   state=normalize(s);save();lastRibbon=null;render();toast('Fresh start: sample data cleared');
 }
 function delBtn(fn,what='Deleted'){return [{label:'Delete',icon:'trash',cls:'danger',left:true,fn:()=>{fn();save();render();toast(what)}}]}
